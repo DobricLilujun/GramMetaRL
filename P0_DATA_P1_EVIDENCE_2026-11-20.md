@@ -1302,6 +1302,48 @@ training by a single-instance positive gap; the prompt fingerprint makes the com
 
 ---
 
+## 16.8. The SFT warmup was re-scored: imitation **removed** the deviations the rules could catch (2026-11-28)
+
+The warmed adapter was measured through the **same** in-process 4-bit stack as the un-warmed base, on the
+**same 80 prompts** (fingerprint `sha1:3525f3bfedb9b103:80` in both artifacts):
+
+| quantity | base 4-bit | + LoRA warmup | reading |
+|---|---|---|---|
+| advantage coverage (nonzero within-group spread) | **5.0%** [2.0–12.2] | **2.5%** [0.7–8.7] | CIs overlap, direction is worse |
+| verifier coverage (rollouts with ≥1 verdict) | 31.2% | 31.2% | applicability depends on the source, not the policy |
+| prompts where no rule fires | 68.75% | 68.75% | same |
+| policy-minus-reference (weighted grammar reward) | +0.076 | **+0.089** | the warmup did move it toward professional usage |
+| distinct hypotheses / group | 2.90 | 2.85 | sampling diversity unchanged |
+
+The mechanism is visible in the new first-class metric in `p1_signal_by_rule.py`: of the within-group pairs
+the verifier *could* judge, how many receive an **identical (rule_id, verdict) vector**?
+
+| prompt regime | pairs | no verdict either side | identical | differing | identical rate |
+|---|---|---|---|---|---|
+| unbiased 80 prompts, Ollama GGUF base | 240 | 165 (69%) | 65 | 10 | 86.7% |
+| unbiased 80 prompts, local 4-bit base | 240 | 165 | 67 | 8 | **89.3%** |
+| unbiased 80 prompts, local 4-bit **+ warmup** | 240 | 165 | 71 | **4** | **94.7%** |
+| stratified per-rule prompts | 126 | 0 | 116 | 10 | 92.1% |
+
+Two conclusions, both uncomfortable:
+
+1. **The reward's blindness is a property of the rule set, not of the policy.** Roughly nine of every ten
+   judgeable pairs of *different* hypotheses already receive the same verdict; the remaining one in ten is
+   where all the advantage lives, and it is 4–10 pairs per 80–126. No weighting fixes that.
+2. **SFT warmup as implemented reduces signal density.** Training on the gated professional labels makes the
+   policy closer to the reference (policy-minus-reference +0.076 → +0.089), which *removes* the deviations
+   the cue rules were able to see: identical-verdict rate 89.3% → 94.7%, coverage 5.0% → 2.5%. The earlier
+   hypothesis ("warm the policy so its errors become grammatical rather than stylistic") is **not supported
+   at this scale**: imitation on 2,183 professional pairs moved the policy *inside* the rules' blind spot.
+
+What this does to the plan: SFT remains the right thing for **capability** (and the gibberish-policy finding
+still stands - a policy must speak Luxembourgish at all), but it is not a lever for **reward signal**. If RL
+is to run on cue rules at all, it must start from a policy that actually deviates (fewer/no professional
+SFT steps, or a deliberately weaker base), or the rules must see structure that imitation does not change
+(P3 morphology/word order), or the signal must come from a source that is not the surface cue at all.
+
+---
+
 ## 17. Missed applicability: the axis the certification protocol cannot see for cue rules (2026-11-28)
 
 Certification has three axes: agreement (measured only on pairs where the rule already fires),
@@ -1352,42 +1394,116 @@ and the honest target metric is this table's blind cell, not the beat-naive-styl
 
 ---
 
-## 16.8. The SFT warmup was re-scored: imitation **removed** the deviations the rules could catch (2026-11-28)
+## 18. P3-lite executed: structural constraints measured, one certified, and its apparent payoff was an artifact (2026-11-29)
 
-The warmed adapter was measured through the **same** in-process 4-bit stack as the un-warmed base, on the
-**same 80 prompts** (fingerprint `sha1:3525f3bfedb9b103:80` in both artifacts):
+The recall table in §17 (gate G35) said the cue rules are blind on 23-71% of their own phenomena, so the
+remaining teachable signal was hypothesised to be **structural** (verb position, negation placement,
+inflection) - invisible to token regexes. This section reports the probe, the cards it produced, and the
+retraction of the first number it seemed to give.
 
-| quantity | base 4-bit | + LoRA warmup | reading |
-|---|---|---|---|
-| advantage coverage (nonzero within-group spread) | **5.0%** [2.0–12.2] | **2.5%** [0.7–8.7] | CIs overlap, direction is worse |
-| verifier coverage (rollouts with ≥1 verdict) | 31.2% | 31.2% | applicability depends on the source, not the policy |
-| prompts where no rule fires | 68.75% | 68.75% | same |
-| policy-minus-reference (weighted grammar reward) | +0.076 | **+0.089** | the warmup did move it toward professional usage |
-| distinct hypotheses / group | 2.90 | 2.85 | sampling diversity unchanged |
+### 18.1 The instrument
 
-The mechanism is visible in the new first-class metric in `p1_signal_by_rule.py`: of the within-group pairs
-the verifier *could* judge, how many receive an **identical (rule_id, verdict) vector**?
+`grammetarl/poslite.py`: lexicon + morphology POS-lite tagger, no dependency, no network, **self-declared
+uncertainty** (content words become `U`; a constraint may not depend on `U`). Two properties were forced by
+measurement, not taste:
 
-| prompt regime | pairs | no verdict either side | identical | differing | identical rate |
+* **proclitic splitting** - the normaliser keeps `d'ki` as one token, which silently shifts every position a
+  word-order rule measures, so poslite splits `d'/l'/an'/...` internally (the validator's normalisation is
+  untouched);
+* **clause spans** - punctuation-based. Without them a verb in clause two was measured against the subject of
+  clause one, which made the verb-second probe uninterpretable (agreement 0.416 with no diagnosis).
+
+Tag mass on 48,436 professional pairs: `U` 47.9%, DET 10%, INF 7.5%, ADP 7.5%, FINITE 5.1%, CONJ_COORD 5%,
+PRON/ADJ/CONJ_SUB ~2.6%, POSS 1.3%, NEG 1.2%. Casefolding removes the single best Luxembourgish noun cue
+(capitalisation), which is why `U` is that large and why noun-dependent constraints are out of reach here.
+
+### 18.2 Six structural hypotheses, two halves, two perturbation geometries
+
+`scripts/p3_lite_probe.py`, 48,436 pairs split 24,000/24,436 (fit/held), agreement = fraction of applicable
+professional translations satisfying the constraint; discrimination measured with **both** operators:
+
+| hypothesis | fit agr (n) | held agr (n) | adjacent-swap disc | **movement** disc [95% CI] (trials) | verdict |
 |---|---|---|---|---|---|
-| unbiased 80 prompts, Ollama GGUF base | 240 | 165 (69%) | 65 | 10 | 86.7% |
-| unbiased 80 prompts, local 4-bit base | 240 | 165 | 67 | 8 | **89.3%** |
-| unbiased 80 prompts, local 4-bit **+ warmup** | 240 | 165 | 71 | **4** | **94.7%** |
-| stratified per-rule prompts | 126 | 0 | 116 | 10 | 92.1% |
+| S1 verb-second within 2 tokens (no subordinator) | 0.528 (17,334) | 0.491 (18,141) | 0.024 | 0.190 [0.14-0.25] (211) | **fails agreement** |
+| S2 subordinate clause verb near end | 0.805 (1,656) | 0.807 (1,898) | 0.007 | 0.172 [0.13-0.22] (326) | fails discrimination |
+| S3 negation after the clause's finite verb | 0.672 (1,584) | 0.663 (1,503) | 0.032 | 0.496 [0.45-0.54] (468) | just under both bars |
+| S4 a declarative clause does not open with its finite verb | 0.911 (19,028) | 0.903 (20,089) | 0.031 | **0.537 [0.47-0.60]** (240) | **certified** |
+| S6 English superlative realised analytically | 0.247 (186) | 0.244 (250) | - | 0.000 (61) | fails |
+| S7 English negation surfaced as a target NEG | 0.797 (2,345) | 0.792 (2,286) | 0.000 | 0.000 (293) | order-blind by construction |
 
-Two conclusions, both uncomfortable:
+Two methodological results, both expensive to learn by reading:
 
-1. **The reward's blindness is a property of the rule set, not of the policy.** Roughly nine of every ten
-   judgeable pairs of *different* hypotheses already receive the same verdict; the remaining one in ten is
-   where all the advantage lives, and it is 4–10 pairs per 80–126. No weighting fixes that.
-2. **SFT warmup as implemented reduces signal density.** Training on the gated professional labels makes the
-   policy closer to the reference (policy-minus-reference +0.076 → +0.089), which *removes* the deviations
-   the cue rules were able to see: identical-verdict rate 89.3% → 94.7%, coverage 5.0% → 2.5%. The earlier
-   hypothesis ("warm the policy so its errors become grammatical rather than stylistic") is **not supported
-   at this scale**: imitation on 2,183 professional pairs moved the policy *inside* the rules' blind spot.
+1. **Perturbation geometry is part of the measurement.** Adjacent transposition - the operator the cue-rule
+   discrimination probe uses - gives 0.007-0.045 for order constraints: swapping two content tokens leaves the
+   verb where it was, so it cannot break an order rule. Relocating the verb/negation (movement) gives
+   0.13-0.54. A strict zero-gate on the wrong operator would have failed every structural rule.
+2. **S1's failure is a segmentation limit, not a refutation of V2.** Luxembourgish V2 counts *constituents*,
+   and my spans count tokens: "Creative professions, such as X, or Y, are increasingly supported" puts the
+   finite verb at token 4 of its punctuation-delimited span and satisfies V2. Verb-second is not
+   token-decidable; it needs phrase structure. Reported as a requirement, not hidden behind the 0.53.
 
-What this does to the plan: SFT remains the right thing for **capability** (and the gibberish-policy finding
-still stands - a policy must speak Luxembourgish at all), but it is not a lever for **reward signal**. If RL
-is to run on cue rules at all, it must start from a policy that actually deviates (fewer/no professional
-SFT steps, or a deliberately weaker base), or the rules must see structure that imitation does not change
-(P3 morphology/word order), or the signal must come from a source that is not the surface cue at all.
+### 18.3 Two cards, and the verifier re-measures them
+
+`scripts/make_poslite_cards.py` ships them as kind **`pos_conditional`** (regex over `word/TAG ...`), merged
+into `data/rules/mbg_cards_condv4.jsonl` (95 cards). Every card is re-measured **through the production
+verifier** before shipping, because that is what catches encoding defects that the probe cannot see:
+
+| card | governed (source condition holds) | agreement via verifier | instrument blind | probe agreement | movement disc | admission |
+|---|---|---|---|---|---|---|
+| `LB_POS_v1_forbidden` | 11,981 | **0.993** | 4,318 (36%) | 0.911 / 0.903 | 0.537 [0.47-0.60] | **usable** (provisional: CI straddles 0.5) |
+| `LB_POS_negation_after_finite` | 866 | 0.700 | 260 | 0.672 / 0.663 | 0.496 [0.45-0.54] | **not usable** |
+
+Two encoding bugs found only by re-measuring: anchoring the required order right after the clause break sent
+the negation card's agreement to **0.008**; and without a `requires_tags: ["FINITE"]` precondition the same
+card penalised pairs where POS-lite had never seen a finite verb, giving **0.571**. With instrument-blindness
+abstention it is 0.700. So the validator now abstains when its own instrument cannot see the construction,
+and the blind count is reported per rule (36% for the V1 rule) rather than absorbed into the agreement number.
+
+### 18.4 The 21.2% advantage coverage was manufactured, and the one-sided-evidence rule retracted it
+
+Admitting the certified structural card and re-scoring the same stored rollouts looked like the breakthrough
+the plan has been waiting for:
+
+| card set | policy | advantage coverage | verifier coverage | identical-verdict rate |
+|---|---|---|---|---|
+| condv3 (8 cue rules) | base 4-bit | 5.0% | 31.2% | 89.3% |
+| condv3 | + LoRA warmup | 2.5% | 31.2% | 94.7% |
+| **condv4** (+ `LB_POS_v1_forbidden`) | base 4-bit | **21.2%** | **76.2%** | 81.5% |
+| **condv4** | + LoRA warmup | **22.5%** | 75.0% | 79.5% |
+
+It is not. The card's own row says **policy_violated_rate = 0.000 and reference_violated_rate = 0.000** over
+166 decided policy hypotheses and 156 references: it penalises nobody. Every unit of that "signal" was the
+difference between *certified* ("satisfied") and *not looked at* ("unknown"): whichever rollout happened to
+contain an auxiliary the tagger knows got a reward term, and whichever did not got none. That is tagger recall
+dressed as grammar.
+
+Fix: a positional prohibition is **one-sided evidence** - absence of the forbidden order proves nothing - so
+the validator marks that branch vacuous and the verdict stays `unknown`. Re-running the identical comparison:
+
+| card set | policy | advantage coverage | verifier coverage | identical-verdict rate |
+|---|---|---|---|---|
+| condv3 | base / warmup | 5.0% / 2.5% | 31.2% / 31.2% | 89.3% / 94.7% |
+| condv4 | base / warmup | **5.0% / 2.5%** | **31.2% / 31.2%** | **89.3% / 94.7%** |
+
+Byte-identical. Gate **G36b** now executes that semantics as a probe in every gate run, and G36 reports the
+certified structural rule next to its **punitive** rate (0 violations in 166 hypotheses), because certification
+and punishability are different measurements.
+
+### 18.5 What survives, and what the next step is
+
+* Structural rules **can** be certified: agreement on both halves, verifier re-measurement, movement
+  discrimination with a CI, support floors met. The V1 prohibition is the first rule with real applicability
+  (11,981 governed pairs vs a few hundred for the cue rules).
+* On this corpus it cannot **punish**: neither the policy nor the professionals break it. A rule that nobody
+  violates is a good verifier and a zero-signal reward. The cue rules had the opposite profile (they punish,
+  but the policy already satisfies them).
+* Concordance on the unbiased 80-prompt set is **0.625 [0.306-0.863]** (base) and **0.75 [0.301-0.954]**
+  (warmup) with only 16 and 8 decisive pairs - above 0.5 for once, but the null is not rejected, so G31 stays
+  FAIL and the direction remains formally unestablished.
+* Next instrument work, in the order the measurements demand: (1) **FINITE recall** - 36% of in-play pairs are
+  instrument-blind because POS-lite knows only auxiliaries/modals; a corpus-induced verb-form lexicon is the
+  cheapest fix and it is measurable (blind rate is now a first-class number); (2) **constituent-level spans**,
+  the only way verb-second becomes decidable at all; (3) only after those, ask again whether any structural
+  rule violates a non-trivial fraction of policy hypotheses - if none does, the reward needs an error model,
+  not a better grammar.
+

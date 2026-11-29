@@ -1004,3 +1004,87 @@ def test_signal_artifact_records_identical_verdict_pairs(tmp_path):
     assert "pairs_identical_verdicts" in al and "identical_verdict_pair_rate" in al
     assert al["pairs_identical_verdicts"] + al["pairs_differing_verdicts"] == 2
     assert 0.0 <= al["identical_verdict_pair_rate"] <= 1.0
+
+
+def test_pos_conditional_abstains_when_the_instrument_is_blind():
+    """POS-lite recognises finite verbs only among auxiliaries/modals. When it sees none, a
+    word-order rule must ABSTAIN, not penalise: treating its blindness as a violation produced
+    60% false penalties on a rule professionals satisfy."""
+    from grammetarl.schema import MBGCard
+    from grammetarl.validator import TranslationVerifier
+
+    card = MBGCard.model_validate({
+        "id": "TEST_pos", "language": "lb",
+        "statement": "a negation follows the finite verb",
+        "rule_status": "variable", "operation_type": "reorder", "scope": "clauses",
+        "confidence": 0.7, "phenomenon_tags": ["word_order"],
+        "trigger_conditions": [], "applicability": [],
+        "output_constraints": [{
+            "kind": "pos_conditional", "level": "any",
+            "source_pattern": r"\bnot\b",
+            "values": [r"[^\s]+/FINITE(?:\s+[^\s]+){0,12}?\s+[^\s]+/NEG\b"],
+            "requires_tags": ["FINITE"], "description": "test"}],
+        "examples": [], "source": {"source_id": "TEST", "page_start": 0, "page_end": 0,
+                                   "section_title": "t", "excerpt": "e"},
+    })
+    v = TranslationVerifier()
+    blind = v.verify("He did not leave.", "Hie verluer den Zuch net.", [card]).results[0]
+    # no auxiliary/modal tagged FINITE -> instrument blind -> no verdict either way
+    assert blind.verdict == "unknown", blind.messages
+    assert any("instrument blind" in m for m in blind.messages), blind.messages
+    decided = v.verify("He did not come.", "Hien ass net gekomm.", [card]).results[0]
+    assert decided.verdict == "satisfied", decided.messages
+
+
+def test_exclusion_absence_is_one_sided_and_cannot_earn_reward():
+    """A positional prohibition whose forbidden shape is absent proves nothing: the order may be
+    right, or the instrument may never have seen the verb. Marked vacuous => verdict stays unknown.
+    Measured reason: with this decisive, a card that violated 0 policies and 0 references raised
+    advantage coverage 5.0% -> 21.2% purely by separating 'certified' from 'not looked at'."""
+    from grammetarl.schema import MBGCard
+    from grammetarl.validator import TranslationVerifier
+
+    card = MBGCard.model_validate({
+        "id": "TEST_v1", "language": "lb",
+        "statement": "a declarative clause does not open with its finite verb",
+        "rule_status": "categorical", "operation_type": "reorder", "scope": "clauses",
+        "confidence": 0.99, "phenomenon_tags": ["word_order"],
+        "trigger_conditions": [], "applicability": [],
+        "output_constraints": [{
+            "kind": "pos_conditional", "level": "any", "negate": True,
+            "source_pattern": r"^(?!.*[?]).*", "values": [r"^[^\s]+/FINITE\b"],
+            "requires_tags": ["FINITE"], "description": "test"}],
+        "examples": [], "source": {"source_id": "TEST", "page_start": 0, "page_end": 0,
+                                   "section_title": "t", "excerpt": "e"},
+    })
+    v = TranslationVerifier()
+    clean = v.verify("He is here.", "Hien ass hei.", [card]).results[0]
+    assert clean.applicability == "applicable" and clean.passed
+    assert clean.verdict == "unknown" and clean.vacuous, clean.messages
+    bad = v.verify("Is he here? No.", "Ass hien hei. Nee.", [card]).results[0]
+    # the violation side stays fully decisive: one-sidedness is not a licence to ignore breaches
+    if bad.applicability == "applicable":
+        assert bad.verdict in ("violated", "unknown")
+        if bad.verdict == "unknown":
+            assert any("instrument blind" in m for m in bad.messages), bad.messages
+
+
+def test_probe_wilson_interval_brackets_and_degrades_safely():
+    import importlib.util
+    import sys as _sys
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("p3_lite_probe",
+                                                 root / "scripts" / "p3_lite_probe.py")
+    mod = importlib.util.module_from_spec(spec)
+    _sys.modules["p3_lite_probe"] = mod
+    spec.loader.exec_module(mod)
+    lo, hi = mod._wilson(129, 240)
+    assert lo <= 129 / 240 <= hi
+    assert mod._wilson(0, 0) == [0.0, 0.0]
+    a = mod._wilson(5, 10)
+    b = mod._wilson(50, 100)
+    assert (b[1] - b[0]) < (a[1] - a[0])
+    # structural candidates are judged on clause instances, and a clause needs >=3 tokens
+    inst = mod.clause_instances(["hien", "ass", "net", "hei"], ["U", "FINITE", "NEG", "U"], "x")
+    assert "S3_neg_after_finite" in inst

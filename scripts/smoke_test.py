@@ -199,7 +199,6 @@ def is_prose_pattern(value: str) -> bool:
     bare_words = re.findall(r"[A-Za-z]{3,}(?:\s+[A-Za-z]{3,}){1,}", value)
     return len(bare_words) > 0
 
-
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--policy-endpoint", default=None, help="OpenAI-compatible policy for G10/G13")
@@ -906,6 +905,60 @@ def main() -> int:
              "replicated, 2/2 negative ones did)")
 
     # report ----------------------------------------------------------------------
+    # --- G36: structural (POS-lite) rules, and the one-sidedness enforcement ---------
+    art = ROOT / "artifacts" / "audit" / "rule_quality_poslite_merged.json"
+    if not art.exists():
+        warn("G36 structural-rule admission",
+             "no POS-lite quality artifact: run scripts/p3_lite_probe.py --discriminate N then "
+             "scripts/make_poslite_cards.py and scripts/make_poslite_quality.py")
+    else:
+        d = json.loads(art.read_text(encoding="utf-8"))
+        struct = {k: v for k, v in d.items() if isinstance(v, dict) and v.get("kind") == "pos_conditional"}
+        usable = [k for k, v in struct.items() if v.get("usable")]
+        prov = [k for k, v in struct.items()
+                if v.get("usable") and v.get("ci_crosses_bar")]
+        detail = "; ".join(
+            f"{k} agr(fit/hold/verifier)="
+            f"{v['agreement_fit']:.2f}/{v['agreement_heldout']:.2f}/{v['agreement_via_verifier']:.2f} "
+            f"move_disc={v['discrimination']} {v['discrimination_ci95']} n={v['discrimination_trials']}"
+            for k, v in sorted(struct.items()))
+        if usable:
+            note = " (PROVISIONAL: movement-discrimination CI straddles the 0.5 bar)" if prov else ""
+            warn("G36 structural-rule admission",
+                 f"{len(usable)} of {len(struct)} structural rules certified "
+                 f"({', '.join(usable)}){note} - but note: certification is not punishability. "
+                 f"The certified V1 rule violated 0 policies AND 0 professional references on the "
+                 f"80-prompt unbiased set, so its punitive signal there is exactly zero "
+                 f"({detail})")
+        else:
+            warn("G36 structural-rule admission", f"0 of {len(struct)} structural rules certified ({detail})")
+
+    # behavioural guard: the fix that retracted a 21.2% coverage artifact must stay in place
+    try:
+
+        card = MBGCard.model_validate({
+            "id": "GATE_pos_one_sided", "language": "lb",
+            "statement": "gate probe: a declarative clause does not open with its finite verb",
+            "rule_status": "categorical", "operation_type": "reorder", "scope": "clauses",
+            "confidence": 1.0, "phenomenon_tags": ["word_order"],
+            "trigger_conditions": [], "applicability": [],
+            "output_constraints": [{
+                "kind": "pos_conditional", "level": "any", "negate": True,
+                "source_pattern": r"^(?!.*[?]).*", "values": [r"^[^\s]+/FINITE\b"],
+                "requires_tags": ["FINITE"], "description": "gate probe"}],
+            "examples": [],
+            "source": {"source_id": "GATE", "page_start": 0, "page_end": 0,
+                       "section_title": "gate probe", "excerpt": "gate probe"}})
+        r = TranslationVerifier().verify("He is here.", "Hien ass hei.", [card]).results[0]
+        gate("G36b positional exclusion stays one-sided",
+             r.verdict not in ("satisfied", "violated"),
+             f"absence of the forbidden order => verdict={r.verdict!r}, vacuous={r.vacuous} "
+             f"(an exclusion can penalise, it cannot certify). Guard against a measured artifact: "
+             f"while this was decisive, a card that violated 0 policies and 0 references raised "
+             f"advantage coverage 5.0% -> 21.2% by separating 'certified' from 'not looked at'")
+    except Exception as exc:  # noqa: BLE001
+        gate("G36b positional exclusion stays one-sided", False, f"probe could not run: {exc}")
+
     print("\n" + "=" * 78)
     print("P0 SMOKE TEST GATE TABLE")
     print("=" * 78)

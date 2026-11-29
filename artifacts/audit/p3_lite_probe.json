@@ -1,0 +1,138 @@
+{
+  "pool": "data/external/pairs_en_lb.jsonl",
+  "rows": 48436,
+  "tag_mass": {
+    "U": 434986,
+    "DET": 110643,
+    "ADP": 76102,
+    "INF": 66586,
+    "CONJ_COORD": 45030,
+    "FINITE": 42790,
+    "NUM": 24205,
+    "ADJ": 20909,
+    "CONJ_SUB": 17244,
+    "PRON": 17186,
+    "ADV": 16157,
+    "COMP": 13219,
+    "PARTICIPLE": 8640,
+    "POSS": 7458,
+    "NEG": 6730
+  },
+  "u_rate": 0.4791,
+  "constraints": {
+    "S1_v2_clause": {
+      "fit": {
+        "n": 17334,
+        "agree": 0.528
+      },
+      "heldout": {
+        "n": 18141,
+        "agree": 0.4915
+      },
+      "transposition_trials": 906,
+      "transposition_discrimination": 0.0243,
+      "movement_trials": 211,
+      "movement_discrimination": 0.1896,
+      "movement_discrimination_ci95": [
+        0.1424,
+        0.2478
+      ],
+      "verdict": "agreement below 0.65"
+    },
+    "S2_subord_verb_final": {
+      "fit": {
+        "n": 1656,
+        "agree": 0.805
+      },
+      "heldout": {
+        "n": 1898,
+        "agree": 0.8066
+      },
+      "transposition_trials": 901,
+      "transposition_discrimination": 0.0067,
+      "movement_trials": 326,
+      "movement_discrimination": 0.1718,
+      "movement_discrimination_ci95": [
+        0.1347,
+        0.2165
+      ],
+      "verdict": "AGREEMENT OK (needs non-tautology + discrimination)"
+    },
+    "S3_neg_after_finite": {
+      "fit": {
+        "n": 1584,
+        "agree": 0.6723
+      },
+      "heldout": {
+        "n": 1503,
+        "agree": 0.6633
+      },
+      "transposition_trials": 908,
+      "transposition_discrimination": 0.0319,
+      "movement_trials": 468,
+      "movement_discrimination": 0.4957,
+      "movement_discrimination_ci95": [
+        0.4506,
+        0.5409
+      ],
+      "verdict": "AGREEMENT OK (needs non-tautology + discrimination)"
+    },
+    "S4_v1_only_if_question": {
+      "fit": {
+        "n": 19028,
+        "agree": 0.9114
+      },
+      "heldout": {
+        "n": 20089,
+        "agree": 0.9028
+      },
+      "transposition_trials": 907,
+      "transposition_discrimination": 0.0309,
+      "movement_trials": 240,
+      "movement_discrimination": 0.5375,
+      "movement_discrimination_ci95": [
+        0.4743,
+        0.5995
+      ],
+      "verdict": "AGREEMENT OK (needs non-tautology + discrimination)"
+    },
+    "S6_english_superlative_realised": {
+      "fit": {
+        "n": 186,
+        "agree": 0.2473
+      },
+      "heldout": {
+        "n": 250,
+        "agree": 0.244
+      },
+      "transposition_trials": 318,
+      "transposition_discrimination": 0.0,
+      "movement_trials": 61,
+      "movement_discrimination": 0.0,
+      "movement_discrimination_ci95": [
+        0.0,
+        0.0592
+      ],
+      "verdict": "agreement below 0.65"
+    },
+    "S7_english_negation_realised": {
+      "fit": {
+        "n": 2345,
+        "agree": 0.7966
+      },
+      "heldout": {
+        "n": 2286,
+        "agree": 0.7918
+      },
+      "transposition_trials": 904,
+      "transposition_discrimination": 0.0,
+      "movement_trials": 293,
+      "movement_discrimination": 0.0,
+      "movement_discrimination_ci95": [
+        0.0,
+        0.0129
+      ],
+      "verdict": "AGREEMENT OK (needs non-tautology + discrimination)"
+    }
+  }
+}

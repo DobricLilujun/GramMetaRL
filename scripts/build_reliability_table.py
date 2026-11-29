@@ -25,6 +25,12 @@ def main() -> None:
     ap.add_argument("--audit", default="artifacts/audit/precision_mbg_cards_triaged.json")
     ap.add_argument("--out", default="data/rules/reliability.json")
     ap.add_argument("--shrinkage", type=float, default=DEFAULT_SHRINKAGE)
+    ap.add_argument("--merge", default="",
+                    help="an existing reliability table whose rules are carried over unchanged")
+    ap.add_argument("--extra-measured", default="",
+                    help="artifact of the form {cards: {id: {governed, satisfied, ...}}} whose "
+                         "agreement was measured against PROFESSIONAL TRANSLATIONS through the "
+                         "production verifier rather than against the applicability judge")
     args = ap.parse_args()
 
     audit = json.loads(Path(args.audit).read_text("utf-8"))
@@ -44,6 +50,24 @@ def main() -> None:
             "agreement": round(agree, 4),
             "weight": round(weight, 4),
         }
+
+    if args.merge:
+        base = json.loads(Path(args.merge).read_text("utf-8"))
+        for cid, r in base.get("rules", {}).items():
+            rules.setdefault(cid, r)
+
+    if args.extra_measured:
+        extra = json.loads(Path(args.extra_measured).read_text("utf-8"))
+        for cid, st in extra.get("cards", {}).items():
+            applicable = int(st.get("governed", 0))
+            satisfied = int(st.get("satisfied", 0))
+            violated = applicable - satisfied
+            agree = agreement_probability(satisfied, applicable, args.shrinkage)
+            weight = max(0.0, min(1.0, 2.0 * agree - 1.0))
+            rules[cid] = {"applicable": applicable, "satisfied": satisfied, "violated": violated,
+                          "raw_agreement": (satisfied / applicable) if applicable else None,
+                          "agreement": round(agree, 4), "weight": round(weight, 4),
+                          "ruler": "professional_translations_via_production_verifier"}
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,35 @@
+{
+  "pool_rows_measured": 12000,
+  "probe_artifact": "artifacts/audit/p3_lite_probe.json",
+  "cards": {
+    "LB_POS_v1_forbidden": {
+      "governed": 11981,
+      "satisfied": 11897,
+      "agreement_via_verifier": 0.993,
+      "abstained": 19,
+      "instrument_blind": 4318,
+      "values": [
+        "^[^\\s]+/FINITE\\b",
+        "(?:[,\\.;:!?\\u201e\\u201c\\\"]\\s+)[^\\s]+/FINITE\\b"
+      ],
+      "negate": true,
+      "requires_tags": [
+        "FINITE"
+      ]
+    },
+    "LB_POS_negation_after_finite": {
+      "governed": 866,
+      "satisfied": 606,
+      "agreement_via_verifier": 0.6998,
+      "abstained": 11134,
+      "instrument_blind": 260,
+      "values": [
+        "[^\\s]+/FINITE(?:\\s+[^\\s]+){0,12}?\\s+[^\\s]+/NEG\\b"
+      ],
+      "negate": false,
+      "requires_tags": [
+        "FINITE"
+      ]
+    }
+  }
+}

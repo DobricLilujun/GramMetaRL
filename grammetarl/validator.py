@@ -47,7 +47,7 @@ def has_source_conditional(card: MBGCard) -> bool:
     Such a card needs no target-side applicability predicate: the source pattern already decides when
     the rule applies, and applicability precision there is measured rather than guessed.
     """
-    return any(k.kind == "source_conditional" and k.source_pattern
+    return any(k.kind in ("source_conditional", "pos_conditional") and k.source_pattern
                for k in card.output_constraints)
 
 
@@ -116,7 +116,7 @@ class TranslationVerifier:
         # measurement (compiled target-side predicates: micro precision 0.25), and because the rule
         # only claims anything when the source exhibits the phenomenon.
         conds = [c for c in rule.output_constraints
-                 if c.kind == "source_conditional" and c.source_pattern]
+                 if c.kind in ("source_conditional", "pos_conditional") and c.source_pattern]
         if conds:
             cmsgs: list[str] = []
             for c in conds:
@@ -319,6 +319,54 @@ class TranslationVerifier:
                     f"source exhibits X ({how}) but target lacks Y ({alts}) => violated"
                 ), False
             return True, f"source exhibits X ({how}) and target realizes Y ({hits} hit(s))", False
+
+        if c.kind == "pos_conditional":
+            alts = [x for x in (c.values or []) if x] or ([c.value] if c.value else [])
+            if not alts:
+                return True, "pos_conditional has no pattern over the POS serialisation", True
+            if c.source_pattern:
+                if source is None:
+                    return True, "pos_conditional needs the source sentence", True
+                n, how = self._pattern_hits(c.source_pattern, source, "sentence")
+                if n < 0:
+                    return False, f"pos_conditional source pattern {c.source_pattern!r} => {how}", False
+                if n == 0:
+                    return True, f"source condition absent ({how}) => rule does not govern", True
+            from .poslite import serialize
+
+            ser = serialize(translation)
+            if not ser:
+                return True, "POS serialisation empty => cannot decide", True
+            if c.requires_tags:
+                missing = [t for t in c.requires_tags if f"/{t}" not in ser]
+                if missing:
+                    return True, (f"POS-lite sees no {'/'.join(missing)} in this target "
+                                  f"=> instrument blind, rule does not govern"), True
+            hits = 0
+            for alt in alts:
+                m, _ = self._pattern_hits(alt, ser, "any")
+                if m < 0:
+                    return False, f"pos_conditional pattern {alt!r} invalid", False
+                hits += m
+            if c.negate:
+                if hits > 0:
+                    return False, (
+                        f"POS serialisation shows the forbidden order ({hits} hit(s) of {alts}) "
+                        f"=> violated"
+                    ), False
+                # ONE-SIDED EVIDENCE. An exclusion whose forbidden shape is absent proves nothing:
+                # it may be absent because the order is right, or because POS-lite never saw the
+                # finite verb to begin with. Marking it vacuous keeps the verdict at `unknown` so
+                # the rule cannot earn reward for an absence. (Measured: when this was decisive, a
+                # card that violated 0 policies and 0 references raised advantage coverage from
+                # 5.0% to 21.2% purely by distinguishing "certified" from "not looked at".)
+                return True, ("POS serialisation does not show the forbidden order "
+                              "(one-sided: absence of the bad order certifies nothing)"), True
+            if hits == 0:
+                return False, (
+                    f"source condition holds but the required order is absent ({alts}) => violated"
+                ), False
+            return True, f"required word order present ({hits} hit(s))", False
 
         if c.kind == "must_include_any_regex":
             alts = [v for v in (c.values or []) if v]

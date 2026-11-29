@@ -15,9 +15,9 @@ cannot be measured are reported as undecidable and abstain instead of producing 
 
 | item | value | where it comes from |
 |---|---|---|
-| Gate table | **PASS=30 FAIL=3 WARN=13** | `scripts/smoke_test.py` |
-| Unit tests | **49 passed** | `tests/` |
-| Cards: 87 book-extracted + 6 corpus-mined | **93** | `data/rules/mbg_cards_condv3.jsonl` |
+| Gate table | **PASS=31 FAIL=3 WARN=14** | `scripts/smoke_test.py` |
+| Unit tests | **53 passed** | `tests/` |
+| Cards: 87 book-extracted + 6 corpus-mined (+2 structural POS-lite) | **95** in `mbg_cards_condv4.jsonl` (93 in `mbg_cards_condv3.jsonl`) | `data/rules/mbg_cards_condv4.jsonl` |
 | Rules certified usable (3 axes + support floors, CC0 pool) | **8** (2 book + 6 mined) | `artifacts/audit/rule_quality_condv3_heldout.json` |
 | Rules certified on the CC BY-NC pool (reported separately) | **2** (a *different* pair — see §5) | `artifacts/audit/rule_quality_condonly_luxalign.json` |
 | Labeled pairs (certified rules only, 100% CC0) | **2,555** | `data/processed/labeled_condv3.jsonl` |
@@ -40,6 +40,8 @@ cannot be measured are reported as undecidable and abstain instead of producing 
 | Missed applicability of the certified cue rules (upper bound, rule-union scope) | **0.23 – 0.71** blind: `possessive` 0.23 (435 blind pairs), `than` 0.38 (with a comparative evidence frame), `negation_not` 0.64 (932 blind pairs), `comp_that` 0.71 | `artifacts/audit/cue_recall_condv3.json`, gate **G35** |
 | **Identical-verdict rate** of judgeable within-group rollout pairs (the reward's real blindness) | **86.7%** (Ollama base) / **89.3%** (local 4-bit base) / **94.7%** (after SFT warmup) / **92.1%** (stratified prompts) | `artifacts/p1/signal_{condv3_breadth3,localbase_breadth80,localsft_breadth80,condv3_stratified}.json` |
 | SFT warmup re-scored on the same 80 prompts and the same 4-bit stack | coverage **5.0% → 2.5%**, policy-minus-reference **+0.076 → +0.089**: imitation removed the deviations the rules could catch | `artifacts/p1/reward_smoke_local{base,sft}_breadth80.json`, evidence §16.8 |
+| Structural (POS-lite) rules certified on both halves + verifier re-measurement + movement discrimination | `LB_POS_v1_forbidden`: agreement 0.911/0.903 (probe) and **0.993** through the verifier on **11,981** governed pairs, movement discrimination **0.537 [0.47–0.60]**; `LB_POS_negation_after_finite` **not usable** (0.700 agreement, disc 0.496) | `artifacts/audit/p3_lite_probe.json`, `artifacts/audit/poslite_cards_verification.json`, `artifacts/audit/rule_quality_poslite_merged.json`, gates **G36/G36b** |
+| …and the apparent reward payoff of that structural rule was **an artifact, retracted** | coverage 5.0%→21.2% and identical-verdict 89.3%→81.5% came from *certified vs not-looked-at*: the card violated **0** policies and **0** references. Enforcing one-sided evidence (an exclusion's absence proves nothing) restores condv4 ≡ condv3 byte-for-byte | `artifacts/p1/sig_condv{3,4}_local{base,sft}.json`, evidence §18.4, gate **G36b** |
 
 Headline measured results of 2026-11-28 (see §5.2, §8.5, evidence §16.4–16.8): the concordance shortlist did
 not survive power (**0 of 4** signals kept sign and strength at 2–10× more decisive pairs); coverage is a
@@ -77,7 +79,7 @@ cd /raid/yewei/projects_yewei/GramMetaRL
 
 $PY -m pytest tests/ -q                                   # 49 passed
 $PY scripts/smoke_test.py --cards data/rules/mbg_cards_condv3.jsonl \
-    --policy-endpoint http://127.0.0.1:11434/v1 --policy-model qwen2.5-coder:7b   # 门控表 PASS=30 FAIL=3 WARN=13
+    --policy-endpoint http://127.0.0.1:11434/v1 --policy-model qwen2.5-coder:7b   # 门控表 PASS=31 FAIL=3 WARN=14
 ```
 
 训练/SFT 用另一个环境（`/raid/yewei/.venvs/gm-sft`：torch 2.7.1+cu128、transformers 4.53.2、peft、bnb），
@@ -371,6 +373,51 @@ Three things this says:
 
 Gate **G35** carries these numbers. Closing the blind cells needs POS/morphology-keyed applicability with
 multiple realizations (P3), not more cue words.
+
+### 5.3 Structural (POS-lite) constraints — the P3-lite probe, and a self-retraction (measured 2026-11-29, evidence §18)
+
+The recall table in §5.2 says the cue rules are blind on 23–71% of their own phenomena, so the surviving
+hypothesis was that the teachable signal is *structural*: verb position, negation placement, inflection.
+`grammetarl/poslite.py` is a dependency-free POS-lite tagger (lexicon + endings, self-declared `U` for
+anything it cannot justify), and `scripts/p3_lite_probe.py` scores six structural hypotheses on both halves
+of the 48,436-pair pool with **two perturbation geometries**:
+
+```bash
+$PY scripts/p3_lite_probe.py --discriminate 900 --disc-every 4 --swaps-per-case 14 \
+  --out artifacts/audit/p3_lite_probe.json
+$PY scripts/make_poslite_cards.py --rows 12000            # ships cards + re-measures them
+$PY scripts/make_poslite_quality.py                      # admits them into the SAME quality gate
+```
+
+| hypothesis | fit / held agreement | adjacent-swap disc | **movement** disc [95% CI] | verdict |
+|---|---|---|---|---|
+| verb-second within 2 tokens | 0.528 (17,334) / 0.491 (18,141) | 0.024 | 0.190 [0.14–0.25] | fails agreement — **needs constituents, not tokens** |
+| subordinate clause verb near end | 0.805 (1,656) / 0.807 (1,898) | 0.007 | 0.172 [0.13–0.22] | fails discrimination |
+| negation after the finite verb | 0.672 (1,584) / 0.663 (1,503) | 0.032 | 0.496 [0.45–0.54] | just under both bars |
+| **declarative clause does not open with its finite verb** | 0.911 (19,028) / 0.903 (20,089) | 0.031 | **0.537 [0.47–0.60]** | **certified** |
+| English superlative realised analytically | 0.247 / 0.244 | – | 0.000 | fails |
+
+Two methodological findings the project now carries:
+**perturbation geometry is part of the measurement** (adjacent transposition gives 0.007–0.045 for order
+rules because it never moves the verb; movement gives 0.13–0.54), and the **V2 failure is a segmentation
+limit, not a refutation** — Luxembourgish V2 counts constituents, so a token-counting span cannot decide it.
+
+The cards (`kind: pos_conditional`, regex over `word/TAG …`) are re-measured **through the production
+verifier** before shipping, which found two encoding defects the probe could not see (an over-anchored
+pattern drove agreement to 0.008; without a `requires_tags: ["FINITE"]` precondition the card penalised pairs
+where the tagger had never seen a finite verb). The validator now **abstains when its instrument cannot see
+the construction** and reports the blind rate per rule (36% for the V1 rule).
+
+**Then the payoff number retracted itself.** Admitting the certified structural rule seemed to break the
+signal wall — advantage coverage 5.0% → 21.2%, verifier coverage 31.2% → 76.2%, identical-verdict rate
+89.3% → 81.5%. It did not: the card's own row reports **policy_violated_rate = 0.000 and
+reference_violated_rate = 0.000**, so every unit of that "signal" was the difference between *certified*
+(rollout happened to contain an auxiliary the tagger knows) and *not looked at*. Making a positional
+prohibition **one-sided evidence** (its absence cannot certify, verdict stays `unknown`) returns condv4 to
+byte-identical condv3 numbers. Gates **G36** (structural admission, reported next to the *punitive* rate) and
+**G36b** (the one-sidedness probe, executed in every gate run) pin this down. Lesson for the paper:
+**certification is not punishability** — the cue rules punish but are saturated, the structural rule is
+applicable and discriminating but violates nobody on this corpus.
 
 ## 6. Labels and the training dataset
 
@@ -768,7 +815,7 @@ $PY scripts/smoke_test.py --cards data/rules/mbg_cards_condv3.jsonl \
     --policy-endpoint http://127.0.0.1:11434/v1 --policy-model qwen2.5-coder:7b
 ```
 
-Current: **PASS=30 FAIL=3 WARN=13.** `P0 gate is GREEN only when every FAIL is cleared (WARN = measured
+Current: **PASS=31 FAIL=3 WARN=14.** `P0 gate is GREEN only when every FAIL is cleared (WARN = measured
 risk, report it).` Pass `--policy-endpoint`/`--policy-model`: without them the policy-dependent gates
 change state and the tally reads PASS=27 FAIL=4 for the same card set.
 
@@ -787,16 +834,24 @@ Gate families:
   stratified, but see G34 — that positive gap did not replicate across stacks); **G30b WARN** advantage
   coverage on the stratified prompt set, with rollout diversity and verifier coverage printed next to it
 - **G31 FAIL** reward-vs-reference gradient concordance < 0.5 (the honest reading: direction is *not
-  established* — 20% stratified vs 67% unbiased, neither rejects the 0.5 null)
+  established* — 20% stratified vs 62.5–75% unbiased, neither rejects the 0.5 null at 8–16 decisive pairs)
 - G32 candidate constraints screened by **placebo-corrected** concordance (**WARN**: 1 of 46 clears every
   axis, and the screen prints `diversity_rate` + `groups_needed_for_decisive_floor` so an untestable
   candidate is visible rather than silent)
-- G33 SFT warmup recorded and producing Luxembourgish (**WARN** until the warmed policy is re-scored)
+- G33 SFT warmup recorded and producing Luxembourgish (**WARN**: re-scored on the same 80
+  prompts and the same 4-bit stack, and coverage went *down* 5.0% → 2.5% — warmup is a capability
+  lever, not a signal one)
 - G34 per-rule gaps replicate across serving stacks (**WARN**: positive 0/2, negative 2/2 — the
   anti-professional verdict is the stable one)
 - G35 cue-based applicability has measured blind spots (**WARN**: missed-applicability upper bounds
   0.23–0.71 across the 8 certified rules; `scripts/cue_recall_probe.py` decomposes the pool into
   cue+form / cue-only / **form-only** / neither, and needs rule-union scope for multi-constraint cards)
+- G36 structural (POS-lite) rules admitted through the same three-axis gate (**WARN**: 1 of 2 certified —
+  `LB_POS_v1_forbidden`, provisional because its movement-discrimination CI straddles 0.5 — and the gate
+  prints its **punitive** rate next to applicability: 0 violations in 166 policy hypotheses)
+- **G36b PASS** a positional exclusion's *absence* stays one-sided evidence (verdict `unknown`). Regression
+  guard for a retracted measurement: while that branch was decisive, a rule that violated nothing moved
+  advantage coverage 5.0% → 21.2% by distinguishing "certified" from "not looked at"
 
 Note: the trux env has no `ruff`, so lint runs on a machine that has it. Tests, the gate table and the
 re-measurement scripts all run on trux.
@@ -832,13 +887,15 @@ in-run**; the table is only a weight source. Compare fit vs held-out before call
 ## 11. What is in git, and what is not
 
 Tracked: code, `tests/`, card sets `data/rules/mbg_cards*.jsonl` (all generations, including
-`mbg_cards_mined.jsonl` and the merged `mbg_cards_condv3.jsonl`), rule specs
-(`data/rules/{source_conditionals*,screened_conditionals,policy_gap_candidates,manual_triggers,reliability*}.json`),
+`mbg_cards_mined.jsonl`, the merged `mbg_cards_condv3.jsonl` and `mbg_cards_condv4.jsonl` / the two
+structural cards `mbg_cards_poslite.jsonl`), rule specs
+(`data/rules/{source_conditionals*,screened_conditionals,policy_gap_candidates,manual_triggers,reliability*,poslite_card_map}.json`),
 CC0 labels `data/processed/labeled_*.jsonl` (verified: 100% of rows in every one of them are CC0-1.0), and
 the evidence JSON: `artifacts/audit/{precision_*,rule_quality_*,condonly*,condv*_fit,screen_*,
-gated_cond*,violations_*,trigger_quality*}.json` plus `artifacts/p1/*.json` (every smoke, alignment,
-mining and **cross-stack replication** report, including the negative ones from evidence §15–§16) and
-`artifacts/sft/*_metrics.json` (the warmup run: hyperparameters, loss curve, valid NLL, sample
+gated_cond*,violations_*,trigger_quality*,p3_lite_probe,poslite_cards_verification}.json` plus
+`artifacts/p1/*.json` (every smoke, alignment, mining, **cross-stack replication** and structural-rule
+re-scoring report, including the negative ones and the retracted 21.2% coverage artifact from evidence §18.4)
+and `artifacts/sft/*_metrics.json` (the warmup run: hyperparameters, loss curve, valid NLL, sample
 generations).
 
 Not tracked: raw OCR output, rollout logs (`*.jsonl` under `artifacts/p1/`), the **SFT adapters** under
@@ -856,7 +913,7 @@ Deeper documents:
 
 | file | content |
 |---|---|
-| `P0_DATA_P1_EVIDENCE_2026-11-20.md` | the full session record, §1–16 (16.4 = the retracted concordance shortlist, 16.6 = the SFT warmup, 16.7 = cross-stack replication), including every wrong claim and its correction (§10 is explicitly annotated "superseded by §11"; §14.4 supersedes the 29.2% headline; §15 supersedes "mine the policy's errors and the reward problem is solved") |
+| `P0_DATA_P1_EVIDENCE_2026-11-20.md` | the full session record, §1–18 (16.4 = the retracted concordance shortlist, 16.6 = the SFT warmup, 16.7 = cross-stack replication, 16.8 = the warmup re-scored as a signal *negative*, 17 = missed applicability, 18 = P3-lite structural rules and the retracted 21.2% coverage artifact), including every wrong claim and its correction (§10 is explicitly annotated "superseded by §11"; §14.4 supersedes the 29.2% headline; §15 supersedes "mine the policy's errors and the reward problem is solved") |
 | `SMOKE_P0_BASELINE_2026-11-19.md` | the original P0 baseline gate run |
 | `STATUS_REPORT.md` | earlier milestone status |
 | `PRD_VERL_GRAMMAR_AGENT.md` | product spec for the verl agent side |
@@ -978,6 +1035,21 @@ Deeper documents:
     lever (a gibberish policy scores −1.0 on everything), not a signal-density lever (§8.5, evidence §16.8).
     The local stack is also 4-bit because the cards are shared: one card had 3–9 GiB free at measurement
     time, so gradient checkpointing and NF4 are mandatory and `policy_stack` records it.
+25. **An exclusion's "satisfied" is one-sided evidence, and treating it as reward manufactured a 21.2%
+    coverage artifact.** The certified structural rule violated 0 policies and 0 professional references, yet
+    admitting it moved advantage coverage 5.0% → 21.2% — the whole effect was *certified vs never looked at*
+    (i.e. whether POS-lite happened to recognise a finite verb in that rollout). The validator now marks that
+    branch vacuous (verdict `unknown`), G36b re-executes the check in every gate run, and condv4 ≡ condv3
+    byte-for-byte afterwards (§5.3, evidence §18.4).
+26. **The POS-lite instrument's recall bounds every structural rule, and the cost is now reported per rule.**
+    Finite verbs are recognised only among auxiliaries and modals, so 4,318 of 11,981 in-play pairs (36%) are
+    `instrument blind` and abstain; content-verb clauses are invisible. Constraints may not depend on the `U`
+    tag, and a rule's blind count ships with it instead of being absorbed into its agreement number.
+27. **Verb-second is not decidable at token granularity.** Measured agreement for "finite verb within two
+    tokens of the clause start" is 0.528/0.491 — not because Luxembourgish V2 is weak, but because V2 counts
+    *constituents* and my spans are punctuation-delimited token runs. Any future V2-style rule needs phrase
+    structure; reporting 0.53 without that diagnosis would have refuted a real grammar rule with an
+    instrument artifact (evidence §18.2).
 
 ---
 
@@ -1008,7 +1080,7 @@ Deeper documents:
 |---|---|
 | **P1** card-to-verifier reward | reward side measured end-to-end and found **not reward-ready**: advantage coverage 11.9% [5.2–25.0] stratified / **6.2% [2.7–13.8]** on card-independent prompts, where only 31.2% of rollouts get any verdict at all; gradient concordance is **not established** (20% vs 67% across prompt sets, both p > 0.05; G31 FAIL). The certified set is a working **label and evaluation** asset (2,555 CC0 pairs, rule-level held-out now defined), not yet a training term |
 | **P2** turn-level credit | blocked on P1 having a non-degenerate signal |
-| **P3** rules as code (morphology/POS engine) | the strongest case made by data: undecidable `equivalence`/`optionality` (~13% of constraints), the false-satisfy failure mode, the 19.2% possessive+adjective construction, and now the saturated-cue result (surface cues cannot see the differences between rollouts) |
+| **P3** rules as code (morphology/POS engine) | **P3-lite executed** (§5.3, evidence §18): POS-lite probe + `pos_conditional` kind; one structural rule certified with real applicability (11,981 governed pairs, agreement 0.993, movement discrimination 0.537) that punishes nobody, one just below the bars, and the verb-second hypothesis shown to be **undecidable at token granularity** (needs constituents). P3 remains the strongest case in the project, now with a requirements document: FINITE recall (36% of in-play pairs are instrument-blind), constituent spans, and an error model |
 | **P4** curriculum / self-play | not started |
 | **P5** benchmark transfer | not started |
 
@@ -1018,10 +1090,22 @@ also **executed and largely falsified**: three candidate families mined with
 `scripts/mine_policy_gaps.py` produced zero new certified rules (§8.3, evidence §15). The next concrete
 steps, in order of measured payoff:
 
-1. **Change the mining criterion from gap to concordance.** `gap > 0` says the policy differs from the
+1. **Fix the instrument before the next rule.** POS-lite sees a finite verb in only ~64% of the pairs its
+   own rules govern (4,318 of 11,981 instrument-blind), and verb-second is undecidable without constituents.
+   A corpus-induced finite-verb lexicon (measurable by the blind rate, which is now a first-class number per
+   rule) and clause/constituent spans are the two prerequisites for any structural rule to be more than a
+   verifier curiosity.
+2. **Ask the punishability question directly.** The cue rules punish but are saturated; the certified
+   structural rule is applicable and discriminating but violates 0 policies and 0 references on the unbiased
+   set. If no rule violates a non-trivial fraction of *policy* hypotheses, the reward needs an error model
+   (perturbed/minimal-error hypotheses, or a weaker policy) rather than a better grammar. This is now a
+   measurable gate: G36 prints applicability next to punitive rate.
+3. **Change the mining criterion from gap to concordance.** `gap > 0` says the policy differs from the
    reference; it does not say the rule ranks rollouts the way the reference does. `scripts/p1_signal_by_rule.py`
    now emits per-rule alignment offline, so thousands of candidates can be screened against stored rollouts
-   with zero model calls, and G31 is the gate that the winner must clear.
+   with zero model calls, and G31 is the gate that the winner must clear. On the unbiased 80-prompt set
+   concordance is now 0.625 [0.306–0.863] (base) and 0.75 [0.301–0.954] (warmup) — above 0.5 for once, but
+   with 16/8 decisive pairs the null is not rejected, so G31 stays FAIL.
 2. **Exclude negative-gap rules from the reward term** (keep them as labels/eval features) — a correctness
    lever, not a density lever: it lowered spread 11.9% → 7.1% on identical hypotheses while removing the
    pull away from professional usage (§8.2, G30).
