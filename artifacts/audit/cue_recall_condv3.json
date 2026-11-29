@@ -1,0 +1,441 @@
+{
+ "pairs": "data/external/pairs_en_lb.jsonl",
+ "source_filter": "techgov_lu_en",
+ "constraints": [
+  {
+   "rule_id": "LB_9789dfb15623",
+   "constraint_index": 0,
+   "scope": "constraint",
+   "source_patterns": [
+    "(?:\\bmore\\s+(?!than\\b|or\\b|less\\b|enough\\b|merely\\b|simply\\b)[a-zà-ÿ]{2,}\\b|\\b[a-zà-ÿ]{2,}er than\\b)"
+   ],
+   "forms": [
+    "\\bméi\\s+[a-zà-ÿ]+\\b",
+    "\\bméi\\s+[a-zà-ÿ]+\\b"
+   ],
+   "evidence_override": null,
+   "cue_and_form": 235,
+   "cue_without_form": 75,
+   "form_without_cue": 394,
+   "neither": 8268,
+   "missed_applicability_rate": 0.6263910969793323,
+   "cue_precision_proxy": 0.7580645161290323,
+   "note": "missed_applicability_rate is an UPPER bound: a reference may realize a target form for an unrelated reason; audit the samples",
+   "samples_form_without_cue": [
+    {
+     "src": "Creative professions, such as music producers, film directors, or painters, are also increasingly supported by AI.",
+     "ref": "Ma och kreativ Beruffer, wéi dee vum Museksproduzent, vum Filmrealisateur oder vum Moler ginn ëmmer méi dacks mat Hëllef vu KI ausgeüübt.",
+     "form": "der vum moler ginn ëmmer méi dacks mat hëllef vu ki ausgeüü"
+    },
+    {
+     "src": "Since 7 May, no asylum seeker has been allowed to enter Germany unless they belong to a vulnerable group, such as pregnant women or unaccompanied children.",
+     "ref": "Zanter dem 7. Mee dierfen och keng Asyldemandeure méi an Däitschland areesen – ausser se gehéieren zu de vulnerabele Gruppen, also Fraen, déi erwaarden, oder Ka",
+     "form": " och keng asyldemandeure méi an däitschland areesen – au"
+    },
+    {
+     "src": "Although these attacks did not claim any lives, they did cause injuries and material damage exceeding 5 million euros.",
+     "ref": "Et gouf zwar keng Doudeger, mee awer Blesséierter an ee Materialschued an Héicht vun ëmgerechent méi wéi 5 Milliounen Euro.",
+     "form": "n héicht vun ëmgerechent méi wéi 5 milliounen euro"
+    }
+   ]
+  },
+  {
+   "rule_id": "LB_946a24dd25d6",
+   "constraint_index": 0,
+   "scope": "constraint",
+   "source_patterns": [
+    "\\b(my|his|her|its)\\b"
+   ],
+   "forms": [
+    "\\bmäi(n|en|em|er)?\\b",
+    "\\bmeng(en|er|em)?\\b",
+    "\\bsäin(e|en|em|er)?\\b",
+    "\\bseng(e|en|em|er)?\\b",
+    "\\bhir(e|en|em|er)?\\b",
+    "\\bsen(e|en|em)?\\b",
+    "\\bdäi(n|en|em|er)?\\b"
+   ],
+   "evidence_override": null,
+   "cue_and_form": 866,
+   "cue_without_form": 333,
+   "form_without_cue": 494,
+   "neither": 7279,
+   "missed_applicability_rate": 0.36323529411764705,
+   "cue_precision_proxy": 0.7222685571309424,
+   "note": "missed_applicability_rate is an UPPER bound: a reference may realize a target form for an unrelated reason; audit the samples",
+   "samples_form_without_cue": [
+    {
+     "src": "For this reason, they assume that the colour can rub off due to friction during storage in boxes.",
+     "ref": "Dowéinst gi se dovun aus, dass dës sech duerch d’Reiwung beim Stockage, wa se nach an hire Këschte sinn, ofléise kann.",
+     "form": " stockage, wa se nach an hire këschte sinn, ofléise ka"
+    },
+    {
+     "src": "Literature and the Servais House are at the forefront. Guests are invited to visit the anniversary exhibition Erageluusst (English: ‘peaked in’), which showcase",
+     "ref": "Am Kader vun dësem Anniversaire kann een och d’Ausstellung Erageluusst kucke kommen, an där de CNL seng Aarbecht a seng Missioune virstellt, an an där ee vill o",
+     "form": "ke kommen, an där de cnl seng aarbecht a seng missioun"
+    },
+    {
+     "src": "The ‘Bommeleeër’ were ahead of their time in terms of safety and security",
+     "ref": "D’Bommeleeër waren a Saache Sécherheet hirer Zäit viraus",
+     "form": "aren a saache sécherheet hirer zäit viraus"
+    }
+   ]
+  },
+  {
+   "rule_id": "LB_946a24dd25d6",
+   "constraint_index": 1,
+   "scope": "constraint",
+   "source_patterns": [
+    "\\b(our|ours)\\b"
+   ],
+   "forms": [
+    "\\beis(e|en|em|er)?\\b",
+    "\\beis(e|en|em|er)?\\b"
+   ],
+   "evidence_override": null,
+   "cue_and_form": 389,
+   "cue_without_form": 92,
+   "form_without_cue": 152,
+   "neither": 8339,
+   "missed_applicability_rate": 0.2809611829944547,
+   "cue_precision_proxy": 0.8087318087318087,
+   "note": "missed_applicability_rate is an UPPER bound: a reference may realize a target form for an unrelated reason; audit the samples",
+   "samples_form_without_cue": [
+    {
+     "src": "The increase in police staff isn’t a response to rising aggression, but rather to a steadily growing population.",
+     "ref": "Datt d’Police opgestockt gëtt, huet manner domadder ze dinn, datt eis Gesellschaft méi kriminell ginn ass, mee virun allem mam massive Wuesstem vun der Populati",
+     "form": "r domadder ze dinn, datt eis gesellschaft méi krimine"
+    },
+    {
+     "src": "Yet it’s a positive sign that we’ve learned from past mistakes—better safe than sorry.",
+     "ref": "Trotzdeem ass et ze begréissen, datt een aus de Feeler vun der Vergaangenheet léiert. Fir et mat eisen däitschen Noperen ze soen: Vorsicht ist besser als Nachsi",
+     "form": "nheet léiert. fir et mat eisen däitschen noperen ze soe"
+    },
+    {
+     "src": "Unlike neighbouring countries, the Luxembourg government opted for a model that does not involve only selected classes returning to school, but instead allows e",
+     "ref": "Am Géigesaz zu eisen Nopeschlänner huet d’Lëtzebuerger Regierung sech dowéinst fir e Modell decidéiert, bei deem net nëmme bestëmmte Klassen zeréck an d’Schoul ",
+     "form": "am géigesaz zu eisen nopeschlänner huet d’lët"
+    }
+   ]
+  },
+  {
+   "rule_id": "LB_946a24dd25d6",
+   "constraint_index": 2,
+   "scope": "constraint",
+   "source_patterns": [
+    "\\b(their|theirs)\\b"
+   ],
+   "forms": [
+    "\\bär(e|en|em)?\\b",
+    "\\bhir(e|en|em|er)?\\b",
+    "\\beis(e|en|em|er)?\\b"
+   ],
+   "evidence_override": null,
+   "cue_and_form": 185,
+   "cue_without_form": 178,
+   "form_without_cue": 753,
+   "neither": 7856,
+   "missed_applicability_rate": 0.802771855010661,
+   "cue_precision_proxy": 0.509641873278237,
+   "note": "missed_applicability_rate is an UPPER bound: a reference may realize a target form for an unrelated reason; audit the samples",
+   "samples_form_without_cue": [
+    {
+     "src": "How much does AI already meddle with our everyday life?",
+     "ref": "Wéi wäit gräift KI schonn an eisen Alldag an?",
+     "form": "wäit gräift ki schonn an eisen alldag an"
+    },
+    {
+     "src": "Be it at work, in art, or in private life: AI allows us to receive information through our electronic devices or to generate images. But how much control do we ",
+     "ref": "Sief et op der Aarbecht, an der Konscht oder am private Liewen. KI gëtt eis haut d’Méiglechkeet, iwwert eis elektronesch Geräter Informatiounen ze kréien oder B",
+     "form": " private liewen. ki gëtt eis haut d’méiglechkeet, iww"
+    },
+    {
+     "src": "Or are we being controlled through our data?",
+     "ref": "Oder gi mir duerch eis Date kontrolléiert?",
+     "form": "oder gi mir duerch eis date kontrolléiert"
+    }
+   ]
+  },
+  {
+   "rule_id": "LB_946a24dd25d6",
+   "constraint_index": null,
+   "scope": "rule_union",
+   "source_patterns": [
+    "\\b(my|his|her|its)\\b",
+    "\\b(our|ours)\\b",
+    "\\b(their|theirs)\\b"
+   ],
+   "forms": [
+    "\\bmäi(n|en|em|er)?\\b",
+    "\\bmeng(en|er|em)?\\b",
+    "\\bsäin(e|en|em|er)?\\b",
+    "\\bseng(e|en|em|er)?\\b",
+    "\\bhir(e|en|em|er)?\\b",
+    "\\bsen(e|en|em)?\\b",
+    "\\bdäi(n|en|em|er)?\\b",
+    "\\beis(e|en|em|er)?\\b",
+    "\\beis(e|en|em|er)?\\b",
+    "\\bär(e|en|em)?\\b",
+    "\\bhir(e|en|em|er)?\\b",
+    "\\beis(e|en|em|er)?\\b"
+   ],
+   "evidence_override": null,
+   "cue_and_form": 1436,
+   "cue_without_form": 537,
+   "form_without_cue": 435,
+   "neither": 6564,
+   "missed_applicability_rate": 0.2324959914484233,
+   "cue_precision_proxy": 0.7278256462240243,
+   "note": "missed_applicability_rate is an UPPER bound: a reference may realize a target form for an unrelated reason; audit the samples",
+   "samples_form_without_cue": [
+    {
+     "src": "For this reason, they assume that the colour can rub off due to friction during storage in boxes.",
+     "ref": "Dowéinst gi se dovun aus, dass dës sech duerch d’Reiwung beim Stockage, wa se nach an hire Këschte sinn, ofléise kann.",
+     "form": " stockage, wa se nach an hire këschte sinn, ofléise ka"
+    },
+    {
+     "src": "Literature and the Servais House are at the forefront. Guests are invited to visit the anniversary exhibition Erageluusst (English: ‘peaked in’), which showcase",
+     "ref": "Am Kader vun dësem Anniversaire kann een och d’Ausstellung Erageluusst kucke kommen, an där de CNL seng Aarbecht a seng Missioune virstellt, an an där ee vill o",
+     "form": "ke kommen, an där de cnl seng aarbecht a seng missioun"
+    },
+    {
+     "src": "The increase in police staff isn’t a response to rising aggression, but rather to a steadily growing population.",
+     "ref": "Datt d’Police opgestockt gëtt, huet manner domadder ze dinn, datt eis Gesellschaft méi kriminell ginn ass, mee virun allem mam massive Wuesstem vun der Populati",
+     "form": "r domadder ze dinn, datt eis gesellschaft méi krimine"
+    }
+   ]
+  },
+  {
+   "rule_id": "LB_MIN01_comp_that",
+   "constraint_index": 0,
+   "scope": "constraint",
+   "source_patterns": [
+    "\\bthat\\s+(he|she|it|they|we|i|you|the|a|un|een|d)\\b"
+   ],
+   "forms": [
+    "\\bdatt\\b",
+    "\\bdass\\b"
+   ],
+   "evidence_override": null,
+   "cue_and_form": 244,
+   "cue_without_form": 82,
+   "form_without_cue": 597,
+   "neither": 8049,
+   "missed_applicability_rate": 0.7098692033293698,
+   "cue_precision_proxy": 0.7484662576687117,
+   "note": "missed_applicability_rate is an UPPER bound: a reference may realize a target form for an unrelated reason; audit the samples",
+   "samples_form_without_cue": [
+    {
+     "src": "‘The issue is that Meta doesn’t need to pay for all the information. It gains access to all those books through pirated websites,’ says Ian de Toffoli.",
+     "ref": "„De Problem ass jo, datt Meta elo net muss fir déi Informatioune bezuelen a sech Zougrëff op all déi Bicher iwwer piratéiert Sitten hëlt“, sou den Ian de Toffol",
+     "form": "„de problem ass jo, datt meta elo net muss fir dé"
+    },
+    {
+     "src": "‘I believe that AI will completely replace all the people in the film industry,’ says Christian Neuman.",
+     "ref": "„Ech denken, datt KI d’Leit aus der Filmbranche eng Kéier komplett wäert ersetzen“, sou de Christian Neuman.",
+     "form": "„ech denken, datt ki d’leit aus der filmbr"
+    },
+    {
+     "src": "The colour of the lids is probably the reason why glass bottles contain more microplastic than plastic bottles.",
+     "ref": "Warscheinlech läit et un der Faarf vun de Stëpp, dass an de gliese Gedrénksfläsche méi Mikroplastik ze fannen ass, wéi an deenen aus Plastik.",
+     "form": " der faarf vun de stëpp, dass an de gliese gedrénksflä"
+    }
+   ]
+  },
+  {
+   "rule_id": "LB_MIN02_cond_if",
+   "constraint_index": 0,
+   "scope": "constraint",
+   "source_patterns": [
+    "\\bif\\b"
+   ],
+   "forms": [
+    "\\bwa\\b",
+    "\\bwann\\b",
+    "\\bfalls\\b"
+   ],
+   "evidence_override": null,
+   "cue_and_form": 231,
+   "cue_without_form": 50,
+   "form_without_cue": 260,
+   "neither": 8431,
+   "missed_applicability_rate": 0.5295315682281059,
+   "cue_precision_proxy": 0.8220640569395018,
+   "note": "missed_applicability_rate is an UPPER bound: a reference may realize a target form for an unrelated reason; audit the samples",
+   "samples_form_without_cue": [
+    {
+     "src": "Plastic bottles and cans contained five to fifty times fewer particles in the same beverages.",
+     "ref": "Wa se a Plastiksfläschen oder a Béchsen ofgefëllt waren, gouf bei de selwechte Gedrénks 5 bis 50 Mol manner Partikele fonnt.",
+     "form": "wa se a plastiksfläschen od"
+    },
+    {
+     "src": "For this reason, they assume that the colour can rub off due to friction during storage in boxes.",
+     "ref": "Dowéinst gi se dovun aus, dass dës sech duerch d’Reiwung beim Stockage, wa se nach an hire Këschte sinn, ofléise kann.",
+     "form": "d’reiwung beim stockage, wa se nach an hire këschte "
+    },
+    {
+     "src": "Many states may be just as content for migrants to move on to neighbouring countries.",
+     "ref": "Vill Länner si vläicht grad esou frou, wann d’Migrante virureese bei den Noper.",
+     "form": " vläicht grad esou frou, wann d’migrante virureese bei"
+    }
+   ]
+  },
+  {
+   "rule_id": "LB_MIN03_every_each",
+   "constraint_index": 0,
+   "scope": "constraint",
+   "source_patterns": [
+    "\\b(every|each)\\b"
+   ],
+   "forms": [
+    "\\b(all|all den|jiddwer|eenzelnen)\\b\\s+(de|den|d'|eng|eepro|eep|äer|éier)?"
+   ],
+   "evidence_override": "\\b(all|all den|jiddwer|eenzelnen)\\b\\s+(de|den|d'|eng|eepro|eep|äer|éier)?",
+   "cue_and_form": 117,
+   "cue_without_form": 53,
+   "form_without_cue": 197,
+   "neither": 8605,
+   "missed_applicability_rate": 0.6273885350318471,
+   "cue_precision_proxy": 0.6882352941176471,
+   "note": "missed_applicability_rate is an UPPER bound: a reference may realize a target form for an unrelated reason; audit the samples",
+   "samples_form_without_cue": [
+    {
+     "src": "The American social media company Meta not only accesses private users’ data day in, day out, but has also obtained illegal access to millions of books for its ",
+     "ref": "Meta, den amerikaneschen Internetkonzern fir sozial Netzwierker, gräift net nëmme bei hire privaten Notzer all Dag op hir Daten zou, mee huet sech fir hir souge",
+     "form": "bei hire privaten notzer all dag op hir daten zou, mee"
+    },
+    {
+     "src": "‘The issue is that Meta doesn’t need to pay for all the information. It gains access to all those books through pirated websites,’ says Ian de Toffoli.",
+     "ref": "„De Problem ass jo, datt Meta elo net muss fir déi Informatioune bezuelen a sech Zougrëff op all déi Bicher iwwer piratéiert Sitten hëlt“, sou den Ian de Toffol",
+     "form": "uelen a sech zougrëff op all déi bicher iwwer piratéie"
+    },
+    {
+     "src": "Similar scenes are currently unfolding at many of Germany’s borders.",
+     "ref": "Änlech Zeene spillen sech aktuell un all den däitsche Baussegrenzen of.",
+     "form": " spillen sech aktuell un all den däitsche baussegrenzen "
+    }
+   ]
+  },
+  {
+   "rule_id": "LB_MIN04_negation_not",
+   "constraint_index": 0,
+   "scope": "constraint",
+   "source_patterns": [
+    "\\b(not|n't)\\b"
+   ],
+   "forms": [
+    "\\bnet\\b",
+    "\\bnee\\b",
+    "\\bnimmer\\b",
+    "\\bnie\\b",
+    "\\bniemools\\b",
+    "\\bniumools\\b",
+    "\\bkeen\\b",
+    "\\bkeng\\b",
+    "\\bkee\\b"
+   ],
+   "evidence_override": null,
+   "cue_and_form": 534,
+   "cue_without_form": 47,
+   "form_without_cue": 932,
+   "neither": 7459,
+   "missed_applicability_rate": 0.635743519781719,
+   "cue_precision_proxy": 0.919104991394148,
+   "note": "missed_applicability_rate is an UPPER bound: a reference may realize a target form for an unrelated reason; audit the samples",
+   "samples_form_without_cue": [
+    {
+     "src": "‘The issue is that Meta doesn’t need to pay for all the information. It gains access to all those books through pirated websites,’ says Ian de Toffoli.",
+     "ref": "„De Problem ass jo, datt Meta elo net muss fir déi Informatioune bezuelen a sech Zougrëff op all déi Bicher iwwer piratéiert Sitten hëlt“, sou den Ian de Toffol",
+     "form": "em ass jo, datt meta elo net muss fir déi informatiou"
+    },
+    {
+     "src": "Briefly in 2022, the lexicon was unavailable for a short time due to flooding that also affected the Servais House.",
+     "ref": "Just 2022 war e kuerzzäiteg net accessibel, dat wéinst den uergen Iwwerschwemmungen, déi och d’Servais-Haus schwéier getraff hunn.",
+     "form": "t 2022 war e kuerzzäiteg net accessibel, dat wéinst d"
+    },
+    {
+     "src": "Since 7 May, no asylum seeker has been allowed to enter Germany unless they belong to a vulnerable group, such as pregnant women or unaccompanied children.",
+     "ref": "Zanter dem 7. Mee dierfen och keng Asyldemandeure méi an Däitschland areesen – ausser se gehéieren zu de vulnerabele Gruppen, also Fraen, déi erwaarden, oder Ka",
+     "form": "r dem 7. mee dierfen och keng asyldemandeure méi an dä"
+    }
+   ]
+  },
+  {
+   "rule_id": "LB_MIN05_than",
+   "constraint_index": 0,
+   "scope": "constraint",
+   "source_patterns": [
+    "\\bthan\\b"
+   ],
+   "forms": [
+    "\\b(méi|manner|besser|gréisser|klenger|méi wéi)\\b[^.?!;]{0,60}\\bwéi\\b|\\bwéi\\b[^.?!;]{0,40}\\b(méi|manner|besser)\\b"
+   ],
+   "evidence_override": "\\b(méi|manner|besser|gréisser|klenger|méi wéi)\\b[^.?!;]{0,60}\\bwéi\\b|\\bwéi\\b[^.?!;]{0,40}\\b(méi|manner|besser)\\b",
+   "cue_and_form": 74,
+   "cue_without_form": 98,
+   "form_without_cue": 46,
+   "neither": 8754,
+   "missed_applicability_rate": 0.38333333333333336,
+   "cue_precision_proxy": 0.43023255813953487,
+   "note": "missed_applicability_rate is an UPPER bound: a reference may realize a target form for an unrelated reason; audit the samples",
+   "samples_form_without_cue": [
+    {
+     "src": "Although these attacks did not claim any lives, they did cause injuries and material damage exceeding 5 million euros.",
+     "ref": "Et gouf zwar keng Doudeger, mee awer Blesséierter an ee Materialschued an Héicht vun ëmgerechent méi wéi 5 Milliounen Euro.",
+     "form": "n héicht vun ëmgerechent méi wéi 5 milliounen euro"
+    },
+    {
+     "src": "Along with the new name, the media regulator will expand its role: regulation will henceforth not be limited to traditional audiovisual media such as radio and ",
+     "ref": "Mam neien Numm kritt d’Mediekontrollinstanz och nei Funktiounen: Net méi just déi traditionell audiovisuell Medien, wéi Radio an Tëlee, solle kënne kontrolléier",
+     "form": "och nei funktiounen: net méi just déi traditionell audiovisuell medien, wéi radio an tëlee, solle kë"
+    },
+    {
+     "src": "The council will take on much more of the role, as is customary in a structure with two bodies of oversight and supervisory functions.’",
+     "ref": "An de Conseil kritt vill méi d’Roll, esou wéi dat u sech üblech ass an enger Struktur mat zwee Gremien, vill méi d’Kontrollfunktioun an d’Surveillancefunktioun.",
+     "form": "an de conseil kritt vill méi d’roll, esou wéi dat u sech üblech ass an"
+    }
+   ]
+  },
+  {
+   "rule_id": "LB_MIN06_without",
+   "constraint_index": 0,
+   "scope": "constraint",
+   "source_patterns": [
+    "\\bwithout\\b"
+   ],
+   "forms": [
+    "\\bouni\\b"
+   ],
+   "evidence_override": null,
+   "cue_and_form": 65,
+   "cue_without_form": 29,
+   "form_without_cue": 22,
+   "neither": 8856,
+   "missed_applicability_rate": 0.25287356321839083,
+   "cue_precision_proxy": 0.6914893617021277,
+   "note": "missed_applicability_rate is an UPPER bound: a reference may realize a target form for an unrelated reason; audit the samples",
+   "samples_form_without_cue": [
+    {
+     "src": "The Minister for Housing has also announced a revised version of the Pacte logement 2.0, though he did not specify an exact date.",
+     "ref": "Weider huet de Logementsminister eng iwwerschaffte Versioun vum Pacte logement 2.0 ugekënnegt, ouni awer ee geneeën Datum ze nennen.",
+     "form": "logement 2.0 ugekënnegt, ouni awer ee geneeën datum ze"
+    },
+    {
+     "src": "Yet this arrogance has prevailed in our country for years, and, until now, no one seemed to be troubled by it.",
+     "ref": "Or, bei eis herrscht déi Arroganz am Land zënter Joren, ouni dass bis elo sech een dru gestéiert huet.",
+     "form": "nz am land zënter joren, ouni dass bis elo sech een dr"
+    },
+    {
+     "src": "It is a known fact, that euthanasia is performed in our country even though there is no legal framework.",
+     "ref": "Well et ass gewosst, dass och ouni Gesetz bei eis Stierfhëllef geleescht gëtt.",
+     "form": "et ass gewosst, dass och ouni gesetz bei eis stierfhël"
+    }
+   ]
+  }
+ ],
+ "evidence_overrides": {
+  "_note": "Reference-side evidence frames for cue_recall_probe.py. A bare target form is not evidence of the phenomenon when it is homophonous: LB `wéi` means both 'than' and 'how', `all` is both 'every/each' and an adverb, and `eis` is the possessive of both 'our' and (with ä) 'ice'. These frames tighten the EVIDENCE side only; the rule definitions are untouched.",
+  "LB_MIN05_than": "\\b(méi|manner|besser|gréisser|klenger|méi wéi)\\b[^.?!;]{0,60}\\bwéi\\b|\\bwéi\\b[^.?!;]{0,40}\\b(méi|manner|besser)\\b",
+  "LB_MIN03_every_each": "\\b(all|all den|jiddwer|eenzelnen)\\b\\s+(de|den|d'|eng|eepro|eep|äer|éier)?"
+ }
+}

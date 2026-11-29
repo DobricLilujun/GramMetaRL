@@ -1,0 +1,44 @@
+{
+  "labels_sampled": 400,
+  "cards_allowed": [
+    "LB_d121073f582e",
+    "LB_9789dfb15623",
+    "LB_e51077fe7961",
+    "LB_27c64c1f7e4b",
+    "LB_374581869ba8"
+  ],
+  "per_rule": {
+    "LB_d121073f582e": {
+      "tested": 978,
+      "violated": 63,
+      "satisfied": 915,
+      "unknown": 0,
+      "discrimination_rate": 0.064,
+      "unperturbable": 222,
+      "agreement_on_real_data": 0.999,
+      "n_agreement": 2041
+    }
+  },
+  "escaped_examples": {
+    "LB_d121073f582e": [
+      {
+        "how": "singularize 'Liewen' -> 'Liew'",
+        "orig": "Sief et op der Aarbecht, an der Konscht oder am private Liewen. KI gëtt eis haut d’Méiglec",
+        "bad": "Sief et op der Aarbecht, an der Konscht oder am private Liew. KI gëtt eis haut d’Méiglechk",
+        "verdict": "satisfied"
+      },
+      {
+        "how": "wrong plural 'Informatiounen' -> 'Informatiouneren'",
+        "orig": "Sief et op der Aarbecht, an der Konscht oder am private Liewen. KI gëtt eis haut d’Méiglec",
+        "bad": "Sief et op der Aarbecht, an der Konscht oder am private Liewen. KI gëtt eis haut d’Méiglec",
+        "verdict": "satisfied"
+      },
+      {
+        "how": "swap ending 'kréien' -> 'kréier'",
+        "orig": "Sief et op der Aarbecht, an der Konscht oder am private Liewen. KI gëtt eis haut d’Méiglec",
+        "bad": "Sief et op der Aarbecht, an der Konscht oder am private Liewen. KI gëtt eis haut d’Méiglec",
+        "verdict": "satisfied"
+      }
+    ]
+  }
+}

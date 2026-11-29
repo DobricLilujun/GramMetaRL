@@ -899,3 +899,74 @@ def test_recorded_sft_warmup_and_stack_replication_artifacts_are_consistent():
     assert rep["prompts_identical"] is True
     assert rep["applicability_identical_per_rule"] is True
     assert rep["max_abs_gap_delta"] > 0.3, "the recorded move that makes the point must stay recorded"
+
+
+# --------------------------------------------------------------------------- cue recall (missed applicability)
+
+def test_cue_recall_counts_are_a_decomposition_not_a_rate(tmp_path):
+    """The probe must keep the four cells (cue+form / cue-only / form-only / neither) in the artifact:
+    `missed_applicability_rate` is an UPPER bound that only means anything next to the raw counts."""
+    import json
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from cue_recall_probe import probe
+
+    from grammetarl.cards import load_cards
+    from grammetarl.validator import TranslationVerifier
+
+    cards = load_cards(Path(__file__).resolve().parents[1] / "data/rules/mbg_cards_mined.jsonl")
+    ids = {"LB_MIN05_than"}
+    pool = tmp_path / "pairs.jsonl"
+    rows = [
+        {"src": "Tom is taller than Anna.", "tgt_ref": "Tom ass méi grouss wéi Anna.", "source": "x"},
+        {"src": "How far does AI reach?", "tgt_ref": "Wéi wäit gräift d'KI?", "source": "x"},
+        {"src": "She is older.", "tgt_ref": "Si ass eeler.", "source": "x"},
+        {"src": "The cat sleeps.", "tgt_ref": "D'Kaz schléift.", "source": "x"},
+    ]
+    pool.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    out = probe(cards, ids, pool, "x", TranslationVerifier(), 2, {})
+    r = [x for x in out["constraints"] if x.get("scope") == "constraint"]
+    assert len(r) == 1, r
+    row = r[0]
+    # bare forms: 'than' cue fires once; wéi appears twice, once without the cue
+    assert row["cue_and_form"] == 1 and row["form_without_cue"] == 1
+    assert row["cue_without_form"] == 0 and row["neither"] == 2
+    assert abs(row["missed_applicability_rate"] - 0.5) < 1e-9
+
+    # with a comparative evidence frame, 'wéi wäit' (how far) stops counting as phenomenon evidence
+    out2 = probe(cards, ids, pool, "x", TranslationVerifier(), 2,
+                 {"LB_MIN05_than": r"\bméi\b[^.?!]{0,40}\bwéi\b"})
+    row2 = [x for x in out2["constraints"] if x.get("scope") == "constraint"][0]
+    assert row2["form_without_cue"] == 0, row2
+    assert row2["missed_applicability_rate"] == 0.0
+    # and the cue side now looks worse: cue fired, frame not realized is visible only because the
+    # decomposition is kept
+    assert row2["cue_without_form"] == 0 and row2["cue_and_form"] == 1
+
+
+def test_multi_constraint_card_is_measured_at_rule_union_scope(tmp_path):
+    """LB_946a24dd25d6 has one constraint per possessor ('my/his/her/its', 'our', 'their'). A reference
+    `eis` under English 'our' is covered by a sibling constraint, so rule-level blindness must be computed
+    over the UNION of the card's cues, otherwise the possessive rule looks 80% blind when it is 23%."""
+    import json
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from cue_recall_probe import probe
+
+    from grammetarl.cards import load_cards
+    from grammetarl.validator import TranslationVerifier
+
+    root = Path(__file__).resolve().parents[1]
+    cards = load_cards(root / "data/rules/mbg_cards_condv3.jsonl")
+    pool = tmp_path / "pairs.jsonl"
+    pool.write_text(json.dumps({"src": "Our data is public.", "tgt_ref": "Eis Date si ëffentlech.",
+                                "source": "x"}) + "\n", encoding="utf-8")
+    out = probe(cards, {"LB_946a24dd25d6"}, pool, "x", TranslationVerifier(), 0, {})
+    per = [x for x in out["constraints"] if x.get("scope") == "constraint"]
+    union = [x for x in out["constraints"] if x.get("scope") == "rule_union"]
+    assert len(per) >= 2 and len(union) == 1
+    # the 'their' constraint alone sees nothing here (form_without_cue), the union does (cue_and_form)
+    assert any(x["cue_and_form"] == 0 and x["form_without_cue"] == 1 for x in per)
+    assert union[0]["cue_and_form"] == 1 and union[0]["form_without_cue"] == 0

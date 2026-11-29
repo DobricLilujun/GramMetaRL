@@ -1299,3 +1299,53 @@ the policy complies), which barely depends on which model instance generated the
 comes from a handful of instance-specific deviations at n=3-54 decided rollouts, so it is the least stable
 quantity in the whole pipeline. Gate **G34** records this and refuses to let a rule be selected for
 training by a single-instance positive gap; the prompt fingerprint makes the comparison itself auditable.
+
+---
+
+## 17. Missed applicability: the axis the certification protocol cannot see for cue rules (2026-11-28)
+
+Certification has three axes: agreement (measured only on pairs where the rule already fires),
+discrimination (vacuous for cue rules: corrupting a one-token cue flips the check by construction), and
+non-tautology. **None of them measures how often a cue rule is blind.** `scripts/cue_recall_probe.py`
+measures that model-free on the CC0 pool: for each constraint, decompose the 8,972 pairs into four cells -
+source cue present & reference realizes a target form (`cue_and_form`), cue present without form,
+**form present without cue**, neither. The third cell is a phenomenon instance (evidenced by the professional
+reference) that the rule cannot see.
+
+Because a card may hold one constraint per possessor (`LB_946a24dd25d6` has my/his/her/its, our, their), the
+rule-level number must use the **union** of the card's cues and forms: the 'their' constraint alone looks
+**0.80 blind** while the card is **0.23 blind**. That distinction is pinned by a test, because the
+per-constraint view would have made the best-certified rule look like the worst.
+
+| rule | scope | cue+form | cue-only | **form-only (blind)** | missed-applicability (upper bound) | cue-side precision proxy |
+|---|---|---|---|---|---|---|
+| `LB_946a24dd25d6` possessive | rule union (3 constraints) | 1,436 | 537 | **435** | **0.23** | 0.73 |
+| `LB_MIN06_without` | constraint | 65 | 29 | 22 | 0.25 | 0.69 |
+| `LB_MIN05_than` (comparative evidence frame) | constraint | 74 | 98 | 46 | 0.38 | **0.43** |
+| `LB_MIN02_cond_if` | constraint | 231 | 50 | 260 | 0.53 | 0.82 |
+| `LB_9789dfb15623` comparative (book) | constraint | 235 | 75 | 394 | 0.63 | 0.76 |
+| `LB_MIN03_every_each` (frame) | constraint | 117 | 53 | 197 | 0.63 | 0.69 |
+| `LB_MIN04_negation_not` | constraint | 534 | 47 | **932** | 0.64 | 0.92 |
+| `LB_MIN01_comp_that` | constraint | 244 | 82 | 597 | 0.71 | 0.75 |
+
+Three findings:
+
+1. **Most of the low coverage is applicability recall, not policy competence.** The best rule (possessive)
+   misses 23% of evidenced instances; `comp_that` misses 71%. Earlier (16.6) 68.8% of card-independent
+   prompts produced no verdict at all - this table says why part of that silence is structural: English
+   realizes the phenomenon without the cue word (negation via `no/without/unless/keen`, comparatives via
+   synthetic `-er`, conditionals via inversion or `in case`).
+2. **These are upper bounds, and the bound is loose where the target form is homophonous.** Bare-form
+   matching counted `wéi wäit gräift d'KI` ('**how** far does AI reach') as a missed comparative, which made
+   `than` look 0.85 blind. With a comparative evidence frame (`méi … wéi` within one clause) it is 0.38, and
+   `every_each` 0.66 -> 0.63. The frames are supplied in `data/rules/cue_recall_evidence.json`, they tighten
+   only the **evidence** side, and the probe prints the blind samples so the residual can be audited by hand.
+3. **The same probe measures the other side of a false penalty.** With the comparative frame as evidence,
+   the cue-side precision proxy for `than` is **0.43**: when English does contain 'than', the professional
+   reference uses the analytic `méi … wéi` frame only 43% of the time (synthetic comparatives, `besser`,
+   or the frame split across a clause). A rule that penalizes the other 57% is manufacturing false
+   penalties, which is the mechanism behind its 22-30% false-penalty rate - now visible *before* any RL.
+
+Gate **G35** reports these numbers so the recall axis travels with the certification verdicts. The fix is not
+more cue words: it is applicability keyed to POS/morphology and multiple realizations (the P3 argument),
+and the honest target metric is this table's blind cell, not the beat-naive-style share.

@@ -15,8 +15,8 @@ cannot be measured are reported as undecidable and abstain instead of producing 
 
 | item | value | where it comes from |
 |---|---|---|
-| Gate table | **PASS=30 FAIL=3 WARN=12** | `scripts/smoke_test.py` |
-| Unit tests | **47 passed** | `tests/` |
+| Gate table | **PASS=30 FAIL=3 WARN=13** | `scripts/smoke_test.py` |
+| Unit tests | **49 passed** | `tests/` |
 | Cards: 87 book-extracted + 6 corpus-mined | **93** | `data/rules/mbg_cards_condv3.jsonl` |
 | Rules certified usable (3 axes + support floors, CC0 pool) | **8** (2 book + 6 mined) | `artifacts/audit/rule_quality_condv3_heldout.json` |
 | Rules certified on the CC BY-NC pool (reported separately) | **2** (a *different* pair — see §5) | `artifacts/audit/rule_quality_condonly_luxalign.json` |
@@ -37,6 +37,7 @@ cannot be measured are reported as undecidable and abstain instead of producing 
 | SFT warmup executed (LoRA r16/α32 on 2,183 gated pairs, gemma-3-12b-it) | loss **4.54 → 1.21**, valid NLL **1.25**, 7/8 generations speak Luxembourgish | `artifacts/sft/sft_condv3_metrics.json` |
 | Same 80 prompts, two serving stacks (Ollama GGUF vs HF 4-bit in-process) | applicability **identical** (54/15/9/6/3/3/3 decided), coverage delta **0.000**, but gap sign agreement only **5/7**, max move **0.333** | `artifacts/p1/stack_replication_breadth80.json` |
 | Per-rule gaps that replicate across stacks | **positive 0/2, negative 2/2** — the anti-professional verdict replicates, the "I can teach" verdict does not | same artifact, gate **G34** |
+| Missed applicability of the certified cue rules (upper bound, rule-union scope) | **0.23 – 0.71** blind: `possessive` 0.23 (435 blind pairs), `than` 0.38 (with a comparative evidence frame), `negation_not` 0.64 (932 blind pairs), `comp_that` 0.71 | `artifacts/audit/cue_recall_condv3.json`, gate **G35** |
 
 Headline measured results of 2026-11-28 (see §8.5, evidence §16.4–16.7): the concordance shortlist did not
 survive power (**0 of 4** signals kept sign and strength at 2–10× more decisive pairs); coverage is a
@@ -68,9 +69,9 @@ target-side predicate; G31 is the unestablished-alignment FAIL above. See §5, �
 PY=/raid/yewei/.venvs/gm-lite/bin/python
 cd /raid/yewei/projects_yewei/GramMetaRL
 
-$PY -m pytest tests/ -q                                   # 47 passed
+$PY -m pytest tests/ -q                                   # 49 passed
 $PY scripts/smoke_test.py --cards data/rules/mbg_cards_condv3.jsonl \
-    --policy-endpoint http://127.0.0.1:11434/v1 --policy-model qwen2.5-coder:7b   # 门控表 PASS=30 FAIL=3 WARN=12
+    --policy-endpoint http://127.0.0.1:11434/v1 --policy-model qwen2.5-coder:7b   # 门控表 PASS=30 FAIL=3 WARN=13
 ```
 
 训练/SFT 用另一个环境（`/raid/yewei/.venvs/gm-sft`：torch 2.7.1+cu128、transformers 4.53.2、peft、bnb），
@@ -320,6 +321,50 @@ predicate — `-est` fired on `interest`/`request`/`suggest`, and `as … as` ma
 tokens.
 
 ---
+
+### 5.2 Missed applicability — the axis certification cannot see (measured 2026-11-28, evidence §17)
+
+Agreement is measured only where the cue already fired, discrimination is vacuous for cue rules, and
+non-tautology says nothing about recall. So `scripts/cue_recall_probe.py` decomposes the pool for every
+certified rule into four cells: source cue + reference form / cue only / **reference form without cue** /
+neither. The third cell is a phenomenon instance the rule cannot see.
+
+```bash
+$PY scripts/cue_recall_probe.py --cards data/rules/mbg_cards_condv3.jsonl \
+    --quality artifacts/audit/rule_quality_condv3_heldout.json \
+    --evidence-patterns data/rules/cue_recall_evidence.json \
+    --out artifacts/audit/cue_recall_condv3.json
+```
+
+Measured (upper bounds, rule-union scope for multi-constraint cards):
+
+| rule | cue+form | cue-only | **blind (form-only)** | missed-applicability | cue-side precision proxy |
+|---|---|---|---|---|---|
+| `LB_946a24dd25d6` possessive (union of 3) | 1,436 | 537 | 435 | **0.23** | 0.73 |
+| `LB_MIN06_without` | 65 | 29 | 22 | 0.25 | 0.69 |
+| `LB_MIN05_than` (comparative frame) | 74 | 98 | 46 | 0.38 | **0.43** |
+| `LB_MIN02_cond_if` | 231 | 50 | 260 | 0.53 | 0.82 |
+| `LB_9789dfb15623` comparative (book) | 235 | 75 | 394 | 0.63 | 0.76 |
+| `LB_MIN03_every_each` (frame) | 117 | 53 | 197 | 0.63 | 0.69 |
+| `LB_MIN04_negation_not` | 534 | 47 | 932 | 0.64 | 0.92 |
+| `LB_MIN01_comp_that` | 244 | 82 | 597 | 0.71 | 0.75 |
+
+Three things this says:
+
+1. **Scope changes the verdict**: the possessive card looks **0.80** blind if you read one constraint
+   (`their`) and **0.23** blind at the card level, because a sibling constraint covers `our → eis`. A test
+   pins the union semantics.
+2. **The numbers are upper bounds and the bound is loose where forms are homophonous**: bare matching called
+   `wéi wäit gräift d'KI` ('**how** far does AI reach') a missed comparative, inflating `than` from 0.38 to
+   0.85. `data/rules/cue_recall_evidence.json` tightens only the *evidence* side, never a rule definition,
+   and the probe prints the blind samples for hand audit.
+3. **The same probe predicts a false penalty before any RL**: with the comparative frame as evidence, the
+   cue-side precision proxy for `than` is 0.43 — when English has 'than', professionals use the analytic
+   `méi … wéi` frame only 43% of the time. Penalizing the rest is exactly the 22–30% false-penalty
+   mechanism, visible statically.
+
+Gate **G35** carries these numbers. Closing the blind cells needs POS/morphology-keyed applicability with
+multiple realizations (P3), not more cue words.
 
 ## 6. Labels and the training dataset
 
@@ -690,7 +735,7 @@ $PY scripts/smoke_test.py --cards data/rules/mbg_cards_condv3.jsonl \
     --policy-endpoint http://127.0.0.1:11434/v1 --policy-model qwen2.5-coder:7b
 ```
 
-Current: **PASS=30 FAIL=3 WARN=12.** `P0 gate is GREEN only when every FAIL is cleared (WARN = measured
+Current: **PASS=30 FAIL=3 WARN=13.** `P0 gate is GREEN only when every FAIL is cleared (WARN = measured
 risk, report it).` Pass `--policy-endpoint`/`--policy-model`: without them the policy-dependent gates
 change state and the tally reads PASS=27 FAIL=4 for the same card set.
 
@@ -716,6 +761,9 @@ Gate families:
 - G33 SFT warmup recorded and producing Luxembourgish (**WARN** until the warmed policy is re-scored)
 - G34 per-rule gaps replicate across serving stacks (**WARN**: positive 0/2, negative 2/2 — the
   anti-professional verdict is the stable one)
+- G35 cue-based applicability has measured blind spots (**WARN**: missed-applicability upper bounds
+  0.23–0.71 across the 8 certified rules; `scripts/cue_recall_probe.py` decomposes the pool into
+  cue+form / cue-only / **form-only** / neither, and needs rule-union scope for multi-constraint cards)
 
 Note: the trux env has no `ruff`, so lint runs on a machine that has it. Tests, the gate table and the
 re-measurement scripts all run on trux.
@@ -885,7 +933,12 @@ Deeper documents:
     gaps did (`negation_not` −0.400 both, comparative −0.167/−0.333). Selecting rules *for training* by a
     single-instance gap is therefore unsupported; excluding anti-professional rules is supported
     (`artifacts/p1/stack_replication_breadth80.json`, G34).
-22. **The warmed policy has not been re-scored yet, and the local stack is 4-bit.** The GPU cards are
+23. **A certified cue rule can be blind on most of its own phenomenon.** Agreement is measured where the
+    cue fired, discrimination is vacuous for cue rules, and non-tautology says nothing about recall, so the
+    protocol certified eight rules whose missed-applicability upper bounds are 0.23–0.71 (evidence §17).
+    Rule-union scope matters: `LB_946a24dd25d6` looks 0.80 blind per constraint and 0.23 blind per card
+    (pinned by a test). The blind cell is the metric the next applicability design should be scored on.
+24. **The warmed policy has not been re-scored yet, and the local stack is 4-bit.** The GPU cards are
     shared: at measurement time one had 3–9 GiB free, so `gemma-3-12b-it` is loaded NF4-quantised
     (`policy_stack` records it) and gradient checkpointing is mandatory in the warmup. Every coverage,
     alignment and G31 number in this file describes the **base** policy until the SFT adapter is measured

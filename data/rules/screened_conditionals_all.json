@@ -1,0 +1,512 @@
+{
+ "note": "union of screened source_conditional candidates and policy-gap candidates, for concordance screening by scripts/screen_concordance.py. NOT a card set: nothing here is certified; exclusions mined from frequency differences are kept as evidence only (see P0_DATA_P1_EVIDENCE section 15.5).",
+ "candidates": [
+  {
+   "name": "negation_not",
+   "source_pattern": "\\b(not|n't)\\b",
+   "values": [
+    "\\bnet\\b",
+    "\\bnee\\b",
+    "\\bnimmer\\b",
+    "\\bnie\\b",
+    "\\bniemools\\b",
+    "\\bniumools\\b",
+    "\\bkeen\\b",
+    "\\bkeng\\b",
+    "\\bkee\\b"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "cond_if",
+   "source_pattern": "\\bif\\b",
+   "values": [
+    "\\bwa\\b",
+    "\\bwann\\b",
+    "\\bfalls\\b"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "comp_that",
+   "source_pattern": "\\bthat\\s+(he|she|it|they|we|i|you|the|a|un|een|d)\\b",
+   "values": [
+    "\\bdatt\\b",
+    "\\bdass\\b"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "superlative",
+   "source_pattern": "\\bthe\\s+[a-zà-ÿ]{2,}est\\b|\\bthe most\\s+[a-zà-ÿ]+",
+   "values": [
+    "\\b[a-zà-ÿ]{2,}(ste|sten)\\b",
+    "\\bmeescht",
+    "\\bbescht",
+    "\\bbeste\\b"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "ability_can",
+   "source_pattern": "\\b(can|cannot|can't|able to)\\b",
+   "values": [
+    "\\bkann\\b",
+    "\\bkënnt\\b",
+    "\\bkënne",
+    "\\bkéint",
+    "\\bkonnt",
+    "\\bfäeg\\b",
+    "\\bméiglech\\b"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "oblig_must",
+   "source_pattern": "\\b(must|have to|has to|had to)\\b",
+   "values": [
+    "\\bmuss",
+    "\\bméisst",
+    "\\bnoutwendeg\\b"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "advise_should",
+   "source_pattern": "\\bshould\\b",
+   "values": [
+    "\\bsoll",
+    "\\bsollt"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "every_each",
+   "source_pattern": "\\b(every|each)\\b",
+   "values": [
+    "\\ball(en)?\\b",
+    "\\bjidd"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "reflexive_self",
+   "source_pattern": "\\b(himself|herself|itself|themselves|myself|yourself|ourselves)\\b",
+   "values": [
+    "\\bselwer\\b",
+    "\\bselber\\b",
+    "\\bsëch\\b"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "without",
+   "source_pattern": "\\bwithout\\b",
+   "values": [
+    "\\bouni\\b"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "very",
+   "source_pattern": "\\bvery\\b",
+   "values": [
+    "\\bganz\\b",
+    "\\bsehr\\b",
+    "\\bviru\\b",
+    "\\bhimmelsméisseg\\b"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "also_too",
+   "source_pattern": "\\b(also|too)\\b",
+   "values": [
+    "\\boch\\b"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "only",
+   "source_pattern": "\\bonly\\b",
+   "values": [
+    "\\bnëmmen\\b",
+    "\\bjust\\b",
+    "\\bbloss\\b",
+    "\\binzen\\b",
+    "\\ballene\\b"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "because_of",
+   "source_pattern": "\\b(because of|due to)\\b",
+   "values": [
+    "\\bwéinst\\b",
+    "\\bwell\\b[^.]{0,40}\\bdatt\\b"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "concessive",
+   "source_pattern": "\\b(although|though|even though)\\b",
+   "values": [
+    "\\bobwuel\\b",
+    "\\bobgläich\\b"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "more_than",
+   "source_pattern": "\\bmore than\\b",
+   "values": [
+    "\\bméi\\b[^.]{0,40}\\b(wéi|ewéi)\\b",
+    "\\bnët??\\b[^.]{0,20}\\bn[ée]mme\\b",
+    "\\bnet nëmme\\b",
+    "\\bnet just\\b"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "less_fewer",
+   "source_pattern": "\\b(less|fewer)\\b",
+   "values": [
+    "\\bmanner\\b",
+    "\\bwéineger\\b"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "than",
+   "source_pattern": "\\bthan\\b",
+   "values": [
+    "\\bwéi\\b",
+    "\\bewéi\\b"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "as_as",
+   "source_pattern": "\\bas\\s+(much|many|well|good|far|easy|hard|difficult|important|large|big|early|late|fast|high|low|common|similar|komplex)\\s+as\\b",
+   "values": [
+    "\\b(sou|esou)\\b[^.]{0,40}\\b(wéi|ewéi)\\b"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "both",
+   "source_pattern": "\\bboth\\b",
+   "values": [
+    "\\bbéide[n]?\\b",
+    "\\bsowuel\\b",
+    "\\bpeeceweïs\\b"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "enough",
+   "source_pattern": "\\benough\\b",
+   "values": [
+    "\\bgenuch\\b",
+    "\\bgenee\\b",
+    "\\bgenug\\b"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "while_durative",
+   "source_pattern": "\\bwhile\\b",
+   "values": [
+    "\\bwärend\\b",
+    "\\bnodeem\\b",
+    "\\bsoulaange\\b",
+    "\\bwärendem\\b"
+   ],
+   "negate": false,
+   "why": "screened candidate (v2): forms corrected from measured violations (ewéi for 'than'; 'the X-est' source to stop matching interest/request/suggest; adjective list for as...as)",
+   "mined_from": "data/rules/screened_conditionals.json"
+  },
+  {
+   "name": "pg_after_no",
+   "source_pattern": "\\bafter\\b",
+   "values": [
+    "\\bno\\b"
+   ],
+   "negate": false,
+   "why": "policy-gap mined: pool agreement 0.5593 at n=59 (base 0.0208, lift 26.882); corpus reference 0.8 vs policy 0.0 over 5 pairs (gap 0.8)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_every_vum",
+   "source_pattern": "\\bevery\\b",
+   "values": [
+    "\\bvum\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 0.9643 at n=56 (base 0.0357, lift 11.667); corpus reference 0.0 vs policy 0.5 over 6 pairs (gap 0.5)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_be_iwwer",
+   "source_pattern": "\\bbe\\b",
+   "values": [
+    "\\biwwer\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 0.9719 at n=498 (base 0.0281, lift 14.917); corpus reference 0.0 vs policy 0.2857 over 14 pairs (gap 0.2857)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_during_während",
+   "source_pattern": "\\bduring\\b",
+   "values": [
+    "\\bwährend\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 1.0 at n=52 (base 0.0, lift 999.0); corpus reference 0.0 vs policy 0.5 over 4 pairs (gap 0.5)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_ensure_mee",
+   "source_pattern": "\\bensure\\b",
+   "values": [
+    "\\bmee\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 1.0 at n=30 (base 0.0, lift 999.0); corpus reference 0.0 vs policy 0.5 over 4 pairs (gap 0.5)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_ensure_garantéieren",
+   "source_pattern": "\\bensure\\b",
+   "values": [
+    "\\bgarantéieren\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 1.0 at n=30 (base 0.0, lift 999.0); corpus reference 0.0 vs policy 0.5 over 4 pairs (gap 0.5)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_government_ausgewielte",
+   "source_pattern": "\\bgovernment\\b",
+   "values": [
+    "\\bausgewielte\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 1.0 at n=88 (base 0.0, lift 999.0); corpus reference 0.0 vs policy 0.5 over 4 pairs (gap 0.5)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_life_iwwer",
+   "source_pattern": "\\blife\\b",
+   "values": [
+    "\\biwwer\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 0.9863 at n=73 (base 0.0137, lift 36.5); corpus reference 0.0 vs policy 0.5 over 4 pairs (gap 0.5)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_during_wär",
+   "source_pattern": "\\bduring\\b",
+   "values": [
+    "\\bwär\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 0.9808 at n=52 (base 0.0192, lift 10.4); corpus reference 0.0 vs policy 0.5 over 4 pairs (gap 0.5)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_government_gouf",
+   "source_pattern": "\\bgovernment\\b",
+   "values": [
+    "\\bgouf\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 0.9545 at n=88 (base 0.0455, lift 8.8); corpus reference 0.0 vs policy 0.5 over 4 pairs (gap 0.5)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_would_wär",
+   "source_pattern": "\\bwould\\b",
+   "values": [
+    "\\bwär\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 0.955 at n=200 (base 0.045, lift 5.556); corpus reference 0.0 vs policy 0.5 over 4 pairs (gap 0.5)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_with_vill",
+   "source_pattern": "\\bwith\\b",
+   "values": [
+    "\\bvill\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 0.9612 at n=464 (base 0.0388, lift 11.897); corpus reference 0.0 vs policy 0.3 over 10 pairs (gap 0.3)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_take_gezwongen",
+   "source_pattern": "\\btake\\b",
+   "values": [
+    "\\bgezwongen\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 1.0 at n=76 (base 0.0, lift 999.0); corpus reference 0.0 vs policy 0.4 over 5 pairs (gap 0.4)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_minister_iwwer",
+   "source_pattern": "\\bminister\\b",
+   "values": [
+    "\\biwwer\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 0.9922 at n=129 (base 0.0078, lift 51.6); corpus reference 0.0 vs policy 0.4 over 5 pairs (gap 0.4)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_work_iwwer",
+   "source_pattern": "\\bwork\\b",
+   "values": [
+    "\\biwwer\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 0.9839 at n=62 (base 0.0161, lift 31.0); corpus reference 0.0 vs policy 0.4 over 5 pairs (gap 0.4)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_so_just",
+   "source_pattern": "\\bso\\b",
+   "values": [
+    "\\bjust\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 0.9922 at n=129 (base 0.0078, lift 30.353); corpus reference 0.0 vs policy 0.4 over 5 pairs (gap 0.4)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_minister_goufen",
+   "source_pattern": "\\bminister\\b",
+   "values": [
+    "\\bgoufen\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 0.9845 at n=129 (base 0.0155, lift 25.8); corpus reference 0.0 vs policy 0.4 over 5 pairs (gap 0.4)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_so_sougenannte",
+   "source_pattern": "\\bso\\b",
+   "values": [
+    "\\bsougenannte\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 0.9612 at n=129 (base 0.0388, lift 9.106); corpus reference 0.0 vs policy 0.4 over 5 pairs (gap 0.4)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_been_all",
+   "source_pattern": "\\bbeen\\b",
+   "values": [
+    "\\ball\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 0.9778 at n=180 (base 0.0222, lift 9.474); corpus reference 0.0 vs policy 0.2963 over 9 pairs (gap 0.2963)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_would_all",
+   "source_pattern": "\\bwould\\b",
+   "values": [
+    "\\ball\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 0.975 at n=200 (base 0.025, lift 15.0); corpus reference 0.0 vs policy 0.4167 over 4 pairs (gap 0.4167)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_will_dëst",
+   "source_pattern": "\\bwill\\b",
+   "values": [
+    "\\bdëst\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 0.9592 at n=245 (base 0.0408, lift 12.25); corpus reference 0.0 vs policy 0.4167 over 4 pairs (gap 0.4167)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_were_hir",
+   "source_pattern": "\\bwere\\b",
+   "values": [
+    "\\bhir\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 0.9684 at n=158 (base 0.0316, lift 14.968); corpus reference 0.0 vs policy 0.3667 over 5 pairs (gap 0.3667)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_every_ausgewielte",
+   "source_pattern": "\\bevery\\b",
+   "values": [
+    "\\bausgewielte\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 1.0 at n=56 (base 0.0, lift 999.0); corpus reference 0.0 vs policy 0.3333 over 6 pairs (gap 0.3333)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  },
+  {
+   "name": "pg_much_ai",
+   "source_pattern": "\\bmuch\\b",
+   "values": [
+    "\\bai\\b"
+   ],
+   "negate": true,
+   "why": "policy-gap mined: pool agreement 1.0 at n=59 (base 0.0, lift 999.0); corpus reference 0.0 vs policy 0.4062 over 4 pairs (gap 0.4062)",
+   "mined_from": "data/rules/policy_gap_candidates.json"
+  }
+ ]
+}

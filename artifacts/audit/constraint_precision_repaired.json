@@ -1,0 +1,161 @@
+{
+  "stats": {
+    "pairs": 401,
+    "cached_checks": 1055,
+    "satisfied": 59,
+    "violated": 51
+  },
+  "violation_rate_on_human_translations": 0.4636363636363636,
+  "per_card": {
+    "LB_e934783fef93": {
+      "not_applicable": 65,
+      "applicable": 1,
+      "violated": 1
+    },
+    "LB_8925c39346bf": {
+      "not_applicable": 38,
+      "applicable": 1,
+      "violated": 1
+    },
+    "LB_57f18e8973cc": {
+      "not_applicable": 27,
+      "applicable": 1,
+      "violated": 1
+    },
+    "LB_0a25767e516e": {
+      "not_applicable": 115,
+      "applicable": 1,
+      "violated": 1
+    },
+    "LB_374581869ba8": {
+      "applicable": 1,
+      "violated": 1,
+      "not_applicable": 30
+    },
+    "LB_f73c08e1e60c": {
+      "not_applicable": 16,
+      "applicable": 5,
+      "violated": 5
+    },
+    "LB_363a21684c8f": {
+      "not_applicable": 10,
+      "applicable": 1,
+      "violated": 1
+    },
+    "LB_ab00cf7fe49b": {
+      "not_applicable": 7,
+      "applicable": 3,
+      "violated": 3
+    },
+    "LB_26d36eb1e29b": {
+      "applicable": 1,
+      "violated": 1,
+      "not_applicable": 3
+    },
+    "LB_7af453fdf249": {
+      "not_applicable": 50,
+      "applicable": 4,
+      "violated": 3,
+      "satisfied": 1
+    },
+    "LB_eba5f250d9ce": {
+      "not_applicable": 102,
+      "applicable": 4,
+      "violated": 3,
+      "satisfied": 1
+    },
+    "LB_d121073f582e": {
+      "not_applicable": 22,
+      "applicable": 6,
+      "satisfied": 2,
+      "violated": 4
+    },
+    "LB_4748b3f93481": {
+      "not_applicable": 36,
+      "applicable": 7,
+      "satisfied": 3,
+      "violated": 4
+    },
+    "LB_0c9c0e28da81": {
+      "applicable": 49,
+      "violated": 21,
+      "satisfied": 28,
+      "not_applicable": 33
+    },
+    "LB_b8a95b630126": {
+      "not_applicable": 54,
+      "applicable": 3,
+      "violated": 1,
+      "satisfied": 2
+    },
+    "LB_946a24dd25d6": {
+      "applicable": 8,
+      "satisfied": 8,
+      "not_applicable": 17
+    },
+    "LB_73a7f3d6dede": {
+      "not_applicable": 34
+    },
+    "LB_3432e8148f68": {
+      "not_applicable": 90
+    },
+    "LB_094bd032b36c": {
+      "not_applicable": 40,
+      "applicable": 1,
+      "satisfied": 1
+    },
+    "LB_e201de9bd278": {
+      "not_applicable": 5
+    },
+    "LB_20ad587cbb47": {
+      "not_applicable": 20,
+      "applicable": 11,
+      "satisfied": 11
+    },
+    "LB_baf7cca40aa2": {
+      "not_applicable": 30
+    },
+    "LB_8e8c0ac9bf52": {
+      "not_applicable": 39
+    },
+    "LB_430c8fe9970a": {
+      "applicable": 2,
+      "satisfied": 2,
+      "not_applicable": 5
+    },
+    "LB_3c542bb77f7d": {
+      "not_applicable": 13
+    },
+    "LB_44a8fa6bbb3a": {
+      "not_applicable": 17
+    },
+    "LB_d843e59857e4": {
+      "not_applicable": 7
+    },
+    "LB_0004": {
+      "not_applicable": 7
+    },
+    "LB_d43476c38b5b": {
+      "not_applicable": 2
+    },
+    "LB_28068bea6d91": {
+      "not_applicable": 1
+    },
+    "LB_7541967ff8cf": {
+      "not_applicable": 4
+    },
+    "LB_6b1343e99ac4": {
+      "not_applicable": 1
+    },
+    "LB_478dad078661": {
+      "not_applicable": 2
+    },
+    "LB_e24e4b54cb59": {
+      "not_applicable": 2
+    },
+    "LB_12f8711db9e4": {
+      "not_applicable": 1
+    }
+  },
+  "counter_examples": []
+}

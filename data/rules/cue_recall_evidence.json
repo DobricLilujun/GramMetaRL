@@ -1,0 +1,5 @@
+{
+  "_note": "Reference-side evidence frames for cue_recall_probe.py. A bare target form is not evidence of the phenomenon when it is homophonous: LB `wéi` means both 'than' and 'how', `all` is both 'every/each' and an adverb, and `eis` is the possessive of both 'our' and (with ä) 'ice'. These frames tighten the EVIDENCE side only; the rule definitions are untouched.",
+  "LB_MIN05_than": "\\b(méi|manner|besser|gréisser|klenger|méi wéi)\\b[^.?!;]{0,60}\\bwéi\\b|\\bwéi\\b[^.?!;]{0,40}\\b(méi|manner|besser)\\b",
+  "LB_MIN03_every_each": "\\b(all|all den|jiddwer|eenzelnen)\\b\\s+(de|den|d'|eng|eepro|eep|äer|éier)?"
+}

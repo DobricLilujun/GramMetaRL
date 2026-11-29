@@ -817,6 +817,42 @@ def main() -> int:
              "competent policy is the measured blocker (G30b), and warming on the gated labels "
              "(scripts/sft_warmup.py) is the empirical path to a regime where they bite")
 
+    # G35: the axis the certification protocol cannot see for CUE rules - missed applicability. Agreement
+    # is measured only where the cue already fired, and discrimination is vacuous for cue rules, so nothing
+    # in G27/G28 says how often a certified rule goes blind on a real phenomenon instance. Measured on the
+    # CC0 pool with scripts/cue_recall_probe.py: rule-union upper bounds of 0.23 (possessive), 0.25
+    # (without), 0.38 (than, comparative evidence frame), 0.53 (cond_if), 0.63 (comparative, every_each),
+    # 0.64 (negation_not), 0.71 (comp_that).
+    recall_path = ROOT / "artifacts" / "audit" / "cue_recall_condv3.json"
+    if recall_path.exists():
+        rc = json.loads(recall_path.read_text(encoding="utf-8"))
+        best: dict[str, dict] = {}
+        for r in rc.get("constraints", []):
+            if r.get("scope") == "constraint" or "error" in r:
+                continue
+            best[r["rule_id"]] = r
+        for r in rc.get("constraints", []):
+            if r.get("scope") == "constraint" and r["rule_id"] not in best and "error" not in r:
+                best[r["rule_id"]] = r
+        vals = [(r["rule_id"], r["missed_applicability_rate"], r["cue_and_form"], r["form_without_cue"])
+                for r in best.values() if r.get("missed_applicability_rate") is not None]
+        worst = max(vals, key=lambda x: x[1]) if vals else None
+        detail = (f"{len(vals)} certified rules, missed-applicability UPPER bounds (rule-union scope): "
+                  + ", ".join(f"{rid} {v:.2f}" for rid, v, _, _ in sorted(vals, key=lambda x: -x[1]))
+                  + (f"; worst {worst[0]}: {worst[3]} pairs where the professional reference realises the "
+                     f"target form while the source cue is absent, vs {worst[2]} where both hold"
+                     if worst else ""))
+        warn("G35 cue-based applicability has measured blind spots (missed applicability)",
+             detail + " - these are upper bounds (a reference form can be homophonous: wéi = 'than' AND "
+                      "'how', so evidence frames are supplied for the worst offenders and samples are "
+                      "printed for audit). Read next to G30b: most of the low coverage is applicability "
+                      "recall, not policy competence, and closing it needs more than more cue words "
+                      "(evidence 17)")
+    else:
+        warn("G35 cue-based applicability has measured blind spots (missed applicability)",
+             "not measured yet: run scripts/cue_recall_probe.py --quality <three-axis matrix> "
+             "--evidence-patterns data/rules/cue_recall_evidence.json")
+
     # G34: does a per-rule gap survive a change of serving stack on the SAME prompts? Measured on 80
     # identical prompts (fingerprint-checked) for Ollama GGUF gemma3:12b vs HF gemma-3-12b-it 4-bit:
     # applicability per rule was identical (54/15/9/6/3/3/3), coverage identical (31.2%), but only 5 of 7

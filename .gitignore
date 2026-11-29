@@ -9,6 +9,8 @@ paper/
 # and losing them means losing the experiment. Bulk corpora and derived splits stay out of git.
 !data/rules/
 data/rules/*
+!data/rules/*.json
+!data/rules/*.jsonl
 !data/rules/mbg_cards.jsonl
 !data/rules/mbg_cards_qwen38_full.jsonl
 !data/rules/mbg_cards_app.jsonl
@@ -42,7 +44,9 @@ grammetarl/configs/*/
 # audit/recompile evidence: small JSON, it is what the paper claims rest on
 !artifacts/audit/
 artifacts/audit/*
-!artifacts/audit/precision_*.json
+# every audit artifact is small evidence (52 files, 410 KB total); tracking the directory by pattern is
+# what stops a new measurement from being silently un-tracked (it happened three times with enumerations)
+!artifacts/audit/*.json
 !artifacts/recompile/
 artifacts/recompile/*
 !artifacts/recompile/report.json
@@ -54,19 +58,10 @@ artifacts/recompile/*
 
 !data/rules/mbg_cards_recompiled_manual.jsonl
 
-!artifacts/audit/trigger_quality*.json
 !data/processed/tagged_judged_direct.jsonl
 
 # three-axis rule quality, source-conditional audits, violation decomposition, P1 reward smoke:
 # these are the evidence files the paper's numbers are read from, so they are version-controlled.
-!artifacts/audit/rule_quality_*.json
-!artifacts/audit/condonly*.json
-!artifacts/audit/condv*_fit.json
-!artifacts/audit/screen_conditionals_*.json
-!artifacts/audit/screen_*.json
-!artifacts/audit/gated_cond*.json
-!artifacts/audit/gated_condonly*.json
-!artifacts/audit/violations_*.json
 !artifacts/p1/
 artifacts/p1/*
 !artifacts/p1/*.json
