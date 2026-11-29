@@ -151,6 +151,23 @@ FIXTURES: list[dict] = [
 ]
 
 
+LB_MARKERS = ("datt", "wou", "ech ", "si ", "hunn", "grouss", "kanner", "fir ", "mat ", "vum ", "net ")
+
+
+def sft_generations_look_luxembourgish(samples: list[dict]) -> list[bool]:
+    """Capability check on an SFT checkpoint, deliberately crude and auditable.
+
+    A warmup that echoes English or emits nothing gives every grammar rule -1.0 on every rollout, which
+    is zero advantage spread by construction; concluding "the reward has no signal" from such a policy
+    would be measuring an artifact. The floor is one common Luxembourgish function word per generation.
+    """
+    out = []
+    for x in samples:
+        gen = (x.get("gen") or "").lower()
+        out.append(sum(m in gen for m in LB_MARKERS) >= 1)
+    return out
+
+
 def write_fixture_cards(path: Path) -> int:
     """Write fixture cards THROUGH the real extractor normalizer, so the gates exercise the
     same prose-rejection / orientation / sentinel-cleanup code path that live extraction uses."""
@@ -768,6 +785,75 @@ def main() -> int:
         warn("G30 per-rule reward usefulness measured",
              "no artifacts/p1/signal_condv3_stratified.json yet "
              "(run scripts/p1_signal_by_rule.py --rollout-log <stratified log>)")
+
+    # G33: SFT warmup. The saturation finding (unbiased advantage coverage 6.2% with a competent
+    # generalist; gibberish smaller models score -1.0 everywhere) says the reward regime depends on the
+    # POLICY, so the warmup is a measured prerequisite, and its checkpoint must at least produce
+    # Luxembourgish: an adapter that echoes English gives every rule -1.0 and zero spread by construction.
+    sft_metrics = ROOT / "artifacts" / "sft" / "sft_condv3_metrics.json"
+    if sft_metrics.exists():
+        sm = json.loads(sft_metrics.read_text(encoding="utf-8"))
+        samples = sm.get("sample_generations", [])
+        lb_ok = sum(1 for hit in sft_generations_look_luxembourgish(samples) if hit)
+        tr = sm.get("train", {})
+        detail = (f"base={sm.get('base_model', '?')} rows={sm.get('dataset', {}).get('train_rows')} "
+                  f"steps={tr.get('steps')} loss {tr.get('loss_first25')} -> {tr.get('loss_last25')} "
+                  f"valid_NLL={sm.get('valid_nll')} trainable={sm.get('lora', {}).get('trainable_params')} "
+                  f"lr={tr.get('lr')} seed={tr.get('seed')} rows_hash={sm.get('dataset', {}).get('train_hash')}; "
+                  f"sample generations containing Luxembourgish markers: {lb_ok}/{len(samples)}")
+        if lb_ok < max(1, len(samples) // 2):
+            gate("G33 SFT warmup produces a Luxembourgish policy", False,
+                 detail + " - the adapter is not producing Luxembourgish, so it is not a policy and "
+                          "re-scoring the reward on it would be measuring an artifact")
+        else:
+            warn("G33 SFT warmup recorded; advantage coverage and G31 must be re-measured on it",
+                 detail + " - the cue rules are saturated on the un-warmed generalist (coverage 6.2%, "
+                          "cue-rule diversity_rate 0.00), so the coverage/alignment numbers in G30b/G31 "
+                          "describe the BASE policy until p1_reward_smoke.py is re-run with "
+                          "--policy-local-model/--policy-adapter (evidence 16.6)")
+    else:
+        warn("G33 SFT warmup recorded",
+             "no artifacts/sft/sft_condv3_metrics.json: saturation of the certified cue rules on a "
+             "competent policy is the measured blocker (G30b), and warming on the gated labels "
+             "(scripts/sft_warmup.py) is the empirical path to a regime where they bite")
+
+    # G34: does a per-rule gap survive a change of serving stack on the SAME prompts? Measured on 80
+    # identical prompts (fingerprint-checked) for Ollama GGUF gemma3:12b vs HF gemma-3-12b-it 4-bit:
+    # applicability per rule was identical (54/15/9/6/3/3/3), coverage identical (31.2%), but only 5 of 7
+    # rule gaps kept their sign and the largest move was +0.333. The asymmetry is the finding: 0 of 2
+    # POSITIVE gaps replicated (possessive +0.093 -> 0.000, every_each +0.333 -> 0.000) while 2 of 2
+    # NEGATIVE gaps did (-0.400 both for negation_not; comparative -0.167 vs -0.333).
+    rep_path = ROOT / "artifacts" / "p1" / "stack_replication_breadth80.json"
+    if rep_path.exists():
+        rep = json.loads(rep_path.read_text(encoding="utf-8"))
+        asym = rep.get("asymmetry", {})
+        detail = (f"{rep.get('a', {}).get('label')} vs {rep.get('b', {}).get('label')} on the same prompts "
+                  f"(fingerprint match: {rep.get('prompts_identical')}), verifier coverage delta "
+                  f"{rep.get('coverage_delta', 0.0):+.3f}, per-rule applicability identical: "
+                  f"{rep.get('applicability_identical_per_rule')}; gap sign agreement "
+                  f"{rep.get('gap_sign_agreement')}/{rep.get('n_rules')}, max |gap delta| "
+                  f"{rep.get('max_abs_gap_delta'):.3f}; POSITIVE gaps that replicate: "
+                  f"{asym.get('positive_gap_rules_replicating')}/{asym.get('positive_gap_rules_total')}, "
+                  f"NEGATIVE gaps that replicate: "
+                  f"{asym.get('negative_gap_rules_replicating')}/{asym.get('negative_gap_rules_total')}. "
+                  f"A rule's 'I can teach this' verdict is instance-specific; its "
+                  f"'I penalise professionals' verdict is a property of the rule against the references")
+        if not rep.get("prompts_identical"):
+            gate("G34 per-rule gaps replicate across serving stacks", False,
+                 detail + " - the two artifacts are not on the same prompt set, so the comparison proves "
+                          "nothing (this is the confound that produced the fake 29.2% -> 16.7% regression)")
+        elif (asym.get("positive_gap_rules_total") or 0) > 0 and not asym.get("positive_gap_rules_replicating"):
+            warn("G34 per-rule gaps replicate across serving stacks",
+                 detail + " -> no rule may be selected FOR TRAINING by a single-instance positive gap; "
+                          "anti-professional exclusion (G30) is the part that replicates")
+        else:
+            gate("G34 per-rule gaps replicate across serving stacks", True, detail)
+    else:
+        warn("G34 per-rule gaps replicate across serving stacks",
+             "every per-rule gap so far comes from ONE serving of ONE model. Run "
+             "scripts/stack_replication.py --a <signal A> --b <signal B> on a same-prompt second stack "
+             "before ranking rules by gap (measured on the one pair we do have: 0/2 positive gaps "
+             "replicated, 2/2 negative ones did)")
 
     # report ----------------------------------------------------------------------
     print("\n" + "=" * 78)

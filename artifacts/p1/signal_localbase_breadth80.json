@@ -1,0 +1,132 @@
+{
+ "rollout_log": "artifacts/p1/rollouts_localbase_breadth80.jsonl",
+ "rules_scored": [
+  "LB_946a24dd25d6",
+  "LB_9789dfb15623",
+  "LB_MIN01_comp_that",
+  "LB_MIN02_cond_if",
+  "LB_MIN03_every_each",
+  "LB_MIN04_negation_not",
+  "LB_MIN05_than",
+  "LB_MIN06_without"
+ ],
+ "groups": 80,
+ "prompt_fingerprint": "sha1:3525f3bfedb9b103:80",
+ "groups_nonzero_spread": 4,
+ "nonzero_spread_rate": 0.05,
+ "nonzero_spread_rate_ci95": [
+  0.02,
+  0.122
+ ],
+ "rollout_diversity": {
+  "groups": 80,
+  "mean_distinct_hypotheses_per_group": 2.9,
+  "groups_all_rollouts_identical": 0,
+  "mean_similarity_rollout0_vs_rest": 0.79
+ },
+ "per_rule": [
+  {
+   "rule_id": "LB_946a24dd25d6",
+   "policy_decided": 54,
+   "policy_violated_rate": 0.3888888888888889,
+   "ref_decided": 54,
+   "ref_violated_rate": 0.3888888888888889,
+   "gap": 0.0,
+   "creates_group_spread": 3,
+   "align_concordant": 3,
+   "align_discordant": 3,
+   "align_tie_similarity": 0
+  },
+  {
+   "rule_id": "LB_MIN04_negation_not",
+   "policy_decided": 15,
+   "policy_violated_rate": 0.0,
+   "ref_decided": 15,
+   "ref_violated_rate": 0.4,
+   "gap": -0.4,
+   "creates_group_spread": 0,
+   "align_concordant": 0,
+   "align_discordant": 0,
+   "align_tie_similarity": 0
+  },
+  {
+   "rule_id": "LB_MIN01_comp_that",
+   "policy_decided": 9,
+   "policy_violated_rate": 0.0,
+   "ref_decided": 9,
+   "ref_violated_rate": 0.0,
+   "gap": 0.0,
+   "creates_group_spread": 0,
+   "align_concordant": 0,
+   "align_discordant": 0,
+   "align_tie_similarity": 0
+  },
+  {
+   "rule_id": "LB_9789dfb15623",
+   "policy_decided": 6,
+   "policy_violated_rate": 0.16666666666666666,
+   "ref_decided": 6,
+   "ref_violated_rate": 0.5,
+   "gap": -0.33333333333333337,
+   "creates_group_spread": 1,
+   "align_concordant": 2,
+   "align_discordant": 0,
+   "align_tie_similarity": 0
+  },
+  {
+   "rule_id": "LB_MIN02_cond_if",
+   "policy_decided": 3,
+   "policy_violated_rate": 0.0,
+   "ref_decided": 3,
+   "ref_violated_rate": 0.0,
+   "gap": 0.0,
+   "creates_group_spread": 0,
+   "align_concordant": 0,
+   "align_discordant": 0,
+   "align_tie_similarity": 0
+  },
+  {
+   "rule_id": "LB_MIN03_every_each",
+   "policy_decided": 3,
+   "policy_violated_rate": 0.0,
+   "ref_decided": 3,
+   "ref_violated_rate": 0.0,
+   "gap": 0.0,
+   "creates_group_spread": 0,
+   "align_concordant": 0,
+   "align_discordant": 0,
+   "align_tie_similarity": 0
+  },
+  {
+   "rule_id": "LB_MIN05_than",
+   "policy_decided": 3,
+   "policy_violated_rate": 0.0,
+   "ref_decided": 3,
+   "ref_violated_rate": 0.0,
+   "gap": 0.0,
+   "creates_group_spread": 0,
+   "align_concordant": 0,
+   "align_discordant": 0,
+   "align_tie_similarity": 0
+  }
+ ],
+ "alignment": {
+  "concordant": 5,
+  "discordant": 3,
+  "tie_reward": 178,
+  "tie_similarity": 0,
+  "tie_both": 54,
+  "concordant_rate": 0.625,
+  "concordant_rate_ci95": [
+   0.306,
+   0.863
+  ],
+  "concordant_p_vs_0.5": 0.7266,
+  "null": "concordant_rate 0.5 = the reward ranks a rollout pair independently of the professional reference; anything else needs the p-value to mean a thing"
+ },
+ "verifier_coverage": {
+  "rollouts": 240,
+  "rollouts_with_a_verdict": 75,
+  "coverage_rate": 0.3125
+ }
+}

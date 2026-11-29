@@ -95,8 +95,17 @@ def main() -> None:
     ap.add_argument("--prompts-per-cue", type=int, default=4)
     ap.add_argument("--rollouts", type=int, default=4)
     ap.add_argument("--temperature", type=float, default=0.9)
-    ap.add_argument("--policy-endpoint", required=True)
+    ap.add_argument("--policy-endpoint", default="",
+                    help="OpenAI-compatible endpoint; omit with --policy-local-model")
     ap.add_argument("--policy-model", required=True)
+    ap.add_argument("--policy-local-model", default="",
+                    help="path to a Hugging Face causal LM; generate in-process instead of over HTTP")
+    ap.add_argument("--policy-adapter", default="",
+                    help="LoRA adapter directory on top of --policy-local-model")
+    ap.add_argument("--policy-device", default="cuda:0")
+    ap.add_argument("--policy-quantize", default="", choices=["", "4bit"],
+                    help="load the local policy 4-bit; record it in the artifact: a quantised base and a "
+                         "bf16 base are different policies for measurement purposes")
     ap.add_argument("--api-key", default=None)
     ap.add_argument("--timeout", type=int, default=180)
     ap.add_argument("--max-tokens", type=int, default=200)
@@ -212,12 +221,27 @@ def main() -> None:
     tally: collections.Counter = collections.Counter()
 
     with log_path.open("w", encoding="utf-8") as logf:
+        # Backend swap: the sampling loop is identical, only the text source changes. An SFT-warmed
+        # policy served through a different stack (quantised GGUF over HTTP) is a different model for
+        # measurement purposes, so a warmed adapter is loaded in-process instead.
+        if args.policy_local_model:
+            from grammetarl.local_policy import LocalChatPolicy
+            _policy = LocalChatPolicy(args.policy_local_model, args.policy_adapter or None,
+                                      device=args.policy_device, quantize=args.policy_quantize)
+            def chat(endpoint, model, messages, **kw):  # same call shape as chat_text
+                return _policy.chat(messages, **kw)
+            print(f"policy: local in-process {args.policy_local_model} "
+                  f"adapter={args.policy_adapter or 'none'} device={args.policy_device} "
+                  f"quantise={_policy.quantize}")
+        else:
+            chat = chat_text
+
         for pi, rec in enumerate(prompts):
             rewards: list[float] = []
             det_counts: collections.Counter = collections.Counter()
             for k in range(args.rollouts):
                 try:
-                    text, _meta = chat_text(
+                    text, _meta = chat(
                         args.policy_endpoint, args.policy_model,
                         [{"role": "system", "content": SYSTEM},
                          {"role": "user", "content": rec["src"]}],
@@ -292,6 +316,13 @@ def main() -> None:
                      "other_rollouts": f"temperature {args.temperature}"},
         "rollouts_per_prompt": args.rollouts,
         "policy_model": args.policy_model,
+        # A quantised server, a bf16 in-process model and a bf16+LoRA adapter are three different
+        # policies for measurement purposes; whichever produced these rows has to be in the artifact.
+        "policy_stack": ("local in-process " + args.policy_local_model
+                         + " adapter=" + (args.policy_adapter or "none")
+                         + " quantise=" + (args.policy_quantize or "none(bf16)")
+                         + " device=" + args.policy_device) if args.policy_local_model
+                        else "http " + args.policy_endpoint,
         "rollout_tally": dict(tally),
     }
     undef = _spread_undefined(args.rollouts)

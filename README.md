@@ -11,12 +11,12 @@ cannot be measured are reported as undecidable and abstain instead of producing 
 
 ---
 
-## 0. Status at a glance (measured, 2026-11-27)
+## 0. Status at a glance (measured, 2026-11-28)
 
 | item | value | where it comes from |
 |---|---|---|
-| Gate table | **PASS=29 FAIL=3 WARN=10** | `scripts/smoke_test.py` |
-| Unit tests | **39 passed** | `tests/` |
+| Gate table | **PASS=30 FAIL=3 WARN=12** | `scripts/smoke_test.py` |
+| Unit tests | **47 passed** | `tests/` |
 | Cards: 87 book-extracted + 6 corpus-mined | **93** | `data/rules/mbg_cards_condv3.jsonl` |
 | Rules certified usable (3 axes + support floors, CC0 pool) | **8** (2 book + 6 mined) | `artifacts/audit/rule_quality_condv3_heldout.json` |
 | Rules certified on the CC BY-NC pool (reported separately) | **2** (a *different* pair — see §5) | `artifacts/audit/rule_quality_condonly_luxalign.json` |
@@ -33,6 +33,17 @@ cannot be measured are reported as undecidable and abstain instead of producing 
 | Candidates clearing **all** axes (agreement both halves + >=10 decisive pairs + conc >=0.5 + beats its own placebo band) | **1 of 46** on the 161-group cue6 corpus: `LB_MIN04_negation_not` — the rule with the *most negative* gap (-10pp / -40pp). On the powered shortlist corpus: 1 (`pg_with_vill`, Fisher p=0.048, borderline) | `artifacts/p1/concordance_screen_cue6.json`, `..._shortlist.json` |
 | Concordance signals that survived 2-10x more decisive pairs | **0 of 4** — `pg_during_während`, `pg_government_gouf`, `cond_if`, `than` all moved to or across their placebo band | evidence 16.4 |
 | Verdict-diversity rate (`divR`) of the exclusion candidates at 161 groups | **0.00** -> zero decisive pairs, untestable at any sane budget | `artifacts/p1/concordance_screen_cue6.json` |
+| Advantage coverage on **cue-targeted** prompts (the curriculum lever) | **18.0%** [12.8–24.7] at 161 prompts × 6 rollouts; shortlist set 17.9% | `artifacts/p1/reward_smoke_gemma3_12b_cue6.json` |
+| SFT warmup executed (LoRA r16/α32 on 2,183 gated pairs, gemma-3-12b-it) | loss **4.54 → 1.21**, valid NLL **1.25**, 7/8 generations speak Luxembourgish | `artifacts/sft/sft_condv3_metrics.json` |
+| Same 80 prompts, two serving stacks (Ollama GGUF vs HF 4-bit in-process) | applicability **identical** (54/15/9/6/3/3/3 decided), coverage delta **0.000**, but gap sign agreement only **5/7**, max move **0.333** | `artifacts/p1/stack_replication_breadth80.json` |
+| Per-rule gaps that replicate across stacks | **positive 0/2, negative 2/2** — the anti-professional verdict replicates, the "I can teach" verdict does not | same artifact, gate **G34** |
+
+Headline measured results of 2026-11-28 (see §8.5, evidence §16.4–16.7): the concordance shortlist did not
+survive power (**0 of 4** signals kept sign and strength at 2–10× more decisive pairs); coverage is a
+**curriculum** variable (6.2% → 18.0% by choosing prompts the verifier can judge, without touching a rule);
+the **SFT warmup is executed**, not proposed; and a **same-prompt cross-stack replication** shows that
+applicability and verifier coverage reproduce exactly while **positive per-rule gaps do not replicate at
+all** (0/2) even though negative ones do (2/2). Gate G34 now blocks ranking rules by a single-instance gap.
 
 Headline measured result of 2026-11-27 (three parts, all negative, and one of them is a correction of my
 own number). (1) **Rule coverage is not the RL bottleneck**: 2 → 8 certified rules raised label yield by a
@@ -57,10 +68,14 @@ target-side predicate; G31 is the unestablished-alignment FAIL above. See §5, �
 PY=/raid/yewei/.venvs/gm-lite/bin/python
 cd /raid/yewei/projects_yewei/GramMetaRL
 
-$PY -m pytest tests/ -q                                   # 35 passed
+$PY -m pytest tests/ -q                                   # 47 passed
 $PY scripts/smoke_test.py --cards data/rules/mbg_cards_condv3.jsonl \
-    --policy-endpoint http://127.0.0.1:11434/v1 --policy-model qwen2.5-coder:7b   # 门控表 PASS=29 FAIL=3 WARN=10
+    --policy-endpoint http://127.0.0.1:11434/v1 --policy-model qwen2.5-coder:7b   # 门控表 PASS=30 FAIL=3 WARN=12
 ```
+
+训练/SFT 用另一个环境（`/raid/yewei/.venvs/gm-sft`：torch 2.7.1+cu128、transformers 4.53.2、peft、bnb），
+命令见 §8.5；显卡与他人共享，12B 必须梯度检查点 + 4-bit 才能装下，所以 artifact 里必须记录 `policy_stack`
+（同一 prompt 集在两套服务栈上测过：适用性完全一致，但 **正向 gap 0/2 复现、负向 gap 2/2 复现**，见 G34）。
 
 重新认证一条规则（留出协议，见 §10）不需要调用任何模型：判定缓存 `data/external/judge_cache.jsonl`
 会直接复用。真正会烧时间的是 §4 的 LLM 卡片编译和 §8 的 rollout 采样。
@@ -98,7 +113,7 @@ Three semantic rules that the code enforces, not just documents:
 
 | machine | role | path | notes |
 |---|---|---|---|
-| **trux** (`trux-tsubame.uni.lux`) | control plane, everything measured | repo `/raid/yewei/projects_yewei/GramMetaRL` | env `/raid/yewei/.venvs/gm-lite` (no torch, no verl) |
+| **trux** (`trux-tsubame.uni.lux`) | control plane, everything measured | repo `/raid/yewei/projects_yewei/GramMetaRL` | env `/raid/yewei/.venvs/gm-lite` (no torch, no verl); **SFT/training env** `/raid/yewei/.venvs/gm-sft` (torch 2.7.1+cu128, transformers 4.53.2, peft 0.15.2, bitsandbytes 0.45.3) |
 | **gpu7** (DGX Spark, `10.6.32.15`) | the only host that can reach Strata | repo `/home/yiqun/gm_scratch/GramMetaRL`, env `.venv-gm` | LLM compile + judge runs happen here |
 
 | endpoint | URL | model | notes |
@@ -116,6 +131,17 @@ rsync -e "ssh -i ~/.ssh/id_ed25519_gm_transfer" -av <dir> \
 ```
 
 Code moves between machines via the git remote (`DobricLilujun/GramMetaRL`), never rsync.
+
+**Training / local-policy serving on trux.** The cards are **shared with other users**; at the time of
+writing one card had 3–9 GiB free, so a 12B bf16 model does not fit. Consequences that are now in code:
+`scripts/sft_warmup.py` uses gradient checkpointing (without it a 12B + one micro-batch OOMed at 31 GiB),
+and `grammetarl/local_policy.py` supports 4-bit loading, with the stack stamped into every artifact via
+`--policy-quantize`. Base weights live in the HF cache
+(`/raid/yewei/.cache/huggingface/hub/models--google--gemma-3-12b-it`, **23 GiB, not tracked**); adapters
+live under `artifacts/sft/<name>/` (**not tracked**, ~150 MB each, reproducible from the metrics JSON).
+
+`import grammetarl` must not require a PDF library: `load_cards` lives in `grammetarl/cards.py` and the PDF
+entrypoint is resolved lazily, because the SFT/RL environments otherwise could not import the verifier.
 
 ---
 
@@ -575,6 +601,66 @@ $PY scripts/screen_concordance.py --specs data/rules/screened_conditionals_all.j
     --out artifacts/p1/concordance_screen_cue6.json
 ```
 
+### 8.5 SFT warmup, and the policy stack as part of the measurement (measured 2026-11-28, evidence §16.6–16.7)
+
+The warmup the plan claimed was empirically required is now executed:
+
+```bash
+PY_TRAIN=/raid/yewei/.venvs/gm-sft/bin/python      # torch 2.7.1+cu128, transformers 4.53.2, peft, bnb
+MODEL=$(ls -d /raid/yewei/.cache/huggingface/hub/models--google--gemma-3-12b-it/snapshots/*)
+CUDA_VISIBLE_DEVICES=<the freer card> PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+  $PY_TRAIN scripts/sft_warmup.py --model "$MODEL" \
+    --out artifacts/sft/gemma3_12b_condv3_lora --metrics artifacts/sft/sft_condv3_metrics.json \
+    --epochs 2 --batch-size 2 --grad-accum 8 --lr 1e-4 --max-len 192
+```
+
+Measured: 2,163 of 2,183 rows trainable under `max_len 192` (median sequence 67 tokens, p99 192), LoRA
+r16/α32 all-linear = **74.2M parameters**, 270 steps, loss **4.54 → 1.21**, **valid NLL 1.25**, and **7 of 8**
+held-out generations contain a common Luxembourgish function word (gate G33 refuses an adapter that echoes
+English, because such a policy scores −1.0 on every rule and the spread is zero by construction). One
+generation pair shows what the warmup is for and what it does not fix:
+
+```
+ref: eisem Noper seng Kanner si richteg Schwäin!
+gen: d'Kanner vun eisem Noper si e richtegen Hielemécher!
+```
+
+Luxembourgish, grammatically plausible, wrong lexeme — cue rules are blind to it.
+
+**Then the base policy was re-measured in-process**, so the SFT comparison will not be confounded by the
+serving stack (`--policy-local-model` / `--policy-adapter` / `--policy-quantize`, all stamped into the
+artifact as `policy_stack`):
+
+```bash
+$PY_TRAIN scripts/p1_reward_smoke.py --breadth 80 --rollouts 3 --temperature 0.9 --max-tokens 96 \
+  --cards data/rules/mbg_cards_condv3.jsonl --reliability data/rules/reliability_condv3_fit.json \
+  --quality artifacts/audit/rule_quality_condv3_heldout.json \
+  --policy-local-model "$MODEL" --policy-quantize 4bit --policy-model gemma-3-12b-it \
+  --rollout-log artifacts/p1/rollouts_localbase_breadth80.jsonl \
+  --out artifacts/p1/reward_smoke_localbase_breadth80.json
+# and the same command with --policy-adapter artifacts/sft/gemma3_12b_condv3_lora for the warmed policy
+$PY scripts/stack_replication.py --a artifacts/p1/signal_condv3_breadth3.json \
+  --b artifacts/p1/signal_localbase_breadth80.json --labels ollama-GGUF,local-4bit \
+  --out artifacts/p1/stack_replication_breadth80.json
+```
+
+On **80 identical prompts** (fingerprint `sha1:3525f3bfedb9b103:80` in both artifacts) the two stacks of the
+same 12B family agree where they should and disagree where it matters:
+
+| quantity | Ollama GGUF | HF 4-bit in-process | reading |
+|---|---|---|---|
+| rollouts reaching ≥1 verdict | 31.2% | 31.2% | identical |
+| per-rule decided counts | 54/15/9/6/3/3/3 | 54/15/9/6/3/3/3 | applicability is a property of the **source** |
+| advantage spread | 6.2% [2.7–13.8] | 5.0% [2.0–12.2] | same interval |
+| pairs tied on reward | 155/240 | 178/240 | blindness reproduces |
+| **per-rule gap sign** | — | — | **5/7; positive gaps replicate 0/2, negative gaps 2/2** |
+
+So `LB_MIN04_negation_not` (−0.400 in both stacks) and the comparative rule (−0.167 / −0.333) are stable
+**anti-professional** verdicts, while the "this rule can teach" verdicts (`possessive` +0.093 → 0.000,
+`every_each` +0.333 → 0.000) are instance-specific noise at n = 3–54 decided rollouts. Gate **G34** records
+this, and `stack_replication.py` refuses to compare artifacts whose prompt fingerprints differ — that
+confound is what produced the fake 29.2% → 16.7% "regression" in §8.1.
+
 ### 8.3 Mining the policy's own errors: three families, zero new certified rules (evidence §15)
 
 `scripts/mine_policy_gaps.py` mines candidates in two stages — pool statistics on the **fit half only**
@@ -604,7 +690,7 @@ $PY scripts/smoke_test.py --cards data/rules/mbg_cards_condv3.jsonl \
     --policy-endpoint http://127.0.0.1:11434/v1 --policy-model qwen2.5-coder:7b
 ```
 
-Current: **PASS=29 FAIL=3 WARN=10.** `P0 gate is GREEN only when every FAIL is cleared (WARN = measured
+Current: **PASS=30 FAIL=3 WARN=12.** `P0 gate is GREEN only when every FAIL is cleared (WARN = measured
 risk, report it).` Pass `--policy-endpoint`/`--policy-model`: without them the policy-dependent gates
 change state and the tally reads PASS=27 FAIL=4 for the same card set.
 
@@ -619,10 +705,17 @@ Gate families:
 - G27 ≥1 rule with agreement ≥ 0.65 **and** discrimination ≥ 0.5 **and** not its own trigger
 - G28 P1 reward signal measured on rollouts; **G28b WARN** advantage coverage < 50% (11.9% stratified)
 - G29 reward weights inside the measured band
-- G30 ≥1 reward rule with positive policy-vs-reference gap; **G30b WARN** advantage coverage < 30%
-  (11.9% stratified, 0.0% unbiased); **G31 FAIL** reward-vs-reference gradient concordance < 0.5
-- G30 ≥1 reward rule has a positive policy-vs-reference violation gap (**PASS**: `cond_if` +44pp);
-  **G30b WARN** advantage coverage on the stratified prompt set, with rollout diversity printed next to it
+- G30 ≥1 reward rule with a positive policy-vs-reference violation gap (**PASS**: `cond_if` +44pp
+  stratified, but see G34 — that positive gap did not replicate across stacks); **G30b WARN** advantage
+  coverage on the stratified prompt set, with rollout diversity and verifier coverage printed next to it
+- **G31 FAIL** reward-vs-reference gradient concordance < 0.5 (the honest reading: direction is *not
+  established* — 20% stratified vs 67% unbiased, neither rejects the 0.5 null)
+- G32 candidate constraints screened by **placebo-corrected** concordance (**WARN**: 1 of 46 clears every
+  axis, and the screen prints `diversity_rate` + `groups_needed_for_decisive_floor` so an untestable
+  candidate is visible rather than silent)
+- G33 SFT warmup recorded and producing Luxembourgish (**WARN** until the warmed policy is re-scored)
+- G34 per-rule gaps replicate across serving stacks (**WARN**: positive 0/2, negative 2/2 — the
+  anti-professional verdict is the stable one)
 
 Note: the trux env has no `ruff`, so lint runs on a machine that has it. Tests, the gate table and the
 re-measurement scripts all run on trux.
@@ -662,10 +755,14 @@ Tracked: code, `tests/`, card sets `data/rules/mbg_cards*.jsonl` (all generation
 (`data/rules/{source_conditionals*,screened_conditionals,policy_gap_candidates,manual_triggers,reliability*}.json`),
 CC0 labels `data/processed/labeled_*.jsonl` (verified: 100% of rows in every one of them are CC0-1.0), and
 the evidence JSON: `artifacts/audit/{precision_*,rule_quality_*,condonly*,condv*_fit,screen_*,
-gated_cond*,violations_*,trigger_quality*}.json` plus `artifacts/p1/*.json` (every smoke, alignment and
-mining report, including the negative ones from evidence §15).
+gated_cond*,violations_*,trigger_quality*}.json` plus `artifacts/p1/*.json` (every smoke, alignment,
+mining and **cross-stack replication** report, including the negative ones from evidence §15–§16) and
+`artifacts/sft/*_metrics.json` (the warmup run: hyperparameters, loss curve, valid NLL, sample
+generations).
 
-Not tracked: raw OCR output, rollout logs (`*.jsonl` under `artifacts/p1/`), the built dataset splits
+Not tracked: raw OCR output, rollout logs (`*.jsonl` under `artifacts/p1/`), the **SFT adapters** under
+`artifacts/sft/*/` and the 23 GiB base weights (both reproducible: `scripts/sft_warmup.py` + the tracked
+metrics JSON), the built dataset splits
 (`data/processed/gated_condv3/{train,valid,valid_rules_heldout}.jsonl` = 2,183 / 243 / 129 rows — rebuild
 with the §6 command, they are derived from tracked labels + tracked cards), model caches, the Overleaf
 clone in `paper/` (it has its own git remote; only push it when explicitly authorized), and `data/external/`
@@ -674,16 +771,11 @@ clone in `paper/` (it has its own git remote; only push it when explicitly autho
 (§8.1, §8.2, alignment) must be re-run after regenerating rollouts with §8; the summaries that those runs
 produced are tracked, so every number quoted in this file and in the evidence document is checkable.
 
-Not tracked: raw OCR output, rollout logs (`*.jsonl` under `artifacts/p1/`), model caches, the Overleaf
-clone in `paper/` (it has its own git remote; only push it when explicitly authorized), and `data/external/`
-(48k rows with per-row licenses — regenerate with `scripts/fetch_external_pairs.py`, provenance in
-`MANIFEST.json`).
-
 Deeper documents:
 
 | file | content |
 |---|---|
-| `P0_DATA_P1_EVIDENCE_2026-11-20.md` | the full session record, §1–16, including every wrong claim and its correction (§10 is explicitly annotated "superseded by §11"; §14.4 supersedes the 29.2% headline; §15 supersedes "mine the policy's errors and the reward problem is solved") |
+| `P0_DATA_P1_EVIDENCE_2026-11-20.md` | the full session record, §1–16 (16.4 = the retracted concordance shortlist, 16.6 = the SFT warmup, 16.7 = cross-stack replication), including every wrong claim and its correction (§10 is explicitly annotated "superseded by §11"; §14.4 supersedes the 29.2% headline; §15 supersedes "mine the policy's errors and the reward problem is solved") |
 | `SMOKE_P0_BASELINE_2026-11-19.md` | the original P0 baseline gate run |
 | `STATUS_REPORT.md` | earlier milestone status |
 | `PRD_VERL_GRAMMAR_AGENT.md` | product spec for the verl agent side |
@@ -787,6 +879,18 @@ Deeper documents:
     `placebo_pooled_concordance`, `placebo_gap` and a Fisher exact p, and rejects a candidate that is not
     ≥ `--min-placebo-gap` above its own placebos. Evidence §16.2.
 
+21. **A positive per-rule gap is the least stable number in the pipeline.** On 80 identical prompts, two
+    stacks of the same 12B family gave gap signs agreeing 5/7 times with a max move of 0.333, and **no**
+    positive gap replicated (`possessive` +0.093 → 0.000, `every_each` +0.333 → 0.000) while both negative
+    gaps did (`negation_not` −0.400 both, comparative −0.167/−0.333). Selecting rules *for training* by a
+    single-instance gap is therefore unsupported; excluding anti-professional rules is supported
+    (`artifacts/p1/stack_replication_breadth80.json`, G34).
+22. **The warmed policy has not been re-scored yet, and the local stack is 4-bit.** The GPU cards are
+    shared: at measurement time one had 3–9 GiB free, so `gemma-3-12b-it` is loaded NF4-quantised
+    (`policy_stack` records it) and gradient checkpointing is mandatory in the warmup. Every coverage,
+    alignment and G31 number in this file describes the **base** policy until the SFT adapter is measured
+    through the same local path (§8.5) — G33 stays WARN to keep that visible.
+
 ---
 
 ## 13. Troubleshooting
@@ -833,7 +937,10 @@ steps, in order of measured payoff:
 2. **Exclude negative-gap rules from the reward term** (keep them as labels/eval features) — a correctness
    lever, not a density lever: it lowered spread 11.9% → 7.1% on identical hypotheses while removing the
    pull away from professional usage (§8.2, G30).
-3. **SFT warmup** on `gated_condv3` (train 2,183 / valid 243 / rule-held-out 129). Surface cues are
+3. **SFT warmup — executed** on `gated_condv3` (§8.5: loss 4.54 → 1.21, valid NLL 1.25, 7/8 generations in
+    Luxembourgish). The remaining half of that lever is the measurement: re-run the smoke + signal +
+    replication on the warmed adapter, because every saturation number here is a base-policy number.
+    Surface cues are
    saturated for a competent 12B generalist; the regime where grammar checks bite is one whose errors are
    grammatical rather than stylistic. This is now the highest-value unstarted experiment.
 4. **P3 (morphology/POS)** moved up: it is the only remaining route to teachable surface rules — verb

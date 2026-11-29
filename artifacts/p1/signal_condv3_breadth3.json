@@ -11,6 +11,7 @@
   "LB_MIN06_without"
  ],
  "groups": 80,
+ "prompt_fingerprint": "sha1:3525f3bfedb9b103:80",
  "groups_nonzero_spread": 5,
  "nonzero_spread_rate": 0.0625,
  "nonzero_spread_rate_ci95": [

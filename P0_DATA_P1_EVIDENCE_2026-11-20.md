@@ -1233,3 +1233,69 @@ the exclusion candidates untestable at 161 groups - **without any GPU corpus**. 
 is a small, well-defined job: add `source_conditional` to the branch schema and lower it into the automata
 layer (the obligation is `not(source_pattern) \/ target_form`, a regular language), then re-run
 certificates on the 93-card condv3 set and gate on `dead`/`universal`/unsatisfiable there.
+
+---
+
+## 16.6. The SFT warmup was run, and the policy stack became part of the measurement (2026-11-28)
+
+The plan said SFT warmup is empirically required (gibberish policies score -1.0 on every rollout, so the
+spread is zero by construction). It is now executed rather than proposed:
+
+- base **gemma-3-12b-it** (open weights, HF snapshot `96b6f1e…`), LoRA **r=16 alpha=32, all-linear,
+  74.2M trainable parameters**, on `data/processed/gated_condv3/train.jsonl`: 2,183 rows, **2,163 trainable
+  under max_len 192** (median sequence 67, p99 192), 2 epochs, **270 steps**, lr 1e-4 cosine, batch 2 x
+  grad-accum 8, seed 0, rows_hash `6850cf52cad2`;
+- loss **4.54 -> 1.21**, **valid NLL 1.25**;
+- capability floor checked, not assumed: **7 of 8** held-out sample generations contain a common
+  Luxembourgish function word (G33). Examples: ref `eisem Noper seng Kanner si richteg Schwäin!` ->
+  gen `d'Kanner vun eisem Noper si e richtegen Hielemécher!` - Luxembourgish, wrong lexeme. That is
+  exactly the error type cue rules are blind to, and it is what the warmup is *for*: it moves the policy
+  from "stylistically different from the reference" to "grammatically checkable".
+
+Two engineering consequences that are now code, not intentions:
+
+1. **The policy stack is recorded.** `p1_reward_smoke.py` writes `policy_stack`
+   (local-in-process vs HTTP endpoint, adapter path, quantisation, device). An SFT adapter measured
+   through a different serving stack is a different policy, so `--policy-local-model`,
+   `--policy-adapter`, `--policy-device` and `--policy-quantize` exist and are stamped.
+2. **`import grammetarl` must not need a PDF library.** The package eagerly imported `pipeline` ->
+   `pdf_ingest` -> `fitz`, so a training/RL venv (gm-sft, and any verl venv) could not import the verifier
+   without PyMuPDF. `load_cards` moved to `grammetarl/cards.py`, the PDF entrypoint is resolved lazily, and
+   a test blocks `fitz` in `sys.modules` to keep it that way.
+
+The un-warmed base was re-measured **in-process at 4-bit** on the same 80 prompts:
+`artifacts/p1/reward_smoke_localbase_breadth80.json` -> spread **5.0% [2.0-12.2]**, verifier coverage
+**31.2%**, no-rule-fires 68.8%. Compare the Ollama GGUF numbers: 6.2% [2.7-13.8] and 31.2%.
+
+## 16.7. Same prompts, two serving stacks: applicability replicates exactly, per-rule gaps do not (2026-11-28)
+
+`scripts/stack_replication.py` compares two `p1_signal_by_rule.py` artifacts only if their
+`prompt_fingerprint` matches (sha1 over the sorted (source, reference) pairs; both are
+`sha1:3525f3bfedb9b103:80` here). Measured on 80 identical prompts x 3 rollouts, Ollama GGUF gemma3:12b vs
+HF gemma-3-12b-it 4-bit in-process (`artifacts/p1/stack_replication_breadth80.json`):
+
+| quantity | ollama-GGUF | local-4bit | verdict |
+|---|---|---|---|
+| rollouts reaching >=1 verdict | 31.2% | 31.2% | identical |
+| per-rule decided counts | 54/15/9/6/3/3/3 | 54/15/9/6/3/3/3 | identical |
+| advantage spread | 6.2% [2.7-13.8] | 5.0% [2.0-12.2] | same interval |
+| gradient alignment | 6/3 (66.7%) | 5/3 (62.5%) | both consistent with 0.5 |
+| pairs tied on reward | 155/240 | 178/240 | blindness reproduces |
+
+The per-rule gaps, however, do not replicate (gap sign agreement **5/7**, max |delta| **0.333**), and the
+failure is **asymmetric**:
+
+| rule | gap (ollama) | gap (local-4bit) | replicates? |
+|---|---|---|---|
+| `LB_MIN04_negation_not` | **-0.400** | **-0.400** | yes (anti-professional) |
+| `LB_9789dfb15623` comparative | -0.167 | -0.333 | yes (same sign, bigger) |
+| `LB_946a24dd25d6` possessive | +0.093 | 0.000 | **no** |
+| `LB_MIN03_every_each` | +0.333 | 0.000 | **no** |
+| `comp_that`, `cond_if`, `than` | 0.000 | 0.000 | yes (both silent) |
+
+**0 of 2 positive gaps replicated; 2 of 2 negative gaps did.** The reading is structural: a negative gap is
+mostly a property of the rule measured against the *professional references* (the references violate while
+the policy complies), which barely depends on which model instance generated the rollouts. A positive gap
+comes from a handful of instance-specific deviations at n=3-54 decided rollouts, so it is the least stable
+quantity in the whole pipeline. Gate **G34** records this and refuses to let a rule be selected for
+training by a single-instance positive gap; the prompt fingerprint makes the comparison itself auditable.

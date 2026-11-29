@@ -7,7 +7,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import fitz
 
 from .example_agent import ExampleAgent
 from .llm_extract import ExtractionChunk, MBGExtractor
@@ -298,6 +297,10 @@ def build_mbg_from_pdf(
             raise ValueError("No usable rows found in precomputed OCR JSONL")
 
         if pdf_path is not None:
+            # Imported here, not at module level: only PDF reading needs PyMuPDF, and the verifier,
+            # reward, dataset and SFT/RL entrypoints must import this module without it installed.
+            import fitz
+
             with fitz.open(pdf_path) as doc:
                 max_page = doc.page_count
         else:
@@ -483,12 +486,5 @@ def build_mbg_from_pdf(
     return cards
 
 
-def load_cards(path: Path) -> list[MBGCard]:
-    cards: list[MBGCard] = []
-    with path.open("r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            cards.append(MBGCard.model_validate_json(line))
-    return cards
+# re-exported so existing `from .pipeline import load_cards` callers keep working
+from .cards import load_cards  # noqa: E402

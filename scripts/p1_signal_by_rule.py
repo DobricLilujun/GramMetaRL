@@ -33,6 +33,23 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+def _prompt_fingerprint(groups: dict[str, list[dict]]) -> str:
+    """Hash of exactly which (source, professional reference) pairs are in this corpus.
+
+    Two corpora measured on different prompt sets are not comparable - conditioning prompt choice on a
+    rule set changes the rule set's numbers (that is how a 29.2% -> 16.7% 'regression' was produced). Any
+    cross-stack or cross-run comparison must be able to prove it held the prompts fixed, so the identity
+    goes into the artifact.
+    """
+    import hashlib
+
+    pairs = sorted({(r["src"], r["tgt_ref"]) for rows in groups.values() for r in rows})
+    h = hashlib.sha1()
+    for src, ref in pairs:
+        h.update(src.encode("utf-8")); h.update(b"\t"); h.update(ref.encode("utf-8")); h.update(b"\n")
+    return f"sha1:{h.hexdigest()[:16]}:{len(pairs)}"
+
+
 from grammetarl.rewards.grammar_reward import grammar_reward_weighted
 from grammetarl.rewards.reliability import ReliabilityTable
 from grammetarl.schema import MBGCard
@@ -271,6 +288,7 @@ def main() -> None:
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps({
         "rollout_log": args.rollout_log, "rules_scored": sorted(ids), "groups": n_groups,
+        "prompt_fingerprint": _prompt_fingerprint(groups),
         "groups_nonzero_spread": nz, "nonzero_spread_rate": nz / n_groups,
         "nonzero_spread_rate_ci95": _wilson(nz, n_groups),
         "rollout_diversity": div, "per_rule": rows,

@@ -732,3 +732,170 @@ def test_every_script_in_scripts_parses():
             ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         except SyntaxError as exc:  # pragma: no cover - the point is to fail loudly
             raise AssertionError(f"{path}: {exc}") from exc
+
+
+# --------------------------------------------------------------------------- SFT warmup machinery
+
+def test_sft_loss_mask_covers_only_the_assistant_turn():
+    """The warmup must train on the reference translation only. If prompt tokens carry labels the
+    adapter learns to copy the English source, and every later 'the policy improved' claim is bogus."""
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from sft_warmup import encode_pair
+
+    class Tok:
+        name_or_path = "stub"
+
+        def apply_chat_template(self, msgs, tokenize=False, add_generation_prompt=False):
+            s = "".join("<|" + m["role"] + "|>" + m["content"] for m in msgs)
+            return s + ("<|assistant|>" if add_generation_prompt else "")
+
+        def __call__(self, text, add_special_tokens=False):
+            return {"input_ids": [ord(c) % 977 + 1 for c in text]}
+
+        def decode(self, ids, skip_special_tokens=False):
+            return "".join(chr(i - 1) if i else "" for i in ids)
+
+    src, tgt = "Our son is taller.", "Eise Jong ass méi grouss."
+    ids, labels = encode_pair(Tok(), src, tgt)
+    assert len(ids) == len(labels)
+    prompt_len = len(Tok()(Tok().apply_chat_template(
+        [{"role": "system", "content": __import__("sft_warmup").SYSTEM},
+         {"role": "user", "content": src}], tokenize=False, add_generation_prompt=True),
+        add_special_tokens=False)["input_ids"])
+    assert labels[:prompt_len] == [-100] * prompt_len, "the prompt must be masked out"
+    assert all(l != -100 for l in labels[prompt_len:]), "the assistant turn must be supervised"
+    assert ids[prompt_len:] == labels[prompt_len:]
+
+
+def test_sft_capability_check_rejects_an_english_echoing_adapter():
+    """G33 must not certify a warmup that echoes English: that policy scores -1.0 on every rule and
+    yields zero advantage spread by construction."""
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from smoke_test import sft_generations_look_luxembourgish
+
+    english = [{"gen": "Our neighbours' children are real pigs!"} for _ in range(4)]
+    assert sft_generations_look_luxembourgish(english) == [False] * 4
+    lb = [{"gen": "Eis Noperen hir Kanner si richteg Schwäin!"},
+          {"gen": "D'Kanner vum Noper si richteg grouss."},
+          {"gen": "Ech weess net, wou e ass."},
+          {"gen": ""}]
+    hits = sft_generations_look_luxembourgish(lb)
+    assert hits[:3] == [True, True, True] and hits[3] is False
+
+
+def test_grammetarl_imports_without_a_pdf_library():
+    """`import grammetarl` pulled in pipeline -> fitz, so the SFT/RL environments (and any verl venv)
+    had to install PyMuPDF just to reach the verifier. Blocking fitz must not break the non-PDF API."""
+    import json
+    import subprocess
+    import sys
+    import tempfile
+
+    root = Path(__file__).resolve().parents[1]
+    code = (
+        "import sys; sys.modules['fitz'] = None\n"
+        "import grammetarl\n"
+        "from grammetarl import TranslationVerifier, load_cards\n"
+        "cards = load_cards(sys.argv[1])\n"
+        "v = TranslationVerifier()\n"
+        "decided = sum(1 for c in cards if c.output_constraints)\n"
+        "print(len(cards), decided, v is not None)\n"
+    )
+    with tempfile.TemporaryDirectory() as td:
+        cards = root / "data" / "rules" / "mbg_cards_condv3.jsonl"
+        proc = subprocess.run([sys.executable, "-c", code, str(cards)], cwd=root,
+                              capture_output=True, text=True)
+        assert proc.returncode == 0, proc.stderr[-800:]
+        assert proc.stdout.split()[0] == "93", proc.stdout
+
+
+# --------------------------------------------------------------------------- cross-stack replication
+
+def _fake_signal(path, fingerprint, gaps):
+    import json
+
+    rows = [{"rule_id": rid, "policy_decided": n, "ref_decided": n,
+             "policy_violated_rate": 0.0, "ref_violated_rate": 0.0, "gap": g,
+             "creates_group_spread": 0, "align_concordant": 0, "align_discordant": 0,
+             "align_tie_similarity": 0} for rid, n, g in gaps]
+    json.dump({"groups": 10, "prompt_fingerprint": fingerprint, "per_rule": rows,
+               "verifier_coverage": {"coverage_rate": 0.3}, "nonzero_spread_rate": 0.1,
+               "alignment": {"concordant": 1, "discordant": 1}},
+              open(path, "w"))
+
+
+def test_stack_replication_refuses_different_prompt_sets(tmp_path):
+    """Comparing per-rule numbers across different prompt sets is exactly the confound that produced the
+    fake 29.2% -> 17% 'regression', so the script must stop rather than print a comparison."""
+    import subprocess
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    a, b = tmp_path / "a.json", tmp_path / "b.json"
+    _fake_signal(a, "sha1:aaaa:10", [("R1", 5, 0.2), ("R2", 4, -0.4)])
+    _fake_signal(b, "sha1:bbbb:10", [("R1", 5, 0.0), ("R2", 4, -0.4)])
+    proc = subprocess.run([sys.executable, "scripts/stack_replication.py", "--a", str(a), "--b", str(b),
+                           "--out", str(tmp_path / "rep.json")], cwd=root, capture_output=True, text=True)
+    assert proc.returncode != 0
+    assert "NOT comparable" in (proc.stdout + proc.stderr)
+    assert not (tmp_path / "rep.json").exists()
+
+
+def test_stack_replication_reports_the_positive_negative_asymmetry(tmp_path):
+    """The one reliable per-rule verdict is the ANTI-PROFESSIONAL one. The artifact must say which kind
+    of gap replicated, or a reader will treat 'gap moved' as symmetric noise."""
+    import json
+    import subprocess
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    a, b = tmp_path / "a.json", tmp_path / "b.json"
+    _fake_signal(a, "sha1:cccc:10", [("POS", 5, 0.2), ("NEG", 4, -0.4), ("ZERO", 3, 0.0)])
+    _fake_signal(b, "sha1:cccc:10", [("POS", 5, 0.0), ("NEG", 4, -0.4), ("ZERO", 3, 0.0)])
+    proc = subprocess.run([sys.executable, "scripts/stack_replication.py", "--a", str(a), "--b", str(b),
+                           "--out", str(tmp_path / "rep.json")], cwd=root, capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr[-600:]
+    rep = json.load(open(tmp_path / "rep.json"))
+    assert rep["prompts_identical"] is True
+    assert rep["asymmetry"] == {"positive_gap_rules_replicating": 0, "positive_gap_rules_total": 1,
+                                "negative_gap_rules_replicating": 1, "negative_gap_rules_total": 1}
+    # zero-vs-zero counts as agreement, not disagreement
+    assert [r["gap_sign_agrees"] for r in rep["per_rule"] if r["rule_id"] == "ZERO"] == [True]
+
+
+def test_prompt_fingerprint_ignores_group_order():
+    """The fingerprint proves prompt identity across corpora; it must not depend on iteration order."""
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from p1_signal_by_rule import _prompt_fingerprint
+
+    g1 = {"p1": [{"src": "a", "tgt_ref": "A"}], "p2": [{"src": "b", "tgt_ref": "B"}]}
+    g2 = {"p2": [{"src": "b", "tgt_ref": "B"}], "p1": [{"src": "a", "tgt_ref": "A"}]}
+    assert _prompt_fingerprint(g1) == _prompt_fingerprint(g2)
+    g3 = {"p1": [{"src": "a", "tgt_ref": "A"}], "p2": [{"src": "c", "tgt_ref": "B"}]}
+    assert _prompt_fingerprint(g1) != _prompt_fingerprint(g3)
+
+
+def test_recorded_sft_warmup_and_stack_replication_artifacts_are_consistent():
+    """Tracked evidence the README quotes: the SFT run must show a real loss drop on the tracked label
+    file, and the recorded stack replication must be on a verified-identical prompt set."""
+    import json
+
+    root = Path(__file__).resolve().parents[1]
+    sm = json.loads((root / "artifacts/sft/sft_condv3_metrics.json").read_text(encoding="utf-8"))
+    tr = sm["train"]
+    assert tr["loss_last25"] < tr["loss_first25"], "the warmup did not reduce loss"
+    train_rows = sum(1 for l in (root / "data/processed/gated_condv3/train.jsonl").open(encoding="utf-8")
+                     if l.strip())
+    assert sm["dataset"]["train_rows"] == train_rows, "metrics reference a different label file"
+    assert sm["valid_nll"] < tr["loss_first25"]
+
+    rep = json.loads((root / "artifacts/p1/stack_replication_breadth80.json").read_text(encoding="utf-8"))
+    assert rep["prompts_identical"] is True
+    assert rep["applicability_identical_per_rule"] is True
+    assert rep["max_abs_gap_delta"] > 0.3, "the recorded move that makes the point must stay recorded"

@@ -70,3 +70,7 @@ artifacts/recompile/*
 !artifacts/p1/
 artifacts/p1/*
 !artifacts/p1/*.json
+!artifacts/sft/
+artifacts/sft/*
+# the adapter weights are ~150 MB each and reproducible
+!artifacts/sft/*_metrics.json
