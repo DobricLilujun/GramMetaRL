@@ -774,13 +774,17 @@ def main() -> int:
                 rate = float(rate)
                 dv = sig.get("rollout_diversity", {})
                 cov = sig.get("verifier_coverage", {})
+                al0 = sig.get("alignment") or {}
                 warn("G30b advantage coverage on the stratified prompt set",
                      f"{rate:.1%} of {sig.get('groups')} groups carry a nonzero advantage; rollout text "
                      f"itself varies (distinct/group={dv.get('mean_distinct_hypotheses_per_group')}, "
                      f"greedy-vs-sampled similarity={dv.get('mean_similarity_rollout0_vs_rest')}, "
                      f"CI={sig.get('nonzero_spread_rate_ci95')}; rollouts reaching at least one verdict: "
-                     f"{cov.get('coverage_rate')}), so the gap is in what the rules look "
-                     f"at, not in output diversity")
+                     f"{cov.get('coverage_rate')}; of the pairs the verifier COULD judge, "
+                     f"{al0.get('identical_verdict_pair_rate')} receive an identical verdict vector and "
+                     f"{al0.get('pairs_no_verdict_on_either_side')} of {al0.get('pairs_total')} pairs have "
+                     f"no verdict on either side), so the gap is in what the rules look at, not in output "
+                     f"diversity")
     else:
         warn("G30 per-rule reward usefulness measured",
              "no artifacts/p1/signal_condv3_stratified.json yet "
@@ -806,11 +810,21 @@ def main() -> int:
                  detail + " - the adapter is not producing Luxembourgish, so it is not a policy and "
                           "re-scoring the reward on it would be measuring an artifact")
         else:
+            sft_smoke = ROOT / "artifacts" / "p1" / "reward_smoke_localsft_breadth80.json"
+            base_smoke = ROOT / "artifacts" / "p1" / "reward_smoke_localbase_breadth80.json"
+            extra = ""
+            if sft_smoke.exists() and base_smoke.exists():
+                A0 = json.loads(base_smoke.read_text(encoding="utf-8"))
+                B0 = json.loads(sft_smoke.read_text(encoding="utf-8"))
+                extra = (f" | re-scored on 80 identical prompts (same 4-bit stack): advantage coverage "
+                         f"{A0.get('nonzero_spread_rate'):.1%} -> {B0.get('nonzero_spread_rate'):.1%}, "
+                         f"policy-minus-reference {A0.get('policy_minus_reference'):+.3f} -> "
+                         f"{B0.get('policy_minus_reference'):+.3f}. Imitation REMOVED the deviations the "
+                         f"cue rules could catch, so the warmup lowered signal density (evidence 16.8)")
             warn("G33 SFT warmup recorded; advantage coverage and G31 must be re-measured on it",
                  detail + " - the cue rules are saturated on the un-warmed generalist (coverage 6.2%, "
-                          "cue-rule diversity_rate 0.00), so the coverage/alignment numbers in G30b/G31 "
-                          "describe the BASE policy until p1_reward_smoke.py is re-run with "
-                          "--policy-local-model/--policy-adapter (evidence 16.6)")
+                          "cue-rule diversity_rate 0.00); the warmed policy has now been re-scored and "
+                          "coverage did NOT improve" + extra)
     else:
         warn("G33 SFT warmup recorded",
              "no artifacts/sft/sft_condv3_metrics.json: saturation of the certified cue rules on a "

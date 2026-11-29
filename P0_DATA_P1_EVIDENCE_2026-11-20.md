@@ -1349,3 +1349,45 @@ Three findings:
 Gate **G35** reports these numbers so the recall axis travels with the certification verdicts. The fix is not
 more cue words: it is applicability keyed to POS/morphology and multiple realizations (the P3 argument),
 and the honest target metric is this table's blind cell, not the beat-naive-style share.
+
+---
+
+## 16.8. The SFT warmup was re-scored: imitation **removed** the deviations the rules could catch (2026-11-28)
+
+The warmed adapter was measured through the **same** in-process 4-bit stack as the un-warmed base, on the
+**same 80 prompts** (fingerprint `sha1:3525f3bfedb9b103:80` in both artifacts):
+
+| quantity | base 4-bit | + LoRA warmup | reading |
+|---|---|---|---|
+| advantage coverage (nonzero within-group spread) | **5.0%** [2.0–12.2] | **2.5%** [0.7–8.7] | CIs overlap, direction is worse |
+| verifier coverage (rollouts with ≥1 verdict) | 31.2% | 31.2% | applicability depends on the source, not the policy |
+| prompts where no rule fires | 68.75% | 68.75% | same |
+| policy-minus-reference (weighted grammar reward) | +0.076 | **+0.089** | the warmup did move it toward professional usage |
+| distinct hypotheses / group | 2.90 | 2.85 | sampling diversity unchanged |
+
+The mechanism is visible in the new first-class metric in `p1_signal_by_rule.py`: of the within-group pairs
+the verifier *could* judge, how many receive an **identical (rule_id, verdict) vector**?
+
+| prompt regime | pairs | no verdict either side | identical | differing | identical rate |
+|---|---|---|---|---|---|
+| unbiased 80 prompts, Ollama GGUF base | 240 | 165 (69%) | 65 | 10 | 86.7% |
+| unbiased 80 prompts, local 4-bit base | 240 | 165 | 67 | 8 | **89.3%** |
+| unbiased 80 prompts, local 4-bit **+ warmup** | 240 | 165 | 71 | **4** | **94.7%** |
+| stratified per-rule prompts | 126 | 0 | 116 | 10 | 92.1% |
+
+Two conclusions, both uncomfortable:
+
+1. **The reward's blindness is a property of the rule set, not of the policy.** Roughly nine of every ten
+   judgeable pairs of *different* hypotheses already receive the same verdict; the remaining one in ten is
+   where all the advantage lives, and it is 4–10 pairs per 80–126. No weighting fixes that.
+2. **SFT warmup as implemented reduces signal density.** Training on the gated professional labels makes the
+   policy closer to the reference (policy-minus-reference +0.076 → +0.089), which *removes* the deviations
+   the cue rules were able to see: identical-verdict rate 89.3% → 94.7%, coverage 5.0% → 2.5%. The earlier
+   hypothesis ("warm the policy so its errors become grammatical rather than stylistic") is **not supported
+   at this scale**: imitation on 2,183 professional pairs moved the policy *inside* the rules' blind spot.
+
+What this does to the plan: SFT remains the right thing for **capability** (and the gibberish-policy finding
+still stands - a policy must speak Luxembourgish at all), but it is not a lever for **reward signal**. If RL
+is to run on cue rules at all, it must start from a policy that actually deviates (fewer/no professional
+SFT steps, or a deliberately weaker base), or the rules must see structure that imitation does not change
+(P3 morphology/word order), or the signal must come from a source that is not the surface cue at all.

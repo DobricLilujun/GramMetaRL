@@ -115,6 +115,12 @@
   "discordant": 3,
   "tie_reward": 155,
   "tie_similarity": 1,
+  "pairs_total": 240,
+  "pairs_no_verdict_on_either_side": 165,
+  "pairs_identical_verdicts": 65,
+  "pairs_differing_verdicts": 10,
+  "identical_verdict_pair_rate": 0.8667,
+  "identical_verdict_pair_rate_definition": "within-group pairs where at least one rollout reached a verdict; identical = the same (rule_id, verdict) vector, so the pair cannot carry advantage whatever the weights are",
   "tie_both": 75,
   "concordant_rate": 0.6667,
   "concordant_rate_ci95": [

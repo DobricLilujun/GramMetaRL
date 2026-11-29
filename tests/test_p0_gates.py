@@ -970,3 +970,37 @@ def test_multi_constraint_card_is_measured_at_rule_union_scope(tmp_path):
     # the 'their' constraint alone sees nothing here (form_without_cue), the union does (cue_and_form)
     assert any(x["cue_and_form"] == 0 and x["form_without_cue"] == 1 for x in per)
     assert union[0]["cue_and_form"] == 1 and union[0]["form_without_cue"] == 0
+
+
+def test_signal_artifact_records_identical_verdict_pairs(tmp_path):
+    """The single number that decides whether any rule set can drive GRPO: how often two DIFFERENT
+    hypotheses receive the same verdict vector. Measured 95.8-98.3% on 80-prompt corpora, and the SFT
+    warmup moved it the WRONG way - so it must live in the artifact, not in a chat message."""
+    import json
+    import subprocess
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    cards = root / "data" / "rules" / "mbg_cards_condv3.jsonl"
+    rows = []
+    for i, (h1, h2) in enumerate([("Eis Kanner si méi grouss wéi éier.",
+                                   "Eis Kanner si grousser wéi éier."),
+                                  ("Eise Jong ass méi grouss wéi säi Papp.",
+                                   "Eise Jong ass grousser wéi säi Papp.")]):
+        for k, h in enumerate((h1, h2)):
+            rows.append({"prompt_id": f"p{i}", "rollout": k,
+                         "src": "Our children are taller than before.",
+                         "hyp": h, "tgt_ref": "Eis Kanner si méi grouss wéi éier.",
+                         "verdicts": ["satisfied"], "rule_ids": ["LB_946a24dd25d6"], "r_grammar": 1.0})
+    log = tmp_path / "log.jsonl"
+    log.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    out = tmp_path / "sig.json"
+    proc = subprocess.run([sys.executable, "scripts/p1_signal_by_rule.py", "--rollout-log", str(log),
+                           "--cards", str(cards), "--out", str(out)],
+                          cwd=root, capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr[-600:]
+    sig = json.load(open(out))
+    al = sig["alignment"]
+    assert "pairs_identical_verdicts" in al and "identical_verdict_pair_rate" in al
+    assert al["pairs_identical_verdicts"] + al["pairs_differing_verdicts"] == 2
+    assert 0.0 <= al["identical_verdict_pair_rate"] <= 1.0

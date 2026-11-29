@@ -38,13 +38,19 @@ cannot be measured are reported as undecidable and abstain instead of producing 
 | Same 80 prompts, two serving stacks (Ollama GGUF vs HF 4-bit in-process) | applicability **identical** (54/15/9/6/3/3/3 decided), coverage delta **0.000**, but gap sign agreement only **5/7**, max move **0.333** | `artifacts/p1/stack_replication_breadth80.json` |
 | Per-rule gaps that replicate across stacks | **positive 0/2, negative 2/2** — the anti-professional verdict replicates, the "I can teach" verdict does not | same artifact, gate **G34** |
 | Missed applicability of the certified cue rules (upper bound, rule-union scope) | **0.23 – 0.71** blind: `possessive` 0.23 (435 blind pairs), `than` 0.38 (with a comparative evidence frame), `negation_not` 0.64 (932 blind pairs), `comp_that` 0.71 | `artifacts/audit/cue_recall_condv3.json`, gate **G35** |
+| **Identical-verdict rate** of judgeable within-group rollout pairs (the reward's real blindness) | **86.7%** (Ollama base) / **89.3%** (local 4-bit base) / **94.7%** (after SFT warmup) / **92.1%** (stratified prompts) | `artifacts/p1/signal_{condv3_breadth3,localbase_breadth80,localsft_breadth80,condv3_stratified}.json` |
+| SFT warmup re-scored on the same 80 prompts and the same 4-bit stack | coverage **5.0% → 2.5%**, policy-minus-reference **+0.076 → +0.089**: imitation removed the deviations the rules could catch | `artifacts/p1/reward_smoke_local{base,sft}_breadth80.json`, evidence §16.8 |
 
-Headline measured results of 2026-11-28 (see §8.5, evidence §16.4–16.7): the concordance shortlist did not
-survive power (**0 of 4** signals kept sign and strength at 2–10× more decisive pairs); coverage is a
+Headline measured results of 2026-11-28 (see §5.2, §8.5, evidence §16.4–16.8): the concordance shortlist did
+not survive power (**0 of 4** signals kept sign and strength at 2–10× more decisive pairs); coverage is a
 **curriculum** variable (6.2% → 18.0% by choosing prompts the verifier can judge, without touching a rule);
-the **SFT warmup is executed**, not proposed; and a **same-prompt cross-stack replication** shows that
-applicability and verifier coverage reproduce exactly while **positive per-rule gaps do not replicate at
-all** (0/2) even though negative ones do (2/2). Gate G34 now blocks ranking rules by a single-instance gap.
+the **SFT warmup is executed and re-scored**, and it *lowered* signal density (5.0% → 2.5% coverage,
+identical-verdict rate 89.3% → 94.7%) because imitation removes the deviations cue rules can see; a
+**same-prompt cross-stack replication** shows applicability and coverage reproduce exactly while **positive
+per-rule gaps do not replicate at all** (0/2) though negative ones do (2/2), which gate **G34** now blocks;
+and for the first time the rules' **recall** is measured: certified cue rules are blind on **23–71%** of the
+phenomenon instances their own professional references exhibit (gate **G35**). Gate G34 now blocks ranking
+rules by a single-instance gap.
 
 Headline measured result of 2026-11-27 (three parts, all negative, and one of them is a correction of my
 own number). (1) **Rule coverage is not the RL bottleneck**: 2 → 8 certified rules raised label yield by a
@@ -706,6 +712,33 @@ So `LB_MIN04_negation_not` (−0.400 in both stacks) and the comparative rule (�
 this, and `stack_replication.py` refuses to compare artifacts whose prompt fingerprints differ — that
 confound is what produced the fake 29.2% → 16.7% "regression" in §8.1.
 
+**The warmed policy was then re-scored through the identical path**, and the answer is the opposite of the
+hypothesis in the plan:
+
+```bash
+$PY_TRAIN scripts/p1_reward_smoke.py … --policy-local-model "$MODEL" \
+  --policy-adapter artifacts/sft/gemma3_12b_condv3_lora \
+  --rollout-log artifacts/p1/rollouts_localsft_breadth80.jsonl \
+  --out artifacts/p1/reward_smoke_localsft_breadth80.json
+$PY scripts/p1_signal_by_rule.py --rollout-log artifacts/p1/rollouts_localsft_breadth80.jsonl \
+  --out artifacts/p1/signal_localsft_breadth80.json
+```
+
+| quantity | base 4-bit | + LoRA warmup |
+|---|---|---|
+| advantage coverage | 5.0% [2.0–12.2] | **2.5%** [0.7–8.7] |
+| verifier coverage | 31.2% | 31.2% (applicability is a source property) |
+| policy-minus-reference | +0.076 | **+0.089** (closer to professional usage) |
+| identical-verdict rate of judgeable pairs | 89.3% | **94.7%** |
+
+`p1_signal_by_rule.py` now reports that blindness directly (`pairs_total`, `pairs_no_verdict_on_either_side`,
+`pairs_identical_verdicts`, `pairs_differing_verdicts`, `identical_verdict_pair_rate`), because it is the
+quantity that decides whether *any* weighting can produce advantage: 65/75 (base, Ollama), 67/75 (base,
+local), 71/75 (warmup) and 116/126 (stratified prompts) of judgeable pairs of **different** hypotheses
+receive the same verdict vector. Training on professional labels removed the few deviations the cue rules
+could see, so warmup is a **capability** lever (a gibberish policy scores −1.0 everywhere), not a
+signal-density lever. See evidence §16.8.
+
 ### 8.3 Mining the policy's own errors: three families, zero new certified rules (evidence §15)
 
 `scripts/mine_policy_gaps.py` mines candidates in two stages — pool statistics on the **fit half only**
@@ -938,11 +971,13 @@ Deeper documents:
     protocol certified eight rules whose missed-applicability upper bounds are 0.23–0.71 (evidence §17).
     Rule-union scope matters: `LB_946a24dd25d6` looks 0.80 blind per constraint and 0.23 blind per card
     (pinned by a test). The blind cell is the metric the next applicability design should be scored on.
-24. **The warmed policy has not been re-scored yet, and the local stack is 4-bit.** The GPU cards are
-    shared: at measurement time one had 3–9 GiB free, so `gemma-3-12b-it` is loaded NF4-quantised
-    (`policy_stack` records it) and gradient checkpointing is mandatory in the warmup. Every coverage,
-    alignment and G31 number in this file describes the **base** policy until the SFT adapter is measured
-    through the same local path (§8.5) — G33 stays WARN to keep that visible.
+24. **The warmed policy has been re-scored, and the warmup made the reward signal *worse*.** On 80 identical
+    prompts through the same 4-bit in-process stack, advantage coverage went **5.0% → 2.5%** and the
+    identical-verdict rate went **89.3% → 94.7%**, while policy-minus-reference improved (+0.076 → +0.089):
+    SFT on professional labels moves the policy *inside* the cue rules' blind spot. Warmup is a capability
+    lever (a gibberish policy scores −1.0 on everything), not a signal-density lever (§8.5, evidence §16.8).
+    The local stack is also 4-bit because the cards are shared: one card had 3–9 GiB free at measurement
+    time, so gradient checkpointing and NF4 are mandatory and `policy_stack` records it.
 
 ---
 
@@ -990,9 +1025,11 @@ steps, in order of measured payoff:
 2. **Exclude negative-gap rules from the reward term** (keep them as labels/eval features) — a correctness
    lever, not a density lever: it lowered spread 11.9% → 7.1% on identical hypotheses while removing the
    pull away from professional usage (§8.2, G30).
-3. **SFT warmup — executed** on `gated_condv3` (§8.5: loss 4.54 → 1.21, valid NLL 1.25, 7/8 generations in
-    Luxembourgish). The remaining half of that lever is the measurement: re-run the smoke + signal +
-    replication on the warmed adapter, because every saturation number here is a base-policy number.
+3. **SFT warmup — executed *and re-scored*, and it is a capability lever only** (§8.5, evidence §16.8):
+    loss 4.54 → 1.21, valid NLL 1.25, 7/8 generations in Luxembourgish — but on the same 80 prompts and the
+    same stack, coverage fell 5.0% → 2.5% and the identical-verdict rate rose 89.3% → 94.7%. Imitation on
+    professional labels removes the deviations cue rules can see. Any RL that wants cue-rule signal must
+    start from a policy that still deviates, and SFT should be sized for capability, not for closeness.
     Surface cues are
    saturated for a competent 12B generalist; the regime where grammar checks bite is one whose errors are
    grammatical rather than stylistic. This is now the highest-value unstarted experiment.

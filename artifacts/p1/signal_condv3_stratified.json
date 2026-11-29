@@ -11,6 +11,7 @@
   "LB_MIN06_without"
  ],
  "groups": 42,
+ "prompt_fingerprint": "sha1:75b38d8a5fbaecc2:42",
  "groups_nonzero_spread": 5,
  "nonzero_spread_rate": 0.11904761904761904,
  "nonzero_spread_rate_ci95": [
@@ -126,6 +127,12 @@
   "discordant": 8,
   "tie_reward": 89,
   "tie_similarity": 0,
+  "pairs_total": 126,
+  "pairs_no_verdict_on_either_side": 0,
+  "pairs_identical_verdicts": 116,
+  "pairs_differing_verdicts": 10,
+  "identical_verdict_pair_rate": 0.9206,
+  "identical_verdict_pair_rate_definition": "within-group pairs where at least one rollout reached a verdict; identical = the same (rule_id, verdict) vector, so the pair cannot carry advantage whatever the weights are",
   "tie_both": 27,
   "concordant_rate": 0.2,
   "concordant_rate_ci95": [

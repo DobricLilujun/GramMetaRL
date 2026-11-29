@@ -125,6 +125,16 @@ def score_set(v: TranslationVerifier, cards: list[MBGCard], rel: ReliabilityTabl
         seen0 = list(verdict_vectors.values())
         for a in range(len(rows)):
             for b in range(a + 1, len(rows)):
+                # the decisive blindness measure: do two DIFFERENT hypotheses get the same verdict vector?
+                # If they do, the GRPO advantage of that pair is exactly zero whatever the weights are, and
+                # no amount of rule coverage fixes it.
+                alignment["pairs_total"] += 1
+                if not (seen0[a] or seen0[b]):
+                    alignment["pairs_no_verdict_on_either_side"] += 1
+                if seen0[a] and seen0[a] == seen0[b]:
+                    alignment["pairs_identical_verdicts"] += 1
+                elif seen0[a] or seen0[b]:
+                    alignment["pairs_differing_verdicts"] += 1
                 dr, ds = rewards[a] - rewards[b], sims[a] - sims[b]
                 if dr == 0 and ds == 0:
                     alignment["tie_both"] += 1
@@ -294,6 +304,18 @@ def main() -> None:
         "rollout_diversity": div, "per_rule": rows,
         "alignment": {"concordant": al["concordant"], "discordant": al["discordant"],
                       "tie_reward": al["tie_reward"], "tie_similarity": al["tie_similarity"],
+                      "pairs_total": al["pairs_total"],
+                      "pairs_no_verdict_on_either_side": al["pairs_no_verdict_on_either_side"],
+                      "pairs_identical_verdicts": al["pairs_identical_verdicts"],
+                      "pairs_differing_verdicts": al["pairs_differing_verdicts"],
+                      "identical_verdict_pair_rate": round(
+                          al["pairs_identical_verdicts"]
+                          / max(1, al["pairs_identical_verdicts"]
+                                 + al["pairs_differing_verdicts"]), 4),
+                      "identical_verdict_pair_rate_definition":
+                          "within-group pairs where at least one rollout reached a verdict; "
+                          "identical = the same (rule_id, verdict) vector, so the pair cannot carry "
+                          "advantage whatever the weights are",
                       "tie_both": al["tie_both"], "concordant_rate": round(conc, 4),
                       "concordant_rate_ci95": _wilson(al["concordant"], dec),
                       "concordant_p_vs_0.5": al["concordant_p_vs_0.5"],
