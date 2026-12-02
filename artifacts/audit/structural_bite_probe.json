@@ -1,0 +1,67 @@
+{
+  "rollout_log": "artifacts/p1/rollouts_localbase_breadth80.jsonl",
+  "prompts": 80,
+  "lexicon": "poslite_verb_lexicon.json:D_negbacked:32",
+  "cards": {
+    "LB_POS_v1_forbidden": {
+      "ref_governed": 80,
+      "perturbed_instrument_blind": 6,
+      "perturbations": 53,
+      "bit": 47,
+      "no_op": 27,
+      "bite_rate": 0.8868,
+      "false_bite_rate": 0.0
+    },
+    "LB_POS_negation_after_finite": {
+      "ref_governed": 6,
+      "ref_violated": 2,
+      "perturbations": 6,
+      "bit": 6,
+      "no_op": 74,
+      "bite_rate": 1.0,
+      "false_bite_rate": 0.3333
+    }
+  },
+  "examples": {
+    "LB_POS_v1_forbidden": [
+      {
+        "src": "The municipal council hopes that paying the ransom will result in the recovery of the lost",
+        "before": "De Gemengestroem huet d’Hoffnung, datt d’Bezuelung vum Lösegeld zur Rekkuperatioun vun de verlorene Daten féie",
+        "after": "huet de gemengestroem d’ hoffnung, datt d’ bezuelung vum lösegeld zur rekkuperatioun vun de verlorene daten fé",
+        "msg": "POS serialisation shows the forbidden order (1 hit(s) of ['^[^\\\\s]+/FINITE\\\\b', '(?:[,\\\\.;:!?\\\\u201e\\\\u201c\\\\\"]\\\\s+)[^\\\\s]+/FINITE\\\\b']) => violated"
+      },
+      {
+        "src": "Lily also said: ‘People who have kidney disease must be regularly examined by a qualified ",
+        "before": "Lily sot och: „De Leit, déi néierenkrankheet hunn, mussen duercha kuerz Intervall vun engem kompetente Dokter ",
+        "after": "sot lily och: „de leit, déi néierenkrankheet hunn, mussen duercha kuerz intervall vun engem kompetente dokter ",
+        "msg": "POS serialisation shows the forbidden order (1 hit(s) of ['^[^\\\\s]+/FINITE\\\\b', '(?:[,\\\\.;:!?\\\\u201e\\\\u201c\\\\\"]\\\\s+)[^\\\\s]+/FINITE\\\\b']) => violated"
+      },
+      {
+        "src": "We just have to do everything we can to keep this as low as possible, because that is alwa",
+        "before": "Mir mussen just alles maachen, wat an eiser Kräft steet, fir et sou niddereg wéi méiglech ze halen, well dat a",
+        "after": "mussen mir just alles maachen, wat an eiser kräft steet, fir et sou niddereg wéi méiglech ze halen, well dat a",
+        "msg": "POS serialisation shows the forbidden order (1 hit(s) of ['^[^\\\\s]+/FINITE\\\\b', '(?:[,\\\\.;:!?\\\\u201e\\\\u201c\\\\\"]\\\\s+)[^\\\\s]+/FINITE\\\\b']) => violated"
+      }
+    ],
+    "LB_POS_negation_after_finite": [
+      {
+        "src": "That’s not just bad for public discourse; it’s dangerous for democracy itself. Democracy t",
+        "before": "Dat ass net just schlémm fir d'ëffentlech Diskussioun; et ass och e Gefore fir d'Demokrati hiersel. D'Demokrat",
+        "after": "dat net ass just schlémm fir d' ëffentlech diskussioun; et ass och e gefore fir d' demokrati hiersel. d' demok",
+        "msg": "source condition holds but the required order is absent (['[^\\\\s]+/FINITE(?:\\\\s+[^\\\\s]+){0,12}?\\\\s+[^\\\\s]+/NEG\\\\b']) => violated"
+      },
+      {
+        "src": "It is not the case that he was lying there alone, abandoned, with no one caring for him.",
+        "before": "Et war net sou, datt hien do alein, verluer an der Welt, war, an nach kommobee kee mengt fir him.",
+        "after": "et net war sou, datt hien do alein, verluer an der welt, war, an nach kommobee kee mengt fir him",
+        "msg": "source condition holds but the required order is absent (['[^\\\\s]+/FINITE(?:\\\\s+[^\\\\s]+){0,12}?\\\\s+[^\\\\s]+/NEG\\\\b']) => violated"
+      },
+      {
+        "src": "In that case, you need to go to hospital immediately, where you receive infusions of a med",
+        "before": "An deem Fall musst de fir d’éischt an d’Krankenhaus goen, wou de Séeren kréisst – awer och dat funktionéiert n",
+        "after": "an deem fall musst de fir d’ éischt an d’ krankenhaus goen, wou de séeren kréisst – awer och dat net funktioné",
+        "msg": "source condition holds but the required order is absent (['[^\\\\s]+/FINITE(?:\\\\s+[^\\\\s]+){0,12}?\\\\s+[^\\\\s]+/NEG\\\\b']) => violated"
+      }
+    ]
+  }
+}

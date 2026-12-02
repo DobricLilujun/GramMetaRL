@@ -21,8 +21,10 @@ Classes: DET POSS PRON ADP CONJ_SUB CONJ_COORD COMP NEG FINITE AUX PARTICIPLE IN
 """
 from __future__ import annotations
 
+import json
 import re
 from functools import lru_cache
+from pathlib import Path
 
 from .validator import TranslationVerifier
 
@@ -76,6 +78,7 @@ FINITE = {
 } - {"do"}
 AUX = {"sinn", "ass", "huet", "hunn", "gouf", "gëtt", "war", "waren", "wieren", "wäert"}
 ADV = {"nach", "och", "just", "bald", "gar", "gär", "sou", "vläicht", "sécher", "héchstens",
+       "nëmmen", "dowéinst", "doher", "dono", "direkt", "wéinst", "iwwert",
        "mindestens", "ongeféier", "dacks", "alt", "nei", "hol", "hei", "do", "hei",
        "muer", "haut", "gëschter", "mëttes", "virmëttes", "nomëttes", "mëtten"}
 NUM = {"null", "een", "zwee", "zwou", "dräi", "véier", "fënnef", "sechs", "siwen",
@@ -89,6 +92,97 @@ _INF_ENDINGS = ("en", "n", "eren", "ner")
 
 def _is_number(tok: str) -> bool:
     return bool(re.fullmatch(r"\d+([.,]\d+)?%?", tok)) or tok in NUM
+
+
+# POS-lite's FINITE class is a closed list of auxiliaries and modals, which is why 36% of the
+# pairs its own rules govern are instrument blind (measured in the POS-lite card audit). Content
+# verbs are recoverable from a frame, not from a dictionary: in a V2 language the token right after
+# a clause-initial subject pronoun sits in a verbal position. Inducing this way is unsupervised (no
+# labels involved), but it must be induced on the FIT HALF only when a rule is certified on the
+# held-out half, and the lexicon is written to disk for human audit.
+EXTRA_FINITE: set[str] = set()
+LOADED_LEXICON: str | None = None
+_LEXICON_PATH = Path(__file__).resolve().parents[1] / "data" / "rules" / "poslite_verb_lexicon.json"
+
+
+def load_shipped_lexicon(path: Path | None = None) -> int:
+    """Load the frame-induced verb lexicon that `scripts/poslite_lexicon_ab.py` selected on the
+    held-out table. Called on import so the probe, the validator and the reward path cannot score
+    the same card with different instruments; the provenance is recorded in LOADED_LEXICON and
+    every artifact should echo it."""
+    global LOADED_LEXICON
+    p = path or _LEXICON_PATH
+    if not p.exists():
+        return 0
+    raw = json.loads(p.read_text("utf-8"))
+    lex = raw.get("lexicon", {}) if isinstance(raw, dict) else raw
+    EXTRA_FINITE.clear()
+    EXTRA_FINITE.update(lex)
+    LOADED_LEXICON = f"{p.name}:{raw.get('variant', 'ad-hoc')}:{len(lex)}"
+    return len(lex)
+_SUBJECT_PRON = {"hien", "si", "ech", "mir", "se", "hat", "hie", "du", "dir", "em", "et", "een"}
+_VERB_TAIL = ("t", "en", "chen", "eren")
+
+
+def induce_verb_lexicon(texts: list[str], min_neg: int = 2, min_pron: int = 8,
+                        max_types: int = 2000) -> dict[str, dict[str, int]]:
+    """Induce finite verb forms from two frames, and keep the frames APART because they have very
+    different precision:
+
+      VERB | net            high precision (sentential negation follows the finite verb)
+      pronoun | VERB        lower precision: an adverb or preposition can sit after a subject
+
+    A candidate is kept when the high-precision frame supports it (>= min_neg) or the pronoun frame
+    supports it strongly (>= min_pron). `net_neg` is the trustworthy count and is what the audit
+    script prints; `pron` alone admitting a token is the junk channel (measured: 'direkt',
+    'winst', 'iwwert' entered through it)."""
+    negc: dict[str, int] = {}
+    pronc: dict[str, int] = {}
+    detc: dict[str, int] = {}   # nominal frame: right after a determiner/possessive/preposition/numeral
+
+    def ok(w: str) -> bool:
+        return (len(w) > 3 and w.endswith(_VERB_TAIL) and w not in DET and w not in POSS
+                and w not in ADP and w not in PRON and w not in CONJ_SUB and w not in ADV
+                and w not in COMP and w not in NEG and w not in NUM)
+
+    for t in texts:
+        toks = split_tokens(t)
+        for i in range(len(toks) - 1):
+            a = toks[i].rstrip(",.;:!?")
+            b = toks[i + 1].rstrip(",.;:!?")
+            # the negation frame must be tested before the `ok(b)` filter, because the frame's own
+            # cue ('net') is itself in NEG and would be filtered out (measured: neg counts all zero)
+            if b == "net" and ok(a):
+                negc[a] = negc.get(a, 0) + 1
+            if not ok(b):
+                continue
+            if a in _SUBJECT_PRON:
+                pronc[b] = pronc.get(b, 0) + 1
+            if a in DET or a in POSS or a in ADP or a in NUM:
+                detc[b] = detc.get(b, 0) + 1
+    # The nominal frame is the disqualifier: a token that appears after determiners more often
+    # than in verbal positions is a noun or an adverb wearing a verb ending ('autoen', 'leit',
+    # 'nemmchen'). Measured junk that entered through the pronoun frame alone: direkt, winst,
+    # iwwert, deen, autoen.
+    keep = {}
+    for w in set(negc) | set(pronc):
+        n, pr, d = negc.get(w, 0), pronc.get(w, 0), detc.get(w, 0)
+        if pr + n == 0:
+            continue
+        if n >= min_neg or (pr >= min_pron and pr >= 2 * d):
+            keep[w] = {"neg": n, "pron": pr, "det": d}
+    if len(keep) > max_types:
+        keep = dict(sorted(keep.items(), key=lambda kv: -(kv[1]["neg"] * 3 + kv[1]["pron"]))[:max_types])
+    return keep
+
+
+def set_extra_verbs(lex) -> None:
+    EXTRA_FINITE.clear()
+    EXTRA_FINITE.update(lex if isinstance(lex, (set, frozenset)) else set(lex))
+
+
+def is_finite(tok: str) -> bool:
+    return tok in FINITE or tok in EXTRA_FINITE
 
 
 def tag_tokens(tokens: list[str]) -> list[str]:
@@ -109,7 +203,7 @@ def tag_tokens(tokens: list[str]) -> list[str]:
             out.append("CONJ_COORD")
         elif t in DET and not t.endswith("en"):
             out.append("DET")
-        elif t in FINITE:
+        elif t in FINITE or t in EXTRA_FINITE:
             out.append("FINITE")
         elif t in PRON:
             out.append("PRON")
@@ -151,27 +245,35 @@ def split_tokens(text: str) -> list[str]:
 
 
 def clauses(tokens: list[str]) -> list[list[int]]:
-    """Split a token list into clause-ish spans at commas, semicolons and quote breaks.
+    """Split a token list into clause-ish spans at punctuation, then merge back any fragment that
+    contains no verb.
 
-    This is NOT syntax: it is the cheapest segmentation that stops a verb in a second clause
-    from being measured against the subject of the first one, which is what made the verb-second
-    probe uninterpretable. Spans shorter than 2 tokens are attached to the previous clause.
+    The merging is the point: a comma-delimited verb-less run is apposition or a list ("Creative
+    professions, such as producers, or painters, are ..."), not a clause. Splitting at every comma
+    put the finite verb at token 4 of its span and made verb-second measure at agreement 0.53 - a
+    segmentation artifact that looked like a refuted grammar rule.
     """
-    spans: list[list[int]] = []
+    raw: list[list[int]] = []
     cur: list[int] = []
     for i, t in enumerate(tokens):
-        if re.search(r"[,;:.!?]", t) or t.startswith("„") or t.startswith('"'):
+        if re.search(r"[,;:.!?]", t) or t.startswith("\u201e") or t.startswith('"'):
             cur.append(i)
             if len(cur) >= 2:
-                spans.append(cur)
+                raw.append(cur)
                 cur = []
         else:
             cur.append(i)
     if cur:
-        if spans and len(cur) < 2:
-            spans[-1].extend(cur)
+        raw.append(cur)
+
+    spans: list[list[int]] = []
+    for frag in raw:
+        cls = tag_tokens([tokens[i] for i in frag])
+        verbless = bool(frag) and not any(c in ("FINITE", "PARTICIPLE", "INF") for c in cls)
+        if spans and (verbless or len(frag) < 2):
+            spans[-1].extend(frag)
         else:
-            spans.append(cur)
+            spans.append(frag)
     return spans
 
 
@@ -198,3 +300,7 @@ def counts_by_class(text: str) -> dict[str, int]:
     from collections import Counter
 
     return dict(Counter(t for _, t in tag_text(text)))
+
+
+# Import-time load: instrument identity must be a property of the checkout, not of the caller.
+load_shipped_lexicon()

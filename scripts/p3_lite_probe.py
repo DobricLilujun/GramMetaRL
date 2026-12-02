@@ -189,6 +189,10 @@ def main() -> None:
     ap.add_argument("--fit-boundary", type=int, default=24000,
                     help="rows below this index are the fit half; the rest are held out")
     ap.add_argument("--min-support", type=int, default=30)
+    ap.add_argument("--verb-lexicon", default="",
+                    help="frame-induced verb lexicon (fit-half only!) that widens the FINITE class; "
+                         "the instrument's blind rate and the agreement numbers must be read together")
+    ap.add_argument("--tag", default="", help="label recorded in the artifact for A/B comparison")
     ap.add_argument("--out", default="artifacts/audit/p3_lite_probe.json")
     ap.add_argument("--audit-tags", type=int, default=6)
     ap.add_argument("--discriminate", type=int, default=0,
@@ -199,6 +203,11 @@ def main() -> None:
 
     rows = [json.loads(l) for l in Path(args.pool).read_text(encoding="utf-8").splitlines()
             if l.strip()]
+    lex = None
+    if args.verb_lexicon:
+        raw = json.loads(Path(args.verb_lexicon).read_text("utf-8"))
+        lex = raw.get("lexicon", raw) if isinstance(raw, dict) else raw
+        PL.set_extra_verbs(set(lex))
     agg = collections.defaultdict(lambda: {"fit": [0, 0], "held": [0, 0]})
     tagmass = collections.Counter()
     samples = []
@@ -226,11 +235,18 @@ def main() -> None:
                 disc_mv[name][0] += t2
                 disc_mv[name][1] += f2
 
-    out = {"pool": args.pool, "rows": len(rows),
+    finite_present = sum(1 for r in rows if "/FINITE" in PL.serialize(r["tgt_ref"]))
+    out = {"pool": args.pool, "rows": len(rows), "tag": args.tag,
+           "verb_lexicon": (str(args.verb_lexicon) if args.verb_lexicon else None),
+           "verb_lexicon_types": (len(lex) if lex else 0),
+           "target_has_finite_rate": round(finite_present / max(1, len(rows)), 4),
            "tag_mass": {k: v for k, v in tagmass.most_common()},
            "u_rate": round(tagmass["U"] / max(1, sum(tagmass.values())), 4),
            "constraints": {}}
     print(f"pool rows={len(rows)}  POS-lite U-rate={out['u_rate']:.3f}  "
+          f"targets with a FINITE tag={out['target_has_finite_rate']:.3f}  "
+          f"lexicon={out['verb_lexicon_types']}")
+    print(f"pool rows(legacy line)={len(rows)}  POS-lite U-rate={out['u_rate']:.3f}  "
           f"(casefolding removes the capitalisation cue, so content nouns stay U)\n")
     print(f"{'constraint':34s} {'fit n':>7} {'fit agr':>8} {'held n':>7} {'held agr':>9}  verdict")
     for name, d in sorted(agg.items()):

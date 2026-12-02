@@ -4,10 +4,10 @@
   "cards": {
     "LB_POS_v1_forbidden": {
       "governed": 11981,
-      "satisfied": 11897,
-      "agreement_via_verifier": 0.993,
+      "satisfied": 11886,
+      "agreement_via_verifier": 0.9921,
       "abstained": 19,
-      "instrument_blind": 4318,
+      "instrument_blind": 3904,
       "values": [
         "^[^\\s]+/FINITE\\b",
         "(?:[,\\.;:!?\\u201e\\u201c\\\"]\\s+)[^\\s]+/FINITE\\b"
@@ -19,10 +19,10 @@
     },
     "LB_POS_negation_after_finite": {
       "governed": 866,
-      "satisfied": 606,
-      "agreement_via_verifier": 0.6998,
+      "satisfied": 600,
+      "agreement_via_verifier": 0.6928,
       "abstained": 11134,
-      "instrument_blind": 260,
+      "instrument_blind": 227,
       "values": [
         "[^\\s]+/FINITE(?:\\s+[^\\s]+){0,12}?\\s+[^\\s]+/NEG\\b"
       ],

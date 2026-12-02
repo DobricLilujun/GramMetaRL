@@ -1507,3 +1507,86 @@ and punishability are different measurements.
   rule violates a non-trivial fraction of policy hypotheses - if none does, the reward needs an error model,
   not a better grammar.
 
+---
+
+## 19. The instrument gets better, and the decisive question gets answered: the structural cards BITE (2026-11-29)
+
+### 19.1 Buying FINITE recall without breaking agreement
+
+The closed FINITE list (auxiliaries + modals) leaves 34% of the pairs the structural rules govern
+instrument-blind. Verbs are recoverable from **frames**, and the frames have very different precision:
+
+```
+VERB | net        high precision  (sentential negation follows the finite verb)
+pronoun | VERB    loose           (an adverb or preposition also sits after a subject)
+DET/POSS/ADP/NUM | X   the DISQUALIFIER (a nominal frame means the token is not a verb)
+```
+
+`scripts/poslite_lexicon_ab.py` induces on the **fit half only** and reports five variants on the
+**held-out** half (12,000 pairs), scored by the effect on the four rules rather than by lexicon size:
+
+| variant | types | targets with FINITE | S1 verb-second | S2 verb-final | S3 negation order | S4 no-V1 |
+|---|---|---|---|---|---|---|
+| A closed only | 0 | 0.670 | 0.486 | 0.788 | 0.697 | 0.905 |
+| B loose (`neg>=2 or pron>=8`) | 101 | **0.790** | 0.524 | 0.739 | **0.736** | **0.870** |
+| C strict (`neg>=3 and det<=neg`) | 10 | 0.684 | 0.489 | 0.790 | 0.701 | 0.902 |
+| **D neg-backed (`neg>=2 and det<=2·neg`)** | **32** | 0.703 | 0.487 | **0.796** | 0.699 | **0.903** |
+| E neg-or-strong-pron | 28 | 0.702 | 0.493 | 0.786 | 0.701 | 0.902 |
+
+The loose variant buys +12 pp coverage and pays 3.5 pp on the V1 rule and 5 pp on verb-final: junk
+entries (`deen`, `leit`, `dëst`, `domat`, `autoen`, `direkt`, `iwwert`) land in clause-initial position
+and become forbidden verbs. **There is a cliff, and it is at the rule level, not the lexicon level.**
+Variant D is shipped (`data/rules/poslite_verb_lexicon.json`, 32 types, per-type `neg/pron/det` counts
+kept so a reader can see the junk channel): instrument-blind on the V1 card falls **36% → 32.6%** while
+its agreement moves 0.993 → 0.992, i.e. free coverage at this size.
+
+Because three code paths read the same cards, `grammetarl.poslite` **loads the shipped lexicon at
+import** and records `LOADED_LEXICON`, which artifacts echo: the instrument must be a property of the
+checkout, not of the caller (this project has been burned repeatedly by measurement stacks that differ
+invisibly).
+
+### 19.2 The bite experiment: do the cards catch the error when the error exists?
+
+G36 recorded that the certified structural card violates 0 policies and 0 references. That is either a
+broken detector or a policy that does not make the error — and the difference decides whether the
+grammar reward can ever produce gradient. `scripts/structural_bite_probe.py` injects the exact order
+error by **movement** (same tokens, same vocabulary, only position changes) into the model's own
+hypotheses and measures sensitivity and the false-penalty floor separately:
+
+| card | injected errors | flagged | **bite rate** | references governed | references flagged | **false-bite** |
+|---|---|---|---|---|---|---|
+| `LB_POS_v1_forbidden` | 53 | 47 | **0.887** | 80 | 0 | **0.000** |
+| `LB_POS_negation_after_finite` | 6 | 6 | 1.000 | 6 | 2 | 0.333 |
+
+(6 of the 53 perturbations stayed instrument-blind even after the error was injected; 27 candidates were
+no-ops because the finite verb was already clause-adjacent.)
+
+**The detector works.** For the V1 rule: sensitivity 0.89 against a false-penalty floor of 0.000 on 80
+professional references (0.8% at corpus scale, the 1−0.992 agreement number). The negation card detects
+perfectly on 6 trials but its false-bite floor is 0.33 — consistent with its 0.69 agreement — which is
+why it stays out of the reward.
+
+### 19.3 What this changes in P1
+
+The zero RL signal is **not** a broken verifier. It is the absence of the error in the policy's output.
+Three consequences, with the measured cost of each:
+
+1. **Structure-error negatives are cheap and safe.** Adding an injected V1 violation to a preference
+   pair costs one movement operation and carries a measured 0.0 false-penalty rate. This is the first
+   place in the project where a grammar-defined negative is *provably* better than a random one.
+2. **GRPO cannot honestly consume them.** An advantage is computed *within* a group of samples from the
+   same policy; a hand-injected negative is not a sample from the policy, so it belongs in a pairwise /
+   DPO-style objective or in a supervised warmup, not in a GRPO group. Stating this prevents the tempting
+   but invalid experiment (inject negatives, watch coverage rise, report it as RL signal — that is the
+   §18.4 artifact wearing a different hat).
+3. **The remaining honest question is the policy's own error distribution.** The perturbation here is
+   synthetic; whether this policy ever produces genuine V1 order errors (topicalisation mistakes,
+   verb-first questions in declarative context) at a non-zero rate is measurable — score a larger rollout
+   corpus for the card's violation rate — and if that rate is ~0, the grammar term cannot teach this
+   phenomenon to *this* policy, and the paper should say so rather than scale the corpus.
+
+Gates: **G36** (structural admission, applicability next to punitive rate), **G36b** (one-sided evidence
+enforced), **G37** (bite ≥ 0.8 with false-bite ≤ 0.1 → PASS, 1 of 2 cards). Tests 55: instrument identity
+is pinned (shipped lexicon, variant name, fit-half provenance, per-type frame counts) and the bite
+artifact must carry sensitivity *and* false-penalty floor.
+

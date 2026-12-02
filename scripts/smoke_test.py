@@ -959,6 +959,28 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001
         gate("G36b positional exclusion stays one-sided", False, f"probe could not run: {exc}")
 
+    # --- G37: does a structural card BITE when the structural error actually exists? ----------
+    bite = ROOT / "artifacts" / "audit" / "structural_bite_probe.json"
+    if not bite.exists():
+        warn("G37 structural cards detect the errors they claim",
+             "no bite-rate artifact: run scripts/structural_bite_probe.py (inject the order error by "
+             "MOVEMENT into real hypotheses and measure how often the card flags it)")
+    else:
+        b = json.loads(bite.read_text(encoding="utf-8"))
+        rows = [(k, v) for k, v in (b.get("cards") or {}).items()]
+        good = [(k, v) for k, v in rows
+                if v.get("bite_rate", 0) >= 0.8 and v.get("false_bite_rate", 1) <= 0.1]
+        detail = "; ".join(f"{k} bite={v.get('bite_rate')} (n={v.get('perturbations')}) "
+                           f"false_bite_on_references={v.get('false_bite_rate')} "
+                           f"(n={v.get('ref_governed')})" for k, v in sorted(rows))
+        gate("G37 structural cards detect the errors they claim", bool(good),
+             (f"{len(good)} of {len(rows)} structural cards bite on injected errors with a low "
+              f"false-penalty floor [{detail}]. Consequence for the reward: the zero RL signal is NOT "
+              f"a broken detector - the policy simply never makes this error - so the route to signal "
+              f"is an error model (weaker policy, or structure-error negatives for SFT/DPO-style "
+              f"pairs), not more grammar. Lexicon: {b.get('lexicon')}")
+             if good else f"no structural card reaches bite>=0.8 with false_bite<=0.1 [{detail}]")
+
     print("\n" + "=" * 78)
     print("P0 SMOKE TEST GATE TABLE")
     print("=" * 78)

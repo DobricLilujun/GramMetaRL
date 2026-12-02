@@ -15,8 +15,8 @@ cannot be measured are reported as undecidable and abstain instead of producing 
 
 | item | value | where it comes from |
 |---|---|---|
-| Gate table | **PASS=31 FAIL=3 WARN=14** | `scripts/smoke_test.py` |
-| Unit tests | **53 passed** | `tests/` |
+| Gate table | **PASS=32 FAIL=3 WARN=14** | `scripts/smoke_test.py` |
+| Unit tests | **55 passed** | `tests/` |
 | Cards: 87 book-extracted + 6 corpus-mined (+2 structural POS-lite) | **95** in `mbg_cards_condv4.jsonl` (93 in `mbg_cards_condv3.jsonl`) | `data/rules/mbg_cards_condv4.jsonl` |
 | Rules certified usable (3 axes + support floors, CC0 pool) | **8** (2 book + 6 mined) | `artifacts/audit/rule_quality_condv3_heldout.json` |
 | Rules certified on the CC BY-NC pool (reported separately) | **2** (a *different* pair — see §5) | `artifacts/audit/rule_quality_condonly_luxalign.json` |
@@ -41,6 +41,8 @@ cannot be measured are reported as undecidable and abstain instead of producing 
 | **Identical-verdict rate** of judgeable within-group rollout pairs (the reward's real blindness) | **86.7%** (Ollama base) / **89.3%** (local 4-bit base) / **94.7%** (after SFT warmup) / **92.1%** (stratified prompts) | `artifacts/p1/signal_{condv3_breadth3,localbase_breadth80,localsft_breadth80,condv3_stratified}.json` |
 | SFT warmup re-scored on the same 80 prompts and the same 4-bit stack | coverage **5.0% → 2.5%**, policy-minus-reference **+0.076 → +0.089**: imitation removed the deviations the rules could catch | `artifacts/p1/reward_smoke_local{base,sft}_breadth80.json`, evidence §16.8 |
 | Structural (POS-lite) rules certified on both halves + verifier re-measurement + movement discrimination | `LB_POS_v1_forbidden`: agreement 0.911/0.903 (probe) and **0.993** through the verifier on **11,981** governed pairs, movement discrimination **0.537 [0.47–0.60]**; `LB_POS_negation_after_finite` **not usable** (0.700 agreement, disc 0.496) | `artifacts/audit/p3_lite_probe.json`, `artifacts/audit/poslite_cards_verification.json`, `artifacts/audit/rule_quality_poslite_merged.json`, gates **G36/G36b** |
+| **Do the structural cards catch the error when it exists?** (`scripts/structural_bite_probe.py`, errors injected by MOVEMENT) | `LB_POS_v1_forbidden`: bite rate **0.887** (47/53 injected) with **0.000** false-bite on 80 professional references; `LB_POS_negation_after_finite`: bite 1.000 but false-bite 0.333 → stays out of the reward | `artifacts/audit/structural_bite_probe.json`, gate **G37** |
+| POS-lite FINITE recall is now a tuned instrument, selected on held-out rule agreement | closed list 0.670 → **+32 induced verb types** 0.703 targets-with-FINETE, agreement cost ≤0.001; the 101-type loose variant buys 0.790 coverage but costs 3.5pp on the V1 rule (**there is a cliff**) | `artifacts/audit/poslite_lexicon_ab.json`, `data/rules/poslite_verb_lexicon.json` |
 | …and the apparent reward payoff of that structural rule was **an artifact, retracted** | coverage 5.0%→21.2% and identical-verdict 89.3%→81.5% came from *certified vs not-looked-at*: the card violated **0** policies and **0** references. Enforcing one-sided evidence (an exclusion's absence proves nothing) restores condv4 ≡ condv3 byte-for-byte | `artifacts/p1/sig_condv{3,4}_local{base,sft}.json`, evidence §18.4, gate **G36b** |
 
 Headline measured results of 2026-11-28 (see §5.2, §8.5, evidence §16.4–16.8): the concordance shortlist did
@@ -79,7 +81,7 @@ cd /raid/yewei/projects_yewei/GramMetaRL
 
 $PY -m pytest tests/ -q                                   # 49 passed
 $PY scripts/smoke_test.py --cards data/rules/mbg_cards_condv3.jsonl \
-    --policy-endpoint http://127.0.0.1:11434/v1 --policy-model qwen2.5-coder:7b   # 门控表 PASS=31 FAIL=3 WARN=14
+    --policy-endpoint http://127.0.0.1:11434/v1 --policy-model qwen2.5-coder:7b   # 门控表 PASS=32 FAIL=3 WARN=14
 ```
 
 训练/SFT 用另一个环境（`/raid/yewei/.venvs/gm-sft`：torch 2.7.1+cu128、transformers 4.53.2、peft、bnb），
@@ -815,7 +817,7 @@ $PY scripts/smoke_test.py --cards data/rules/mbg_cards_condv3.jsonl \
     --policy-endpoint http://127.0.0.1:11434/v1 --policy-model qwen2.5-coder:7b
 ```
 
-Current: **PASS=31 FAIL=3 WARN=14.** `P0 gate is GREEN only when every FAIL is cleared (WARN = measured
+Current: **PASS=32 FAIL=3 WARN=14.** `P0 gate is GREEN only when every FAIL is cleared (WARN = measured
 risk, report it).` Pass `--policy-endpoint`/`--policy-model`: without them the policy-dependent gates
 change state and the tally reads PASS=27 FAIL=4 for the same card set.
 
@@ -849,6 +851,9 @@ Gate families:
 - G36 structural (POS-lite) rules admitted through the same three-axis gate (**WARN**: 1 of 2 certified —
   `LB_POS_v1_forbidden`, provisional because its movement-discrimination CI straddles 0.5 — and the gate
   prints its **punitive** rate next to applicability: 0 violations in 166 policy hypotheses)
+- **G37 PASS** a structural card detects the error it claims when the error is injected by movement
+  (bite 0.887, false-bite 0.000 on 80 references) — this is what proves the zero RL signal is the
+  *absence of the error*, not a broken detector
 - **G36b PASS** a positional exclusion's *absence* stays one-sided evidence (verdict `unknown`). Regression
   guard for a retracted measurement: while that branch was decisive, a rule that violated nothing moved
   advantage coverage 5.0% → 21.2% by distinguishing "certified" from "not looked at"
@@ -1050,6 +1055,14 @@ Deeper documents:
     *constituents* and my spans are punctuation-delimited token runs. Any future V2-style rule needs phrase
     structure; reporting 0.53 without that diagnosis would have refuted a real grammar rule with an
     instrument artifact (evidence §18.2).
+28. **Bite rate is measured on synthetic errors, not on the policy's error distribution.** The 0.887
+    sensitivity comes from moving a real hypothesis into the forbidden order. Whether this policy ever
+    *produces* a V1 order error at a non-zero rate is a separate, measurable question, and if the answer is
+    ≈0 the grammar term cannot teach that phenomenon to this policy (evidence §19.3).
+29. **Injected negatives must not enter a GRPO group.** Advantage is computed over samples from the same
+    policy; a hand-moved negative is not such a sample, so it belongs in a pairwise/DPO objective or a
+    supervised warmup. Injecting them into a group and reporting the coverage rise would reproduce exactly
+    the artifact retracted in §18.4 with a different label.
 
 ---
 
@@ -1100,6 +1113,12 @@ steps, in order of measured payoff:
    set. If no rule violates a non-trivial fraction of *policy* hypotheses, the reward needs an error model
    (perturbed/minimal-error hypotheses, or a weaker policy) rather than a better grammar. This is now a
    measurable gate: G36 prints applicability next to punitive rate.
+   **Resolved by the bite experiment (evidence §19.2, gate G37):** the detector is fine — sensitivity 0.887
+   with a 0.000 false-penalty floor on professional references — the policy simply does not make the error.
+   So the reward needs an **error model**, and the concrete cheap one is structure-error negatives for a
+   pairwise/DPO-style objective or a supervised warmup (NOT a GRPO group: see limitation 29). Scoring a
+   larger rollout corpus for the card's *spontaneous* violation rate is the measurement that decides
+   whether this phenomenon is teachable to this policy at all.
 3. **Change the mining criterion from gap to concordance.** `gap > 0` says the policy differs from the
    reference; it does not say the rule ranks rollouts the way the reference does. `scripts/p1_signal_by_rule.py`
    now emits per-rule alignment offline, so thousands of candidates can be screened against stored rollouts

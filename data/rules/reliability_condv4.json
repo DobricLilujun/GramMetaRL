@@ -464,20 +464,20 @@
     },
     "LB_POS_v1_forbidden": {
       "applicable": 11981,
-      "satisfied": 11897,
-      "violated": 84,
-      "raw_agreement": 0.9929888990902261,
-      "agreement": 0.9928,
-      "weight": 0.9856,
+      "satisfied": 11886,
+      "violated": 95,
+      "raw_agreement": 0.9920707787329939,
+      "agreement": 0.9919,
+      "weight": 0.9838,
       "ruler": "professional_translations_via_production_verifier"
     },
     "LB_POS_negation_after_finite": {
       "applicable": 866,
-      "satisfied": 606,
-      "violated": 260,
-      "raw_agreement": 0.6997690531177829,
-      "agreement": 0.6989,
-      "weight": 0.3977,
+      "satisfied": 600,
+      "violated": 266,
+      "raw_agreement": 0.6928406466512702,
+      "agreement": 0.692,
+      "weight": 0.3839,
       "ruler": "professional_translations_via_production_verifier"
     }
   }

@@ -5,6 +5,7 @@ Run: /raid/yewei/.venvs/gm-lite/bin/python -m pytest tests -q
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -1088,3 +1089,39 @@ def test_probe_wilson_interval_brackets_and_degrades_safely():
     # structural candidates are judged on clause instances, and a clause needs >=3 tokens
     inst = mod.clause_instances(["hien", "ass", "net", "hei"], ["U", "FINITE", "NEG", "U"], "x")
     assert "S3_neg_after_finite" in inst
+
+
+def test_poslite_ships_a_selected_lexicon_and_records_its_identity():
+    """The instrument must be a property of the checkout, not of the caller: the probe, the
+    validator and the reward path have to tag FINITE identically, and every artifact should echo
+    which lexicon was loaded. Variant was selected on held-out rule agreement, not on lexicon size
+    (measured: the 101-type loose variant buys +12pp coverage but costs 3.5pp agreement on the V1
+    rule because junk entries land clause-initially)."""
+    from grammetarl import poslite as PL
+
+    lex_path = Path(__file__).resolve().parents[1] / "data" / "rules" / "poslite_verb_lexicon.json"
+    assert lex_path.exists(), "the selected verb lexicon must be in git"
+    assert PL.LOADED_LEXICON and "poslite_verb_lexicon.json" in PL.LOADED_LEXICON
+    payload = json.loads(lex_path.read_text("utf-8"))
+    assert payload.get("variant"), "the lexicon must record which A/B variant it is"
+    assert payload.get("trained_on_rows"), "the lexicon must record that it was fit-half induced"
+    assert PL.EXTRA_FINITE, "import must have loaded it"
+    assert PL.is_finite("gëtt")
+    # the disqualifier must be recorded per type, or a future reader cannot see the junk channel
+    first = next(iter(payload["lexicon"].values()))
+    assert set(first) == {"neg", "pron", "det"}
+
+
+def test_bite_artifact_records_sensitivity_and_false_penalty_floor():
+    """A verifier card must be characterised by BOTH: how often it catches the error when the error
+    exists, and how often it invents one on a correct translation. Reporting only the first is how a
+    decoration looks like a detector."""
+    art = Path(__file__).resolve().parents[1] / "artifacts" / "audit" / "structural_bite_probe.json"
+    assert art.exists(), "run scripts/structural_bite_probe.py"
+    d = json.loads(art.read_text("utf-8"))
+    assert d.get("lexicon"), "the bite measurement must name its instrument"
+    for cid, st in d["cards"].items():
+        for key in ("perturbations", "bit", "bite_rate", "ref_governed", "false_bite_rate"):
+            assert key in st, (cid, key)
+    v1 = d["cards"]["LB_POS_v1_forbidden"]
+    assert v1["bite_rate"] >= 0.8 and v1["false_bite_rate"] <= 0.1
