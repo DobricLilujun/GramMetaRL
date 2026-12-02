@@ -69,3 +69,6 @@ artifacts/p1/*
 artifacts/sft/*
 # the adapter weights are ~150 MB each and reproducible
 !artifacts/sft/*_metrics.json
+!artifacts/dpo/
+artifacts/dpo/*
+!artifacts/dpo/*_metrics.json

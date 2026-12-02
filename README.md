@@ -15,8 +15,8 @@ cannot be measured are reported as undecidable and abstain instead of producing 
 
 | item | value | where it comes from |
 |---|---|---|
-| Gate table | **PASS=33 FAIL=3 WARN=15** | `scripts/smoke_test.py` |
-| Unit tests | **59 passed** | `tests/` |
+| Gate table | **PASS=33 FAIL=3 WARN=16** | `scripts/smoke_test.py` |
+| Unit tests | **60 passed** | `tests/` |
 | Cards: 87 book-extracted + 6 corpus-mined (+2 structural POS-lite) | **95** in `mbg_cards_condv4.jsonl` (93 in `mbg_cards_condv3.jsonl`) | `data/rules/mbg_cards_condv4.jsonl` |
 | Rules certified usable (3 axes + support floors, CC0 pool) | **8** (2 book + 6 mined) | `artifacts/audit/rule_quality_condv3_heldout.json` |
 | Rules certified on the CC BY-NC pool (reported separately) | **2** (a *different* pair — see §5) | `artifacts/audit/rule_quality_condonly_luxalign.json` |
@@ -42,6 +42,7 @@ cannot be measured are reported as undecidable and abstain instead of producing 
 | SFT warmup re-scored on the same 80 prompts and the same 4-bit stack | coverage **5.0% → 2.5%**, policy-minus-reference **+0.076 → +0.089**: imitation removed the deviations the rules could catch | `artifacts/p1/reward_smoke_local{base,sft}_breadth80.json`, evidence §16.8 |
 | Structural (POS-lite) rules certified on both halves + verifier re-measurement + movement discrimination | `LB_POS_v1_forbidden`: agreement 0.911/0.903 (probe) and **0.993** through the verifier on **11,981** governed pairs, movement discrimination **0.537 [0.47–0.60]**; `LB_POS_negation_after_finite` **not usable** (0.700 agreement, disc 0.496) | `artifacts/audit/p3_lite_probe.json`, `artifacts/audit/poslite_cards_verification.json`, `artifacts/audit/rule_quality_poslite_merged.json`, gates **G36/G36b** |
 | **Do the structural cards catch the error when it exists?** (`scripts/structural_bite_probe.py`, errors injected by MOVEMENT) | `LB_POS_v1_forbidden`: bite rate **0.887** (47/53 injected) with **0.000** false-bite on 80 professional references; `LB_POS_negation_after_finite`: bite 1.000 but false-bite 0.333 → stays out of the reward | `artifacts/audit/structural_bite_probe.json`, gate **G37** |
+| **Pairwise route CLOSED by a placebo control** (`scripts/pairwise_placebo_control.py`, 250 pairs, base + SFT stack) | a random word shuffle is rejected HARDER than the grammar error: placebo **+158.5 nats** vs error **+50.2** (delta **−108.3**), while the card fires on 10.4% of shuffles and 100% of injected errors. DPO here would teach fluency, not the rule. DPO smoke beforehand: starting-policy pair accuracy **0.999**, margin **+22.1 nats** on 710 held-out pairs = no headroom; the training run was stopped before burning GPU hours | `artifacts/audit/pairwise_placebo_control.json`, `artifacts/dpo/smoke_metrics.json`, gate **G40** |
 | **Pairwise negative asset built** (`scripts/make_structure_negatives.py`, operator `grammetarl/rewrites.py`) | `LB_POS_v1_forbidden` **4,808 pairs** at 95.6% admission (chosen = professional the rule does not flag; rejected = same sentence with V1 fronting injected by MOVEMENT; CC0 only); `negation_after_finite` 188 pairs. The first version admitted 0 pairs because it demanded `chosen=satisfied`, which an exclusion card can never return | `artifacts/audit/grammar_pairs.json`, gate **G39 PASS** |
 | **Movement operator fixed: punctuation belongs to the slot, punctuation-bearing words never move** | V1 bite rate **0.887 → 0.981** (53/54) with false-penalty still 0.000; `not_a_pure_permutation` failures 3,939 → 24 | `artifacts/audit/structural_bite_probe.json`, G37 |
 | **Teachability: does the policy commit the error more than the professionals do?** (`scripts/rule_teachability_table.py`, 9 corpora, prompt-level Fisher) | card-independent prompts: **1 of 9** usable rules has a positive gap (`cond_if` +0.257, p=0.282), **3 have nothing to teach** (possessive 0.300 vs 0.302; V1 structural card **0/707**), the rest are weak anti-differential. On cue-targeted prompts `cond_if` is +0.325 (p=0.080) and `comparative` +0.136 (**p=0.045**) | `artifacts/audit/rule_teachability_table.json`, gate **G38** |
@@ -84,7 +85,7 @@ cd /raid/yewei/projects_yewei/GramMetaRL
 
 $PY -m pytest tests/ -q                                   # 49 passed
 $PY scripts/smoke_test.py --cards data/rules/mbg_cards_condv3.jsonl \
-    --policy-endpoint http://127.0.0.1:11434/v1 --policy-model qwen2.5-coder:7b   # 门控表 PASS=33 FAIL=3 WARN=15
+    --policy-endpoint http://127.0.0.1:11434/v1 --policy-model qwen2.5-coder:7b   # 门控表 PASS=33 FAIL=3 WARN=16
 ```
 
 训练/SFT 用另一个环境（`/raid/yewei/.venvs/gm-sft`：torch 2.7.1+cu128、transformers 4.53.2、peft、bnb），
@@ -820,7 +821,7 @@ $PY scripts/smoke_test.py --cards data/rules/mbg_cards_condv3.jsonl \
     --policy-endpoint http://127.0.0.1:11434/v1 --policy-model qwen2.5-coder:7b
 ```
 
-Current: **PASS=33 FAIL=3 WARN=15.** `P0 gate is GREEN only when every FAIL is cleared (WARN = measured
+Current: **PASS=33 FAIL=3 WARN=16.** `P0 gate is GREEN only when every FAIL is cleared (WARN = measured
 risk, report it).` Pass `--policy-endpoint`/`--policy-model`: without them the policy-dependent gates
 change state and the tally reads PASS=27 FAIL=4 for the same card set.
 
@@ -854,6 +855,8 @@ Gate families:
 - G36 structural (POS-lite) rules admitted through the same three-axis gate (**WARN**: 1 of 2 certified —
   `LB_POS_v1_forbidden`, provisional because its movement-discrimination CI straddles 0.5 — and the gate
   prints its **punitive** rate next to applicability: 0 violations in 166 policy hypotheses)
+- **G40 WARN** pairwise negatives must beat a word-order placebo: they do not (delta −108 nats), so
+  the pairwise route is closed under this criterion and no DPO run is reported for it
 - **G39 PASS** grammar-defined pairwise negatives exist and are verified on both sides; the artifact
   prints `chosen_certified_unknown` vs `chosen_certified_satisfied`, so a one-sided card's pairs are
   never mistaken for certified-correct positives
@@ -1112,11 +1115,18 @@ also **executed and largely falsified**: three candidate families mined with
 `scripts/mine_policy_gaps.py` produced zero new certified rules (§8.3, evidence §15). The next concrete
 steps, in order of measured payoff:
 
-1. **Fix the instrument before the next rule.** POS-lite sees a finite verb in only ~64% of the pairs its
-   own rules govern (4,318 of 11,981 instrument-blind), and verb-second is undecidable without constituents.
-   A corpus-induced finite-verb lexicon (measurable by the blind rate, which is now a first-class number per
-   rule) and clause/constituent spans are the two prerequisites for any structural rule to be more than a
-   verifier curiosity.
+1. **Fix the instrument before the next rule.** POS-lite sees a finite verb in only about two-thirds
+   of the pairs its own rules govern (4,318 of 11,981 blind before the shipped verb lexicon; the blind
+   rate is now **32.6%** and is reported per rule as a first-class number), and verb-second is
+   undecidable without constituents. A better finite-verb recall and clause/constituent spans are the
+   two prerequisites for any structural rule to be more than a verifier curiosity.
+
+   **Four routes to a grammar gradient are now measured and closed** for the certified rule set:
+   corpus-average cue rules (saturated or anti-professional, §13–16), mining the policy's own errors
+   (§15), structural rules under GRPO (the policy never commits the error, §19–20), and pairwise
+   negatives with manufactured errors (no grammar-specific margin, §22). Two are not closed: raising
+   instrument recall so a rule can find an error class the policy *does* produce, and the P6/Lean
+   decidable layer, which never depends on sampled error rates.
 2. **Ask the punishability question directly.** The cue rules punish but are saturated; the certified
    structural rule is applicable and discriminating but violates 0 policies and 0 references on the unbiased
    set. If no rule violates a non-trivial fraction of *policy* hypotheses, the reward needs an error model

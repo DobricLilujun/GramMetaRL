@@ -1031,6 +1031,30 @@ def main() -> int:
               f"be visible to anyone using them for DPO. Lexicon: {g.get('lexicon')}")
              if good else f"no card reaches 200 pairs at 50% admission [{det}]")
 
+    # --- G40: are the pairwise negatives GRAMMAR-specific, or just unnatural word order? ------
+    plc = ROOT / "artifacts" / "audit" / "pairwise_placebo_control.json"
+    if not plc.exists():
+        warn("G40 pairwise negatives beat a word-order placebo",
+             "no placebo-control artifact: run scripts/pairwise_placebo_control.py (a likelihood "
+             "margin over a moved word is ALSO what any permutation produces)")
+    else:
+        d = json.loads(plc.read_text(encoding="utf-8"))
+        stacks = d.get("stacks", {})
+        det = "; ".join(
+            f"{k}: error {v['margins']['error']['mean_margin']:+.1f} nats vs placebo "
+            f"{v['margins']['placebo']['mean_margin']:+.1f} (delta {v['error_minus_placebo_nats']:+.1f}), "
+            f"placebo flagged {v['verifier_flag_rate']['placebo']*100:.1f}%"
+            for k, v in sorted(stacks.items()))
+        best = max((v.get("error_minus_placebo_nats", -1e9) for v in stacks.values()), default=-1e9)
+        warn("G40 pairwise negatives beat a word-order placebo",
+             f"delta(error - placebo) = {best:+.1f} nats across {len(stacks)} stack(s) [{det}]. "
+             f"A random permutation of the same words is rejected HARDER than the grammatical error "
+             f"while the card fires on only ~10% of permutations, so a DPO gradient on these pairs "
+             f"would mostly teach generic word-order fluency, NOT the rule. The pairwise route is "
+             f"therefore CLOSED under this criterion for this card - measured before spending GPU "
+             f"hours on training, which is why no DPO run is reported (the smoke already showed "
+             f"reference pair accuracy 0.999: no headroom).")
+
     print("\n" + "=" * 78)
     print("P0 SMOKE TEST GATE TABLE")
     print("=" * 78)

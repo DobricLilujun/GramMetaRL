@@ -1697,3 +1697,54 @@ warmup**, never inside a GRPO group (limitation 29). The negation card's 188 pai
 positives because its chosen side is violated on professionals a third of the time (G36b), and the
 V1 pairs carry no signal about anything except verb-first order — exactly one phenomenon.
 
+---
+
+## 22. The pairwise route is closed too: a word-order placebo beats the grammar error (2026-11-29)
+
+§21 shipped 4,808 grammar-defined preference pairs, so the natural next step was a DPO warmup. The
+smoke (`scripts/dpo_structure_pairs.py`, 12 pairs, adapter from the SFT warmup) already said the
+route has no headroom: on **710 held-out pairs** the *starting* policy gives **pair accuracy 0.999,
+mean margin +22.1 nats** — it ranks the professional translation above the injected V1 error almost
+always, before any training.
+
+That alone would be a boring result, so the confound was tested first (`scripts/pairwise_placebo_
+control.py`, 250 pairs, two stacks, one shared `encode_pair`, three variants of the SAME sentence):
+
+| stack | identity | placebo (random word shuffle) | error (the card's V1 fronting) | error − placebo |
+|---|---|---|---|---|
+| base gemma3-12b-it | 0.000 (null check exact) | **+158.5 nats**, pair-acc 1.000, card fires on **10.4%** | **+50.2 nats**, pair-acc 0.988, card fires on **100%** | **−108.3** |
+| + SFT warmup adapter | 0.000 | +141.6 nats, 1.000, 10.4% | +29.5 nats, 1.000, 100% | −112.1 |
+
+Three conclusions:
+
+1. **A random permutation of the same words is rejected THREE TIMES HARDER than the grammatical
+   error**, while the certified card fires on only 10.4% of those permutations and on 100% of the
+   injected errors. So the pairs' likelihood ordering is dominated by generic word-order fluency;
+   the grammar-specific component is not merely small, it is *negative* — the rule's error is closer
+   to the reference in log-probability space than noise is.
+2. **DPO on these pairs would train fluency, not grammar.** The gradient direction is set by the
+   margin, and the margin says "unnatural order" far more loudly than "V1 fronting". Running the
+   training would have produced a loss curve and a false attribution. The run was therefore stopped
+   *before* spending the GPU hours, and the reason is recorded (gate G40).
+3. **The SFT warmup moved the error margin the wrong way**: 50.2 → 29.5 nats. Imitation on
+   professional translations makes the perturbed sentence relatively *more* likely, mirroring the
+   §17 finding that warmup increases the identical-verdict rate. Warmup is a capability lever whose
+   effect on reward signal is consistently negative.
+
+Method note worth keeping: the placebo must be ONE draw per pair. Calling the shuffle twice (the
+first version) scored a different sentence than the one the verifier checked, which would have made
+the flag rate meaningless while still looking plausible.
+
+Gate **G40** (WARN) prints the delta and states that the pairwise route is closed under this
+criterion for this card. Tests 60: the identity margin must be exactly 0.0, the card must fire on
+100% of errors and <50% of placebos, and the delta must be present in the artifact — so a future run
+cannot quietly claim grammar learning from a fluency effect.
+
+Where this leaves the reward question. Four routes to a grammar gradient are now measured and closed
+for the certified rule set: corpus-average cue rules (saturated / anti-professional), policy-error
+mining (nothing teachable found), structural rules under GRPO (policy never commits the error), and
+pairwise negatives (no grammar-specific margin). What is NOT closed: (a) rules whose error class the
+policy actually produces at a measurable rate — that requires an instrument with better recall on
+*financial-register* text, or a weaker policy; (b) the P6/Lean decidable layer, which never depends on
+sampled error rates at all.
+

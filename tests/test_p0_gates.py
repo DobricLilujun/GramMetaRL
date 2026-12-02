@@ -1212,3 +1212,20 @@ def test_pairwise_grammar_negatives_are_permutations_and_verified_on_both_sides(
             rj = v.verify(r["src"], r["rejected"], [cards[cid]]).results[0]
             assert rc.applicability == "applicable" and rc.verdict != "violated", r["id"]
             assert rj.verdict == "violated", r["id"]
+
+
+def test_pairwise_placebo_control_is_a_real_placebo_and_the_null_is_zero():
+    """The pairwise route is only meaningful if (a) the identity margin is exactly zero, (b) the card
+    fires on the injected error and NOT on the shuffled control, and (c) the control is recorded with
+    its margin - otherwise a future run could claim grammar learning from fluency."""
+    art = Path(__file__).resolve().parents[1] / "artifacts" / "audit" / "pairwise_placebo_control.json"
+    assert art.exists(), "run scripts/pairwise_placebo_control.py"
+    d = json.loads(art.read_text("utf-8"))
+    assert d["pairs"] >= 50
+    for stack, v in d["stacks"].items():
+        m = v["margins"]
+        assert m["identity"]["mean_margin"] == 0.0, stack
+        assert m["error"]["pair_accuracy"] > 0.9, stack
+        assert v["verifier_flag_rate"]["error"] == 1.0, stack
+        assert v["verifier_flag_rate"]["placebo"] < 0.5, stack
+        assert "error_minus_placebo_nats" in v, stack

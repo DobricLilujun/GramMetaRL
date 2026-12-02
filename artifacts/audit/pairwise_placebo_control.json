@@ -1,0 +1,63 @@
+{
+  "pairs": 250,
+  "max_len": 192,
+  "seed": 0,
+  "stacks": {
+    "base_no_adapter": {
+      "margins": {
+        "error": {
+          "n": 250,
+          "mean_margin": 50.2377,
+          "median_margin": 49.4477,
+          "pair_accuracy": 0.988
+        },
+        "placebo": {
+          "n": 250,
+          "mean_margin": 158.5034,
+          "median_margin": 158.4932,
+          "pair_accuracy": 1.0
+        },
+        "identity": {
+          "n": 250,
+          "mean_margin": 0.0,
+          "median_margin": 0.0,
+          "pair_accuracy": 0.0
+        }
+      },
+      "verifier_flag_rate": {
+        "error": 1.0,
+        "placebo": 0.104,
+        "identity": 0.0
+      },
+      "error_minus_placebo_nats": -108.2657
+    },
+    "artifacts/sft/gemma3_12b_condv3_lora": {
+      "margins": {
+        "error": {
+          "n": 250,
+          "mean_margin": 29.4699,
+          "median_margin": 27.9867,
+          "pair_accuracy": 1.0
+        },
+        "placebo": {
+          "n": 250,
+          "mean_margin": 141.5582,
+          "median_margin": 134.5019,
+          "pair_accuracy": 1.0
+        },
+        "identity": {
+          "n": 250,
+          "mean_margin": 0.0,
+          "median_margin": 0.0,
+          "pair_accuracy": 0.0
+        }
+      },
+      "verifier_flag_rate": {
+        "error": 1.0,
+        "placebo": 0.104,
+        "identity": 0.0
+      },
+      "error_minus_placebo_nats": -112.0883
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "pairs_dir": "data/processed/grammar_pairs",
+  "cards": [
+    "LB_POS_v1_forbidden"
+  ],
+  "base_model": "/raid/yewei/.cache/huggingface/hub/models--google--gemma-3-12b-it/snapshots/96b6f1eccf38110c56df3a15bffe176da04bfd80",
+  "start_adapter": "artifacts/sft/gemma3_12b_condv3_lora",
+  "beta": 0.1,
+  "lr": 5e-06,
+  "epochs": 1.0,
+  "optimiser_steps": 5,
+  "max_len": 192,
+  "seed": 0,
+  "pairs_total": 4808,
+  "pairs_train": 11,
+  "pairs_holdout": 710,
+  "dropped_over_max_len": 3,
+  "reference_pair_accuracy": 0.9986,
+  "trained_pair_accuracy": 0.9986,
+  "reference_mean_margin": 22.1264,
+  "trained_mean_margin": 22.455,
+  "margin_improved_rate": 0.8239,
+  "loss_trace_tail": [
+    0.6960983872413635,
+    0.7208235859870911,
+    0.6649746894836426,
+    0.6615900993347168,
+    0.6564831733703613
+  ],
+  "note": "rejected sides are verifier-flagged by construction; for exclusion cards the chosen side is only 'not flagged' (one-sided evidence), so the pair is certified by the CONTRAST. This is a PAIRWISE objective, not a GRPO group: an injected negative is not a sample from the policy (limitation 29)."
+}
