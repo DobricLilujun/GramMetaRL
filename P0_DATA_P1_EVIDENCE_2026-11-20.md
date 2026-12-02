@@ -1590,3 +1590,110 @@ enforced), **G37** (bite ≥ 0.8 with false-bite ≤ 0.1 → PASS, 1 of 2 cards)
 is pinned (shipped lexicon, variant name, fit-half provenance, per-type frame counts) and the bite
 artifact must carry sensitivity *and* false-penalty floor.
 
+---
+
+## 20. Teachability: which usable rules can teach THIS policy anything (2026-11-29)
+
+§19 proved the structural detector is not broken. The complement question is now measurable without any
+model calls: on the policy's own output, how often does each usable rule find the error it claims,
+compared with the professional references? A rule can only contribute a gradient if the policy errs
+**more** than the reference. Everything else is dead weight in the reward term.
+
+`scripts/rule_teachability_table.py` scores all 9 usable rules over all 9 stored rollout corpora
+(2,000+ governed hypotheses), separates the **two prompt-selection regimes**, and tests at the
+**prompt** level (several rollouts of one prompt are not independent).
+
+Headline = card-independent prompts (never the pooled number):
+
+| rule | policy viol | reference viol | gap | Fisher p | profile |
+|---|---|---|---|---|---|
+| `LB_MIN02_cond_if` | 8/23 = 0.348 | 1/11 = 0.091 | **+0.257** | 0.282 | the only positive direction, not separated |
+| `LB_946a24dd25d6` (possessive) | 87/290 = 0.300 | 38/126 = 0.302 | −0.002 | 0.714 | **nothing to teach**: policy and professionals err identically |
+| `LB_MIN03_every_each` | 2/13 | 1/7 | +0.011 | 1.0 | nothing to teach |
+| `LB_POS_v1_forbidden` | **0/707** | **0/288** | +0.000 | 1.0 | **verifier-only** |
+| `LB_MIN01_comp_that` | 1/50 | 1/22 | −0.025 | 1.0 | weak anti-differential |
+| `LB_MIN04_negation_not` | 1/66 = 0.015 | 7/26 = 0.269 | −0.254 | 0.598 | weak anti-differential |
+| `LB_MIN05_than` | 1/29 | 1/13 | −0.042 | 1.0 | weak anti-differential |
+| `LB_MIN06_without` | 0/3 | 1/3 | −0.333 | 1.0 | weak anti-differential (n too small) |
+| `LB_9789dfb15623` (comparative) | 8/56 = 0.143 | 5/22 = 0.227 | −0.084 | 0.682 | weak anti-differential |
+
+Same rules on the cue-targeted stratum, where prompts were chosen so the rule can decide:
+
+| rule | policy viol | reference viol | gap | Fisher p |
+|---|---|---|---|---|
+| `LB_MIN02_cond_if` | 85/162 = 0.525 | 6/30 = 0.200 | **+0.325** | 0.080 |
+| `LB_9789dfb15623` | 40/141 = 0.284 | 4/27 = 0.148 | +0.136 | **0.045** |
+| `LB_946a24dd25d6` | 47/279 | 17/51 | −0.165 | 0.486 |
+
+Five findings:
+
+1. **`cond_if` is the one rule whose positive differential survives both prompt regimes** (+0.257
+   card-independent, +0.325 cue-targeted). That is the first time in this project a *positive* rule
+   signal has replicated across sampling regimes — earlier positive gaps replicated 0/2 across serving
+   stacks (G34). It is still not significant at prompt level in either stratum (p = 0.282 / 0.080).
+2. **The pooled n is a mirage.** Per-log counts are now recorded in the artifact: `cond_if` governs only
+   3–6 hypotheses per 80-prompt card-independent corpus, so the pooled 8/23 is three tiny samples. Any
+   per-stack claim from it would repeat G34's mistake in a new costume.
+3. **`LB_946a24dd25d6` (possessive) is the purest null**: policy 0.300 vs professionals 0.302 on 290/126
+   governed hypotheses. It violates plenty, but equally on both sides — a label feature, not a teacher.
+4. **The certified structural card is verifier-only at scale**: 0 violations in 707 card-independent
+   policy hypotheses and 0 in 288 references (9/1,295 on cue-targeted prompts, 0.7%). Combined with the
+   bite experiment (sensitivity 0.887, false-penalty 0.000) this is the complete characterisation: a
+   working detector for an error this policy does not make.
+5. **Curriculum is therefore not optional** if grammar is to be a reward: the error must be made to exist.
+   The safe version is pairwise/DPO-style negatives built by movement (§19.3), not injected samples in a
+   GRPO group.
+
+Gate **G38** (WARN) prints the counts, states that NONE of the card-independent rules reaches
+prompt-level significance, and reminds the reader that a pooled n=23 can be three samples per stack.
+Tests 57: the Fisher implementation is pinned against three known exact tables, and the artifact schema
+is pinned so the headline can never become the pooled number and the verdict vocabulary stays closed.
+
+---
+
+## 21. The error model is built: grammar-defined pairwise negatives (2026-11-29)
+
+§19–20 say the policy does not commit the certified structural errors, so a GRPO group contains no
+error mass. The answer is not more grammar but an **error model**, and the version that is valid with
+one-sided evidence is a **pairwise** one: chosen = a professional translation the rule does not flag,
+rejected = the same sentence with the rule's error injected by movement.
+
+`scripts/make_structure_negatives.py` + `grammetarl/rewrites.py` (one shared operator, so the bite
+probe and the pair builder cannot drift apart). Output: `data/processed/grammar_pairs/<card>.jsonl`.
+
+| card | pairs | admission | chosen side | rejected not detected | no injectable construction |
+|---|---|---|---|---|---|
+| `LB_POS_v1_forbidden` | **4,808** | 0.956 | `unknown` ×4,171 (**one-sided: an exclusion cannot certify "correct"**) | 215 (4.3%) | 3,915 |
+| `LB_POS_negation_after_finite` | 188 | 0.740 | `satisfied` ×229 | 44 | 8,371 |
+
+Three findings from building it:
+
+1. **The first version admitted ZERO pairs and died with a fatal error — and that was correct.** It
+   demanded `chosen verdict == satisfied`, but an exclusion card marks its absence branch vacuous
+   (the §18.4 fix), so a correct sentence is `unknown`, never `satisfied`. The pair is valid because
+   of the **contrast** (flagged vs not flagged), not because the reference is certified correct. The
+   artifact now prints the `chosen_certified_unknown` vs `chosen_certified_satisfied` split so nobody
+   can mistake a one-sided card's pairs for certified-correct positives.
+2. **The movement operator had a punctuation bug that inflated the measured difficulty of the task.**
+   Moving `"hoffnung,"` dragged the comma with it; the moved word then created a clause boundary in a
+   new place, and a dangling comma got glued to its neighbour, so the "negative" differed in
+   segmentation and sometimes in token identity. Fixed: the operator edits the **original** text
+   (capitalisation kept), punctuation belongs to the **slot**, and a word carrying boundary
+   punctuation is never moved. Effect on the instrument: V1 **bite rate 0.887 → 0.981** (53/54) with
+   false-penalty still **0.000** — i.e. ~9% of the earlier "misses" were the operator's fault, not the
+   card's. `not_a_pure_permutation` failures fell 3,939 → 24.
+3. **Bucket honesty again mattered.** A refusal ("no such construction in this sentence") was being
+   counted as "operator produced a non-permutation", which would have made the operator look broken
+   at a 45% failure rate. The buckets are now `no_injectable_construction` vs
+   `rejected_not_a_pure_permutation`, and the latter is 24/48,436.
+
+Gate **G39** (PASS) requires ≥200 pairs at ≥50% admission and prints the unknown/satisfied split.
+Tests 59: the operator is pinned (word multiset preserved, punctuation count and sentence-final period
+preserved, capitalisation preserved), and 25 stored pairs per card are re-verified live — chosen not
+flagged, rejected flagged, both under the shipped lexicon, CC0 only.
+
+Use and limits: these pairs are for **pairwise objectives (DPO/IPO) or a supervised contrastive
+warmup**, never inside a GRPO group (limitation 29). The negation card's 188 pairs are not usable as
+positives because its chosen side is violated on professionals a third of the time (G36b), and the
+V1 pairs carry no signal about anything except verb-first order — exactly one phenomenon.
+

@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from grammetarl import poslite as PL  # noqa: E402
 from grammetarl.cards import load_cards  # noqa: E402
+from grammetarl import rewrites as RW  # noqa: E402
 from grammetarl.validator import TranslationVerifier  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location(
@@ -39,17 +40,9 @@ _spec.loader.exec_module(_probe)
 
 
 def perturb(text: str, kind: str) -> tuple[str, bool]:
-    """Return (perturbed_text, valid). Movement only: same tokens, different order."""
-    toks = PL.split_tokens(text)
-    cls = PL.tag_tokens(toks)
-    for span in PL.clauses(toks):
-        fin = next((i for i in span if PL.is_finite(toks[i]) or cls[i] == "FINITE"), None)
-        neg = next((i for i in span if cls[i] == "NEG"), None)
-        if kind == "v1_fronting" and fin is not None and fin != span[0] and span[-1] - fin > 1:
-            return " ".join(_probe.move(toks, fin, span[0])), True
-        if kind == "neg_before_finite" and fin is not None and neg is not None and neg > fin:
-            return " ".join(_probe.move(toks, neg, fin)), True
-    return text, False
+    """Shared MOVEMENT operator (grammetarl.rewrites): edits the ORIGINAL text, leaves punctuation
+    and capitalisation in their slots, and returns valid=False when the construction is absent."""
+    return RW.inject(text, kind)
 
 
 def main() -> None:

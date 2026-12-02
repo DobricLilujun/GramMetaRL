@@ -181,6 +181,71 @@ def set_extra_verbs(lex) -> None:
     EXTRA_FINITE.update(lex if isinstance(lex, (set, frozenset)) else set(lex))
 
 
+_PUNCT_ONLY = re.compile(r"[,\.;:!?\u201e\u201c\u201d\u2018\u2019()\[\]]+")
+_TRAIL_PUNCT = re.compile(r"([,\.;:!?\u201e\u201c\u201d\u2018\u2019)\]]+)$")
+
+
+def index_map(text: str) -> tuple[list[str], list[str], list[int]]:
+    """(original whitespace slots, normalised tokens, and for each normalised token the slot it came
+    from). A rule decides positions on the normalised token stream - proclitics split, so `d’ki` is
+    two slots of information - while the rewrite must happen on the ORIGINAL text, keeping
+    capitalisation and the punctuation that marks clause boundaries."""
+    orig = text.split()
+    norm: list[str] = []
+    slots: list[int] = []
+    for k, t in enumerate(orig):
+        pieces = split_tokens(t)
+        norm.extend(pieces)
+        slots.extend([k] * len(pieces))
+    return orig, norm, slots
+
+
+def move_word_keep_punctuation(text: str, src_norm_idx: int, dst_norm_idx: int) -> tuple[str, bool]:
+    """Move the WORD at a normalised-token position to another position, leaving every punctuation
+    mark and every capital where it was.
+
+    Doing this on normalised tokens instead (the first version) silently lower-cased the whole
+    sentence and dragged the comma along with the verb, so the "negative" differed from the
+    original in style and clause segmentation as well as word order - three confounds in one
+    operation. Here the punctuation belongs to the SLOT, not to the word."""
+    orig, norm, slots = index_map(text)
+    if not (0 <= src_norm_idx < len(norm)) or not (0 <= dst_norm_idx < len(norm)):
+        return text, False
+    if src_norm_idx == dst_norm_idx:
+        return text, False
+    parts = []           # (word, trailing punctuation) per original slot
+    for t in orig:
+        m = _TRAIL_PUNCT.search(t)
+        if m and len(t) > len(m.group(1)):
+            parts.append([t[: len(t) - len(m.group(1))], m.group(1)])
+        elif m:
+            parts.append(["", m.group(1)])
+        else:
+            parts.append([t, ""])
+    si, di = slots[src_norm_idx], slots[dst_norm_idx]
+    word = parts[si][0]
+    if not word or parts[si][1]:
+        # A word carrying clause-boundary punctuation must not move: its comma would either travel
+        # with it (creating a boundary in a new place) or be left dangling and then get glued to the
+        # neighbour, so the "negative" would differ in segmentation, not just in word order. The
+        # multiset check downstream catches this, but skipping here keeps the pairs plentiful.
+        return text, False
+    parts[si][0] = ""
+    # insert the word at the destination slot, pushing the rest right; punctuation never moves
+    parts.insert(di, [word, ""])
+    out = " ".join(w + q for w, q in parts if (w or q))
+    out = re.sub(r"\s+([,\.;:!?\u201d\u2019)\]])", r"\1", out).strip()
+    return out, out != text.strip()
+
+
+def words_equal_multiset(a: str, b: str) -> bool:
+    """Same WORDS (normalised, proclitics split, punctuation ignored) in a different order."""
+    def words(t: str) -> list[str]:
+        return [w for w in split_tokens(t) if not _PUNCT_ONLY.fullmatch(w)]
+
+    return sorted(words(a)) == sorted(words(b))
+
+
 def is_finite(tok: str) -> bool:
     return tok in FINITE or tok in EXTRA_FINITE
 

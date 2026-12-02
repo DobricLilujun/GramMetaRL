@@ -1125,3 +1125,90 @@ def test_bite_artifact_records_sensitivity_and_false_penalty_floor():
             assert key in st, (cid, key)
     v1 = d["cards"]["LB_POS_v1_forbidden"]
     assert v1["bite_rate"] >= 0.8 and v1["false_bite_rate"] <= 0.1
+
+
+def test_fisher_two_sided_matches_known_exact_values():
+    import importlib.util
+    import sys as _sys
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("rule_teachability_table",
+                                                 root / "scripts" / "rule_teachability_table.py")
+    mod = importlib.util.module_from_spec(spec)
+    _sys.modules["rule_teachability_table"] = mod
+    spec.loader.exec_module(mod)
+    assert abs(mod.fisher_two_sided(1, 9, 9, 1) - 0.0010933339) < 1e-6
+    assert mod.fisher_two_sided(5, 5, 5, 5) == 1.0
+    # [[0,10],[5,5]]: the two-sided-by-probability definition includes x=5 because P(5)==P(0)
+    assert abs(mod.fisher_two_sided(0, 10, 5, 5) - 0.0325077) < 1e-5
+    assert mod.fisher_two_sided(0, 0, 0, 0) == 1.0
+    assert mod.wilson(0, 0) == [0.0, 0.0]
+    lo, hi = mod.wilson(2, 541)
+    assert lo <= 2 / 541 <= hi
+
+
+def test_teachability_table_never_pools_prompt_regimes_into_the_headline():
+    """Cue-targeted corpora choose prompts a named rule can decide; card-independent corpora do not.
+    The headline must be the card-independent stratum, and the artifact must carry per-log counts so a
+    pooled n=23 cannot hide three samples per stack."""
+    art = Path(__file__).resolve().parents[1] / "artifacts" / "audit" / "rule_teachability_table.json"
+    assert art.exists(), "run scripts/rule_teachability_table.py"
+    d = json.loads(art.read_text("utf-8"))
+    assert d["logs_by_stratum"], "the two prompt regimes must be named"
+    for cid, rec in d["rules"].items():
+        assert rec["headline"] == rec["per_stratum"]["card_independent"], cid
+        for side in ("policy", "reference"):
+            for log, cell in rec["per_log"].items():
+                assert len(cell[side]) == 2, (cid, log)
+    v1 = d["rules"]["LB_POS_v1_forbidden"]["headline"]
+    assert v1["policy"]["violated"] == 0 and v1["policy"]["governed"] > 500
+    assert v1["verdict"].startswith("verifier-only")
+    # the verdict vocabulary is closed; a future run cannot invent a softer label
+    allowed = ("TEACHABLE", "weak differential", "ANTI-PROFESSIONAL", "weak anti-differential",
+               "verifier-only", "no differential")
+    for cid, rec in d["rules"].items():
+        assert rec["headline"]["verdict"].startswith(allowed), (cid, rec["headline"]["verdict"])
+
+
+def test_movement_operator_leaves_punctuation_and_words_intact():
+    from grammetarl import rewrites as RW
+    from grammetarl.poslite import split_tokens
+
+    t = "De Gemengestroem huet d'Hoffnung, datt d'Bezuelung vum Lisegeeld zur Rekkuperatioun féiert."
+    out, ok = RW.inject(t, "v1_fronting")
+    assert ok and out != t
+    assert out.startswith("huet De Gemengestroem")           # capitalisation and case preserved
+    assert out.count(",") == t.count(",") and out.endswith(".")
+    assert sorted(split_tokens(out)) == sorted(split_tokens(t))  # order changed, tokens did not
+    # a word carrying boundary punctuation must never be the one that moves
+    t2 = "Well nach keng Referenzwäerter do sinn, ass et net méiglech."
+    o2, ok2 = RW.inject(t2, "neg_before_finite")
+    assert ok2 and "sinn," in o2 and "net ass" in o2
+    assert sorted(split_tokens(o2)) == sorted(split_tokens(t2))
+
+
+def test_pairwise_grammar_negatives_are_permutations_and_verified_on_both_sides(tmp_path):
+    import json as _json
+
+    from grammetarl.cards import load_cards
+    from grammetarl.poslite import split_tokens
+    from grammetarl.validator import TranslationVerifier
+
+    root = Path(__file__).resolve().parents[1]
+    ev = root / "artifacts" / "audit" / "grammar_pairs.json"
+    assert ev.exists(), "run scripts/make_structure_negatives.py"
+    d = _json.loads(ev.read_text("utf-8"))
+    cards = {c.id: c for c in load_cards(root / "data" / "rules" / "mbg_cards_condv4.jsonl")}
+    v = TranslationVerifier()
+    for cid, rec in d["cards"].items():
+        assert rec["pairs"] > 0 and "note" in rec, cid
+        path = root / "data" / "processed" / "grammar_pairs" / f"{cid}.jsonl"
+        rows = [_json.loads(l) for l in path.read_text("utf-8").splitlines()[:25]]
+        assert rows, cid
+        for r in rows:
+            assert "CC0" in r["license"], r["id"]
+            assert sorted(split_tokens(r["chosen"])) == sorted(split_tokens(r["rejected"])), r["id"]
+            rc = v.verify(r["src"], r["chosen"], [cards[cid]]).results[0]
+            rj = v.verify(r["src"], r["rejected"], [cards[cid]]).results[0]
+            assert rc.applicability == "applicable" and rc.verdict != "violated", r["id"]
+            assert rj.verdict == "violated", r["id"]

@@ -981,6 +981,56 @@ def main() -> int:
               f"pairs), not more grammar. Lexicon: {b.get('lexicon')}")
              if good else f"no structural card reaches bite>=0.8 with false_bite<=0.1 [{detail}]")
 
+    # --- G38: which usable rules can teach this policy anything? ------------------------------
+    teach = ROOT / "artifacts" / "audit" / "rule_teachability_table.json"
+    if not teach.exists():
+        warn("G38 reward rules carry a measured differential error rate",
+             "no teachability artifact: run scripts/rule_teachability_table.py (policy-vs-reference "
+             "violation rates per usable rule, strata separated, Fisher tests at prompt level)")
+    else:
+        t = json.loads(teach.read_text(encoding="utf-8"))
+        summ = t.get("summary", {})
+        rules = t.get("rules", {})
+        sig = [k for k, v in rules.items()
+               if v.get("headline", {}).get("verdict", "").startswith("TEACHABLE")
+               and v["headline"].get("fisher_p_prompt_level", 1.0) < 0.05]
+        detail = "; ".join(
+            f"{k}: policy {v['headline']['policy']['violated']}/{v['headline']['policy']['governed']}"
+            f" vs ref {v['headline']['reference']['violated']}/{v['headline']['reference']['governed']}"
+            f" gap {v['headline']['gap']:+.3f} p={v['headline']['fisher_p_prompt_level']}"
+            for k, v in sorted(rules.items()))
+        sig_msg = (f"{len(sig)} reach prompt-level significance" if sig
+                   else "NONE reaches prompt-level significance")
+        warn("G38 reward rules carry a measured differential error rate",
+             f"{len(summ.get('teachable', []))} of {summ.get('rules_measured', 0)} usable rules show a "
+             f"positive policy-vs-reference gap on CARD-INDEPENDENT prompts, and "
+             f"{sig_msg}. The structural card is verifier-only (0 violations in "
+             f"~2,000 governed hypotheses): the detector works (G37) but neither the policy nor the "
+             f"professionals commit the error, so there is no gradient to collect. Per-log counts are "
+             f"recorded because a pooled n=23 can be three samples per stack ({detail})")
+
+    # --- G39: is there a grammar-defined pairwise-negative asset? -----------------------------
+    gp = ROOT / "artifacts" / "audit" / "grammar_pairs.json"
+    if not gp.exists():
+        warn("G39 grammar-defined pairwise negatives exist and are verified on both sides",
+             "no pairwise artifact: run scripts/make_structure_negatives.py (the policy does not make "
+             "these errors, so GRPO groups carry no error mass; pairwise negatives come from MOVEMENT)")
+    else:
+        g = json.loads(gp.read_text(encoding="utf-8"))
+        cards = g.get("cards", {})
+        good = [(k, v) for k, v in cards.items()
+                if v.get("pairs", 0) >= 200 and v.get("pair_admission_rate", 0) >= 0.5]
+        det = "; ".join(f"{k}: pairs={v.get('pairs')} admission={v.get('pair_admission_rate')} "
+                        f"chosen_certified_unknown={v.get('chosen_certified_unknown', 0)} "
+                        f"chosen_certified_satisfied={v.get('chosen_certified_satisfied', 0)}"
+                        for k, v in sorted(cards.items()))
+        gate("G39 grammar-defined pairwise negatives exist and are verified on both sides", bool(good),
+             (f"{len(good)} card(s) ship >=200 pairs at >=50% admission [{det}]. The unknown-vs-"
+              f"satisfied split is printed on purpose: an exclusion card CANNOT certify its chosen "
+              f"side (one-sided evidence), so those pairs are valid by contrast only, and that must "
+              f"be visible to anyone using them for DPO. Lexicon: {g.get('lexicon')}")
+             if good else f"no card reaches 200 pairs at 50% admission [{det}]")
+
     print("\n" + "=" * 78)
     print("P0 SMOKE TEST GATE TABLE")
     print("=" * 78)

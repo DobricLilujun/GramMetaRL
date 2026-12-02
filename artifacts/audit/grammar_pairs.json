@@ -1,0 +1,31 @@
+{
+  "pool": "data/external/pairs_en_lb.jsonl",
+  "pool_rows": 48436,
+  "lexicon": "poslite_verb_lexicon.json:D_negbacked:32",
+  "cards": {
+    "LB_POS_v1_forbidden": {
+      "pairs": 4808,
+      "no_injectable_construction": 3915,
+      "chosen_certified_unknown": 5023,
+      "rejected_not_detected": 215,
+      "rejected_not_a_pure_permutation": 24,
+      "licenses_seen_CC0-1.0": 24,
+      "not_applicable": 6,
+      "chosen_flagged": 4,
+      "pair_admission_rate": 0.9564,
+      "note": "chosen side certified by 'not flagged', NOT by 'satisfied': an exclusion is one-sided evidence, so the pair is valid because of the CONTRAST, not because the reference is certified correct"
+    },
+    "LB_POS_negation_after_finite": {
+      "pairs": 188,
+      "no_injectable_construction": 8371,
+      "chosen_certified_satisfied": 223,
+      "not_applicable": 342,
+      "rejected_not_detected": 44,
+      "chosen_certified_unknown": 9,
+      "chosen_flagged": 22,
+      "rejected_not_a_pure_permutation": 5,
+      "pair_admission_rate": 0.7402,
+      "note": "chosen side certified by 'not flagged', NOT by 'satisfied': an exclusion is one-sided evidence, so the pair is valid because of the CONTRAST, not because the reference is certified correct"
+    }
+  }
+}
