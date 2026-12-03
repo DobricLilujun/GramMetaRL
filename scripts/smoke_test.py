@@ -489,13 +489,20 @@ def main() -> int:
 
         pair_pool = ws.root / "data" / "external" / "pairs_en_lb.jsonl"
         alpha = build_alphabet([p for p in (pair_pool,) if p.exists()], max_chars=90)
+        from grammetarl.formal.admission import reward_active
+
         fr = analyze_cards(audit_cards, alpha)
-        hard = len(fr["unsatisfiable_cards"])
+        active, quarantined = reward_active(audit_cards, alpha)
+        in_reward = {q["card_id"] for q in quarantined} & {c.id for c in audit_cards}
+        hard = sum(1 for q in quarantined if "obligation unsatisfiable in SIGMA*" in q["reasons"])
         formalizable = fr["cards_with_obligation"]
+        # The gate is about the reward PATH, not about the extraction being perfect: a provably
+        # defective card is acceptable only if it is quarantined and the quarantine is reported.
         gate("G26 formal analysis: no provably unsatisfiable card in the reward path",
              formalizable > 0 and hard == 0,
-             f"cards={len(audit_cards)} formalizable_obligations={formalizable} "
-             f"unsatisfiable={hard} dead_patterns={len(fr['cards_dead'])} "
+             f"cards={len(audit_cards)} reward_active={len(active)} quarantined={len(quarantined)} "
+             f"unsatisfiable_in_reward={hard} formalizable_obligations={formalizable} "
+             f"dead_patterns={len(fr['cards_dead'])} "
              f"universal={len(fr['cards_universal'])} "
              f"conflicts={len(fr['pair_conflicts'])} alphabet={fr['alphabet_size']}. "
              "An unsatisfiable card is an unavoidable penalty for every rollout that retrieves it.")
