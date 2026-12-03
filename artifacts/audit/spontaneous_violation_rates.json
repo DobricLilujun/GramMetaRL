@@ -1,0 +1,190 @@
+{
+  "lexicon": "poslite_verb_lexicon.json:D_negbacked:32",
+  "cards": [
+    "LB_POS_v1_forbidden",
+    "LB_POS_negation_after_finite"
+  ],
+  "logs": {
+    "artifacts/p1/rollouts_gemma3_12b.jsonl": {
+      "rows": 72,
+      "prompts": 24,
+      "policy_stack": "unknown",
+      "counts": {
+        "LB_POS_v1_forbidden|hyp|blind": 9,
+        "LB_POS_negation_after_finite|hyp|not_applicable": 23,
+        "LB_POS_v1_forbidden|ref|blind": 7,
+        "LB_POS_negation_after_finite|ref|not_applicable": 23,
+        "LB_POS_v1_forbidden|hyp|governed": 15,
+        "LB_POS_v1_forbidden|ref|governed": 17,
+        "LB_POS_negation_after_finite|hyp|blind": 1,
+        "LB_POS_negation_after_finite|ref|governed": 1,
+        "LB_POS_negation_after_finite|ref|violated": 1
+      }
+    },
+    "artifacts/p1/rollouts_gemma3_12b_breadth.jsonl": {
+      "rows": 140,
+      "prompts": 140,
+      "policy_stack": "unknown",
+      "counts": {
+        "LB_POS_v1_forbidden|hyp|blind": 34,
+        "LB_POS_negation_after_finite|hyp|not_applicable": 133,
+        "LB_POS_v1_forbidden|ref|blind": 44,
+        "LB_POS_negation_after_finite|ref|not_applicable": 133,
+        "LB_POS_v1_forbidden|ref|governed": 96,
+        "LB_POS_v1_forbidden|hyp|governed": 106,
+        "LB_POS_negation_after_finite|hyp|governed": 5,
+        "LB_POS_negation_after_finite|ref|governed": 4,
+        "LB_POS_negation_after_finite|ref|violated": 2,
+        "LB_POS_negation_after_finite|ref|blind": 3,
+        "LB_POS_negation_after_finite|hyp|blind": 2,
+        "LB_POS_negation_after_finite|hyp|violated": 1
+      }
+    },
+    "artifacts/p1/rollouts_gemma3_12b_breadth3.jsonl": {
+      "rows": 240,
+      "prompts": 80,
+      "policy_stack": "unknown",
+      "counts": {
+        "LB_POS_v1_forbidden|hyp|blind": 26,
+        "LB_POS_negation_after_finite|hyp|not_applicable": 74,
+        "LB_POS_v1_forbidden|ref|blind": 27,
+        "LB_POS_negation_after_finite|ref|not_applicable": 74,
+        "LB_POS_v1_forbidden|hyp|governed": 54,
+        "LB_POS_v1_forbidden|ref|governed": 53,
+        "LB_POS_negation_after_finite|hyp|governed": 5,
+        "LB_POS_negation_after_finite|ref|blind": 3,
+        "LB_POS_negation_after_finite|ref|governed": 3,
+        "LB_POS_negation_after_finite|ref|violated": 2,
+        "LB_POS_negation_after_finite|hyp|blind": 1
+      }
+    },
+    "artifacts/p1/rollouts_gemma3_12b_condv3.jsonl": {
+      "rows": 72,
+      "prompts": 24,
+      "policy_stack": "unknown",
+      "counts": {
+        "LB_POS_v1_forbidden|hyp|blind": 6,
+        "LB_POS_negation_after_finite|hyp|not_applicable": 20,
+        "LB_POS_v1_forbidden|ref|blind": 8,
+        "LB_POS_negation_after_finite|ref|not_applicable": 20,
+        "LB_POS_v1_forbidden|hyp|governed": 18,
+        "LB_POS_v1_forbidden|ref|governed": 16,
+        "LB_POS_negation_after_finite|hyp|blind": 1,
+        "LB_POS_negation_after_finite|ref|governed": 4,
+        "LB_POS_negation_after_finite|ref|violated": 2,
+        "LB_POS_negation_after_finite|hyp|governed": 3
+      }
+    },
+    "artifacts/p1/rollouts_gemma3_12b_cue6.jsonl": {
+      "rows": 966,
+      "prompts": 161,
+      "policy_stack": "unknown",
+      "counts": {
+        "LB_POS_v1_forbidden|hyp|governed": 136,
+        "LB_POS_negation_after_finite|hyp|not_applicable": 137,
+        "LB_POS_v1_forbidden|ref|governed": 122,
+        "LB_POS_negation_after_finite|ref|not_applicable": 137,
+        "LB_POS_v1_forbidden|ref|blind": 39,
+        "LB_POS_v1_forbidden|hyp|blind": 25,
+        "LB_POS_negation_after_finite|hyp|blind": 5,
+        "LB_POS_negation_after_finite|ref|governed": 17,
+        "LB_POS_negation_after_finite|ref|violated": 10,
+        "LB_POS_negation_after_finite|hyp|governed": 19,
+        "LB_POS_negation_after_finite|hyp|violated": 5,
+        "LB_POS_negation_after_finite|ref|blind": 7,
+        "LB_POS_v1_forbidden|hyp|violated": 1
+      }
+    },
+    "artifacts/p1/rollouts_gemma3_12b_shortlist.jsonl": {
+      "rows": 468,
+      "prompts": 78,
+      "policy_stack": "unknown",
+      "counts": {
+        "LB_POS_v1_forbidden|hyp|governed": 65,
+        "LB_POS_negation_after_finite|hyp|not_applicable": 72,
+        "LB_POS_v1_forbidden|ref|blind": 18,
+        "LB_POS_negation_after_finite|ref|not_applicable": 72,
+        "LB_POS_v1_forbidden|ref|governed": 60,
+        "LB_POS_negation_after_finite|hyp|governed": 5,
+        "LB_POS_negation_after_finite|ref|governed": 6,
+        "LB_POS_negation_after_finite|ref|violated": 2,
+        "LB_POS_v1_forbidden|hyp|blind": 13,
+        "LB_POS_negation_after_finite|hyp|blind": 1,
+        "LB_POS_v1_forbidden|hyp|violated": 1,
+        "LB_POS_v1_forbidden|ref|violated": 1
+      }
+    },
+    "artifacts/p1/rollouts_gemma3_12b_strat.jsonl": {
+      "rows": 126,
+      "prompts": 42,
+      "policy_stack": "unknown",
+      "counts": {
+        "LB_POS_v1_forbidden|hyp|blind": 11,
+        "LB_POS_negation_after_finite|hyp|not_applicable": 32,
+        "LB_POS_v1_forbidden|ref|blind": 17,
+        "LB_POS_negation_after_finite|ref|not_applicable": 32,
+        "LB_POS_v1_forbidden|hyp|governed": 31,
+        "LB_POS_v1_forbidden|ref|governed": 25,
+        "LB_POS_negation_after_finite|hyp|governed": 8,
+        "LB_POS_negation_after_finite|ref|governed": 7,
+        "LB_POS_negation_after_finite|ref|violated": 3,
+        "LB_POS_negation_after_finite|hyp|blind": 2,
+        "LB_POS_negation_after_finite|ref|blind": 3,
+        "LB_POS_negation_after_finite|hyp|violated": 1
+      }
+    },
+    "artifacts/p1/rollouts_localbase_breadth80.jsonl": {
+      "rows": 240,
+      "prompts": 80,
+      "policy_stack": "unknown",
+      "counts": {
+        "LB_POS_v1_forbidden|hyp|governed": 57,
+        "LB_POS_negation_after_finite|hyp|not_applicable": 74,
+        "LB_POS_v1_forbidden|ref|blind": 27,
+        "LB_POS_negation_after_finite|ref|not_applicable": 74,
+        "LB_POS_v1_forbidden|hyp|blind": 23,
+        "LB_POS_v1_forbidden|ref|governed": 53,
+        "LB_POS_negation_after_finite|hyp|governed": 5,
+        "LB_POS_negation_after_finite|ref|blind": 3,
+        "LB_POS_negation_after_finite|ref|governed": 3,
+        "LB_POS_negation_after_finite|ref|violated": 2,
+        "LB_POS_negation_after_finite|hyp|blind": 1
+      }
+    },
+    "artifacts/p1/rollouts_localsft_breadth80.jsonl": {
+      "rows": 240,
+      "prompts": 80,
+      "policy_stack": "unknown",
+      "counts": {
+        "LB_POS_v1_forbidden|hyp|governed": 59,
+        "LB_POS_negation_after_finite|hyp|not_applicable": 74,
+        "LB_POS_v1_forbidden|ref|blind": 27,
+        "LB_POS_negation_after_finite|ref|not_applicable": 74,
+        "LB_POS_v1_forbidden|hyp|blind": 21,
+        "LB_POS_v1_forbidden|ref|governed": 53,
+        "LB_POS_negation_after_finite|hyp|governed": 5,
+        "LB_POS_negation_after_finite|ref|blind": 3,
+        "LB_POS_negation_after_finite|ref|governed": 3,
+        "LB_POS_negation_after_finite|ref|violated": 2,
+        "LB_POS_negation_after_finite|hyp|blind": 1,
+        "LB_POS_negation_after_finite|hyp|violated": 1
+      }
+    }
+  },
+  "combined": {
+    "LB_POS_negation_after_finite|hyp|blind": 15,
+    "LB_POS_negation_after_finite|hyp|governed": 55,
+    "LB_POS_negation_after_finite|hyp|not_applicable": 639,
+    "LB_POS_negation_after_finite|hyp|violated": 8,
+    "LB_POS_negation_after_finite|ref|blind": 22,
+    "LB_POS_negation_after_finite|ref|governed": 48,
+    "LB_POS_negation_after_finite|ref|not_applicable": 639,
+    "LB_POS_negation_after_finite|ref|violated": 26,
+    "LB_POS_v1_forbidden|hyp|blind": 168,
+    "LB_POS_v1_forbidden|hyp|governed": 541,
+    "LB_POS_v1_forbidden|hyp|violated": 2,
+    "LB_POS_v1_forbidden|ref|blind": 214,
+    "LB_POS_v1_forbidden|ref|governed": 495,
+    "LB_POS_v1_forbidden|ref|violated": 1
+  }
+}

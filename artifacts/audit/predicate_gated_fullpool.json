@@ -1,0 +1,317 @@
+{
+  "mode": "predicate_gated",
+  "stats": {
+    "satisfied": 70920,
+    "violated": 146749,
+    "pairs_scanned": 48436,
+    "cards_with_predicates": 26,
+    "decided_checks": 217669
+  },
+  "violation_rate_on_human_translations": 0.674184197106616,
+  "violation_rate_by_source": {
+    "techgov_lu_en": {
+      "applicable": 34184,
+      "satisfied": 12489,
+      "violated": 21695,
+      "violation_rate": 0.6346536391294173
+    },
+    "luxalign_v3_lb_en": {
+      "applicable": 183485,
+      "satisfied": 58431,
+      "violated": 125054,
+      "violation_rate": 0.6815489004550781
+    }
+  },
+  "per_card": {
+    "LB_fb5d91622d69": {
+      "not_applicable": 17958
+    },
+    "LB_d121073f582e": {
+      "not_applicable": 34412,
+      "applicable": 14024,
+      "satisfied": 14007,
+      "violated": 17
+    },
+    "LB_ce9b853ce4ee": {
+      "not_applicable": 10877
+    },
+    "LB_9789dfb15623": {
+      "not_applicable": 44777,
+      "applicable": 3659,
+      "satisfied": 3534,
+      "violated": 125
+    },
+    "LB_2e47463db059": {
+      "not_applicable": 46984,
+      "applicable": 1452,
+      "satisfied": 680,
+      "violated": 772
+    },
+    "LB_473d56626cdb": {
+      "not_applicable": 34215,
+      "applicable": 14221,
+      "violated": 13068,
+      "satisfied": 1153
+    },
+    "LB_9d86392ccf45": {
+      "not_applicable": 26108,
+      "applicable": 22328,
+      "violated": 18919,
+      "satisfied": 3409
+    },
+    "LB_37643acfef1c": {
+      "not_applicable": 41021,
+      "applicable": 7415,
+      "violated": 7077,
+      "satisfied": 338
+    },
+    "LB_b6ca111c6511": {
+      "not_applicable": 30023,
+      "applicable": 18413,
+      "violated": 16155,
+      "satisfied": 2258
+    },
+    "LB_34e781490e7b": {
+      "not_applicable": 17243,
+      "applicable": 31193,
+      "satisfied": 10058,
+      "violated": 21135
+    },
+    "LB_d24d2597cb78": {
+      "not_applicable": 31754,
+      "applicable": 16682,
+      "violated": 16465,
+      "satisfied": 217
+    },
+    "LB_e51077fe7961": {
+      "not_applicable": 44248,
+      "applicable": 4188,
+      "satisfied": 3281,
+      "violated": 907
+    },
+    "LB_27c64c1f7e4b": {
+      "not_applicable": 32841,
+      "applicable": 15595,
+      "satisfied": 15595
+    },
+    "LB_946a24dd25d6": {
+      "applicable": 7308,
+      "satisfied": 4215,
+      "not_applicable": 41128,
+      "violated": 3093
+    },
+    "LB_7ba71aa6e282": {
+      "not_applicable": 31511,
+      "applicable": 16925,
+      "violated": 11834,
+      "satisfied": 5091
+    },
+    "LB_89efbbfdabf2": {
+      "not_applicable": 45691,
+      "applicable": 2745,
+      "violated": 1668,
+      "satisfied": 1077
+    },
+    "LB_15af0fc3dca0": {
+      "not_applicable": 48005,
+      "applicable": 431,
+      "satisfied": 195,
+      "violated": 236
+    },
+    "LB_374581869ba8": {
+      "not_applicable": 47389,
+      "applicable": 1047,
+      "satisfied": 1047
+    },
+    "LB_f73c08e1e60c": {
+      "not_applicable": 40161,
+      "applicable": 8275,
+      "violated": 3581,
+      "satisfied": 4694
+    },
+    "LB_353e50a17df4": {
+      "not_applicable": 39164,
+      "applicable": 9272,
+      "violated": 9254,
+      "satisfied": 18
+    },
+    "LB_55471d5dc4b4": {
+      "not_applicable": 48435,
+      "applicable": 1,
+      "satisfied": 1
+    },
+    "LB_2ebda66afe75": {
+      "not_applicable": 48365,
+      "applicable": 71,
+      "satisfied": 50,
+      "violated": 21
+    },
+    "LB_bf1449011785": {
+      "not_applicable": 48401,
+      "applicable": 35,
+      "violated": 33,
+      "satisfied": 2
+    },
+    "LB_0007": {
+      "applicable": 6963,
+      "violated": 6963,
+      "not_applicable": 10287
+    },
+    "LB_0009": {
+      "applicable": 15426,
+      "violated": 15426,
+      "not_applicable": 2741
+    },
+    "LB_7eec267b5068": {
+      "not_applicable": 16101
+    }
+  },
+  "counter_examples": [
+    {
+      "card_id": "LB_37643acfef1c",
+      "statement": "The neuter singular definite article has distinct forms for Nominative/Accusative and Dative cases, each with full and reduced variants.",
+      "constraints": [
+        {
+          "kind": "must_include_regex",
+          "level": null,
+          "value": "^(dat|d')$",
+          "values": []
+        },
+        {
+          "kind": "must_include_regex",
+          "level": null,
+          "value": "^(deem|dem)$",
+          "values": []
+        }
+      ],
+      "en": "Artificial intelligence – a medium that has become an integral component of many people’s everyday lives. But how much can AI actually do already?",
+      "lb": "Kënschtlech Intelligenz: e Medium, dat bei ville Leit scho feste Bestanddeel vum Alldag ass, ma wéi wäit kann d’KI tatsächlech schonn agräifen?",
+      "messages": [
+        "trigger[target] \"(?:^|\\\\s)(dat|d'|deem|dem)(?=(?:$|\\\\s|[']))\" => 1 hit(s) [whole-string] negated=False",
+        "must_include_regex(^(dat|d')$) => 1 hit(s) [token-wise]",
+        "must_include_regex(^(deem|dem)$) => False [token-wise; anchored]"
+      ]
+    },
+    {
+      "card_id": "LB_7ba71aa6e282",
+      "statement": "When a dative preposition is followed by a masculine or neuter weak definite article 'dem', the article cliticizes to the preposition.",
+      "constraints": [
+        {
+          "kind": "must_include_any_regex",
+          "level": "token",
+          "value": null,
+          "values": [
+            "^mam$",
+            "^beim$",
+            "^um$"
+          ]
+        }
+      ],
+      "en": "Artificial intelligence – a medium that has become an integral component of many people’s everyday lives. But how much can AI actually do already?",
+      "lb": "Kënschtlech Intelligenz: e Medium, dat bei ville Leit scho feste Bestanddeel vum Alldag ass, ma wéi wäit kann d’KI tatsächlech schonn agräifen?",
+      "messages": [
+        "trigger[target] '\\\\b(mam|beim|am|zum|vum|um)\\\\b' => 1 hit(s) [whole-string] negated=False",
+        "must_include_any_regex(['^mam$', '^beim$', '^um$']) => 0 hits"
+      ]
+    },
+    {
+      "card_id": "LB_0007",
+      "statement": "The voiced plosive [g] occurs only in syllable onsets. In medial and final positions, it spirantizes into fricatives [ɕ, ʑ, ɣ, x].",
+      "constraints": [
+        {
+          "kind": "must_exclude_regex",
+          "level": "token",
+          "value": "(^|[^a-z])g([^a-z]|$)",
+          "values": []
+        }
+      ],
+      "en": "Be it at work, in art, or in private life: AI allows us to receive information through our electronic devices or to generate images. But how much control do we still have over our ",
+      "lb": "Sief et op der Aarbecht, an der Konscht oder am private Liewen. KI gëtt eis haut d’Méiglechkeet, iwwert eis elektronesch Geräter Informatiounen ze kréien oder Biller ze generéieren",
+      "messages": [
+        "trigger[target] '(?:^|(?<=\\\\s))(?!g)[^\\\\s]*g' => 1 hit(s) [whole-string] negated=False",
+        "must_exclude_regex((^|[^a-z])g([^a-z]|$)) => 1 violation(s)"
+      ]
+    },
+    {
+      "card_id": "LB_0009",
+      "statement": "Word-final [n] is deleted unless the following word begins with a vowel or the consonants [d, t, ts, n, h].",
+      "constraints": [
+        {
+          "kind": "must_exclude_regex",
+          "level": "phrase",
+          "value": "[a-z]n\\s+[bcfjklmpqrsuvwxyz]",
+          "values": []
+        }
+      ],
+      "en": "Be it at work, in art, or in private life: AI allows us to receive information through our electronic devices or to generate images. But how much control do we still have over our ",
+      "lb": "Sief et op der Aarbecht, an der Konscht oder am private Liewen. KI gëtt eis haut d’Méiglechkeet, iwwert eis elektronesch Geräter Informatiounen ze kréien oder Biller ze generéieren",
+      "messages": [
+        "trigger[target] '\\\\b\\\\w*n\\\\b' => 6 hit(s) [whole-string] negated=False",
+        "must_exclude_regex([a-z]n\\s+[bcfjklmpqrsuvwxyz]) => 1 violation(s)"
+      ]
+    },
+    {
+      "card_id": "LB_9d86392ccf45",
+      "statement": "The feminine singular definite article has distinct forms for Nominative/Accusative and Dative cases, each with full and reduced variants.",
+      "constraints": [
+        {
+          "kind": "must_include_any_regex",
+          "level": "token",
+          "value": null,
+          "values": [
+            "^déi$",
+            "^d$"
+          ]
+        },
+        {
+          "kind": "must_include_any_regex",
+          "level": "token",
+          "value": null,
+          "values": [
+            "^där$",
+            "^der$"
+          ]
+        }
+      ],
+      "en": "Be it at work, in art, or in private life: AI allows us to receive information through our electronic devices or to generate images. But how much control do we still have over our ",
+      "lb": "Sief et op der Aarbecht, an der Konscht oder am private Liewen. KI gëtt eis haut d’Méiglechkeet, iwwert eis elektronesch Geräter Informatiounen ze kréien oder Biller ze generéieren",
+      "messages": [
+        "trigger[target] \"(?:^|\\\\s)(déi|d'|där|der)(?=(?:$|\\\\s|[']))\" => 2 hit(s) [whole-string] negated=False",
+        "must_include_any_regex(['^déi$', '^d$']) => 0 hits",
+        "must_include_any_regex(['^där$', '^der$']) => 2 hit(s)"
+      ]
+    },
+    {
+      "card_id": "LB_34e781490e7b",
+      "statement": "The definite article uses a reduced form (e.g., d', de, den) when the noun is not modified by an adjective, and a full form (e.g., dat, déi, dësen) when an adjective precedes the n",
+      "constraints": [
+        {
+          "kind": "must_include_any_regex",
+          "level": "token",
+          "value": null,
+          "values": [
+            "^dat$",
+            "^d$",
+            "^den$",
+            "^de$",
+            "^déi$",
+            "^dësen$"
+          ]
+        },
+        {
+          "kind": "must_exclude_regex",
+          "level": "sentence",
+          "value": "(^|\\s)(d|den|de)\\s+\\w+\\s+\\w+(\\s|$)",
+          "values": []
+        }
+      ],
+      "en": "Be it at work, in art, or in private life: AI allows us to receive information through our electronic devices or to generate images. But how much control do we still have over our ",
+      "lb": "Sief et op der Aarbecht, an der Konscht oder am private Liewen. KI gëtt eis haut d’Méiglechkeet, iwwert eis elektronesch Geräter Informatiounen ze kréien oder Biller ze generéieren",
+      "messages": [
+        "trigger[target] \"(?:^|\\\\s)(deen|den|déi|d'|där|der|dat|deem|dem|deenen)(?=(?:$|\\\\s|[']))\" => 2 hit(s) [whole-string] negated=False",
+        "must_include_any_regex(['^dat$', '^d$', '^den$', '^de$', '^déi$', '^dësen$']) => 0 hits",
+        "must_exclude_regex((^|\\s)(d|den|de)\\s+\\w+\\s+\\w+(\\s|$)) => 0 hits [whole-string] VACUOUS"
+      ]
+    }
+  ]
+}

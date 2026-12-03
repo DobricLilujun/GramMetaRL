@@ -1,0 +1,16 @@
+{
+  "cards": "data/rules/mbg_cards_triaged.jsonl",
+  "reliability": "data/rules/reliability_triaged.json",
+  "require_applicability": false,
+  "pairs_scored": 66,
+  "pairs_no_verdict": 418,
+  "false_penalty_rate_unweighted": 0.3333333333333333,
+  "false_penalty_rate_weighted": 0.06060606060606061,
+  "mean_reward_unweighted": 0.3333333333333333,
+  "mean_reward_weighted": 0.5606060606060606,
+  "sign_flips": {
+    "weighting_removed_penalty": 18,
+    "magnitude_only": 3
+  },
+  "rules_with_weight_gt0": 8
+}

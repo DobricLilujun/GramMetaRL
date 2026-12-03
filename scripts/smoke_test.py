@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
+import yaml
 import statistics
 import sys
 import time
@@ -29,6 +29,7 @@ from grammetarl import MBGCard, RuleIndex, TranslationVerifier, load_cards  # no
 from grammetarl.agent_env import GrammarFirstEnv  # noqa: E402
 from grammetarl.rewards import aggregate_reward  # noqa: E402
 from grammetarl.rewards.grammar_reward import grammar_reward  # noqa: E402
+from grammetarl.rewards.reliability import ReliabilityTable  # noqa: E402
 from grammetarl.tools import dictionary_lookup, grammar_rule_apply, grammar_rule_search  # noqa: E402
 from grammetarl.workspace import get_workspace_paths  # noqa: E402
 
@@ -150,6 +151,23 @@ FIXTURES: list[dict] = [
 ]
 
 
+LB_MARKERS = ("datt", "wou", "ech ", "si ", "hunn", "grouss", "kanner", "fir ", "mat ", "vum ", "net ")
+
+
+def sft_generations_look_luxembourgish(samples: list[dict]) -> list[bool]:
+    """Capability check on an SFT checkpoint, deliberately crude and auditable.
+
+    A warmup that echoes English or emits nothing gives every grammar rule -1.0 on every rollout, which
+    is zero advantage spread by construction; concluding "the reward has no signal" from such a policy
+    would be measuring an artifact. The floor is one common Luxembourgish function word per generation.
+    """
+    out = []
+    for x in samples:
+        gen = (x.get("gen") or "").lower()
+        out.append(sum(m in gen for m in LB_MARKERS) >= 1)
+    return out
+
+
 def write_fixture_cards(path: Path) -> int:
     """Write fixture cards THROUGH the real extractor normalizer, so the gates exercise the
     same prose-rejection / orientation / sentinel-cleanup code path that live extraction uses."""
@@ -180,7 +198,6 @@ def is_prose_pattern(value: str) -> bool:
     # Heuristic used in the audit: prose values contain bare word sequences.
     bare_words = re.findall(r"[A-Za-z]{3,}(?:\s+[A-Za-z]{3,}){1,}", value)
     return len(bare_words) > 0
-
 
 def main() -> int:
     ap = argparse.ArgumentParser()
@@ -481,62 +498,58 @@ def main() -> int:
          f"cards_with_applicability={cards_with_app}/{len(audit_cards)} "
          f"(verifier abstains on the rest)")
 
-    # G26 formal-layer defects: constraints that are provably dead (never matchable) or
-    # universal (match everything) are constant reward terms and must not sit in the reward path.
-    try:
-        from grammetarl.formal.card_analysis import analyze_cards, build_alphabet
-        from grammetarl.formal.regex_dfa import infer_level
+    # G26 reliability weighting: the grammar term must not treat every compiled constraint as an
+    # oracle. Weights come from the measured audit; unmeasured or coin-flip rules get weight 0.
+    rel_path = ws.root / "data" / "rules" / "reliability.json"
+    rel_table = ReliabilityTable.load(rel_path)
+    weights = [rel_table.weight(c.id) for c in audit_cards]
+    n_pos = sum(1 for w in weights if w > 0.0)
+    sanity_path = ws.root / "artifacts" / "audit" / "reward_sanity_recompiled.json"
+    sanity = json.loads(sanity_path.read_text("utf-8")) if sanity_path.exists() else None
+    improves = bool(sanity and sanity["false_penalty_rate_weighted"] < sanity["false_penalty_rate_unweighted"])
+    gate(
+        "G26 grammar reward is reliability-weighted, not oracle-assumed",
+        len(rel_table) > 0 and n_pos >= 5 and all(0.0 <= w <= 1.0 for w in weights) and improves,
+        f"rules_measured={len(rel_table)} weight>0={n_pos} max_w={max(weights):.2f} "
+        + (
+            f"false_penalty {sanity['false_penalty_rate_unweighted']:.1%} -> "
+            f"{sanity['false_penalty_rate_weighted']:.1%} on {sanity['pairs_scored']} human pairs"
+            if sanity
+            else "no reward_sanity artifact (run scripts/reward_sanity_check.py)"
+        ),
+    )
 
-        pair_pool = ws.root / "data" / "external" / "pairs_en_lb.jsonl"
-        alpha = build_alphabet([p for p in (pair_pool,) if p.exists()], max_chars=90)
-        from grammetarl.formal.admission import reward_active
-
-        fr = analyze_cards(audit_cards, alpha)
-        active, quarantined = reward_active(audit_cards, alpha)
-        in_reward = {q["card_id"] for q in quarantined} & {c.id for c in audit_cards}
-        hard = sum(1 for q in quarantined if "obligation unsatisfiable in SIGMA*" in q["reasons"])
-        formalizable = fr["cards_with_obligation"]
-        # The gate is about the reward PATH, not about the extraction being perfect: a provably
-        # defective card is acceptable only if it is quarantined and the quarantine is reported.
-        gate("G26 formal analysis: no provably unsatisfiable card in the reward path",
-             formalizable > 0 and hard == 0,
-             f"cards={len(audit_cards)} reward_active={len(active)} quarantined={len(quarantined)} "
-             f"unsatisfiable_in_reward={hard} formalizable_obligations={formalizable} "
-             f"dead_patterns={len(fr['cards_dead'])} "
-             f"universal={len(fr['cards_universal'])} "
-             f"conflicts={len(fr['pair_conflicts'])} alphabet={fr['alphabet_size']}. "
-             "An unsatisfiable card is an unavoidable penalty for every rollout that retrieves it.")
-    except Exception as exc:  # the formal layer must never break the rest of the audit
-        warn("G26 formal analysis ran", f"{type(exc).__name__}: {exc}")
-
-    # G27 kernel certificates: a certificate is only worth what its checker run is worth. The
-    # harness asserts lean's own exit code (never a pipe's) and reports pass/fail per case.
-    lean_candidates = [
-        __import__("os").environ.get("LEAN_BIN", ""),
-        str(ws.root / "tools" / "lean-4.15.0-linux" / "bin" / "lean"),
-        str(Path.home() / "tools" / "lean-4.15.0-linux" / "bin" / "lean"),
-    ]
-    lean_bin = next((c for c in lean_candidates if c and Path(c).exists()), None)
-    if lean_bin is None:
-        warn("G27 kernel certificates checked",
-             "no lean binary (set LEAN_BIN or install under tools/lean-*/bin/lean); "
-             "T2 verdicts are unverified Python claims until then")
-    else:
-        import subprocess
-
-        pilot = ws.root / "scripts" / "lean_pilot.py"
-        proc = subprocess.run(
-            [sys.executable, str(pilot), "--cards", str(args.cards),
-             "--pairs", str(ws.root / "data" / "external" / "pairs_en_lb.jsonl"),
-             "--max-chars", "90", "--max-claims", "8",
-             "--out", str(ws.root / "artifacts" / "lean_gate"), "--lean", lean_bin],
-            capture_output=True, text=True, timeout=1500,
+    # G27 two-sided verifier quality: agreement with correct translations AND discrimination on
+    # broken ones. A constraint that cannot fail scores perfect agreement while contributing a
+    # constant reward term, so agreement alone must never certify a rule.
+    qm, qm_sources = {}, []
+    for name in ("rule_quality_matrix.json", "rule_quality_conditional.json"):
+        qm_path = ws.root / "artifacts" / "audit" / name
+        if qm_path.exists():
+            qm_sources.append(name)
+            # later (stronger) artifacts may re-measure the same rule; keep the better verdict per rule
+            for cid, v in json.loads(qm_path.read_text("utf-8")).items():
+                prev = qm.get(cid)
+                if prev is None or bool(v.get("usable")) >= bool(prev.get("usable")):
+                    qm[cid] = v
+    if qm:
+        usable = [k for k, v in qm.items() if v.get("usable")]
+        vacuous = [k for k, v in qm.items() if v.get("discrimination", 0) < 0.2]
+        tauto = [k for k, v in qm.items() if v.get("predicate_restates_constraint")]
+        weak = [k for k, v in qm.items()
+                if not v.get("usable") and v.get("discrimination", 0) >= 0.2 and not v.get("predicate_restates_constraint")
+                and k not in vacuous]
+        gate(
+            "G27 at least one rule is agree>=.65, discriminates>=.5, and is not its own trigger",
+            len(usable) >= 1,
+            f"usable={len(usable)} vacuous(disc<.2)={len(vacuous)} "
+            f"tautological(predicate==constraint)={len(tauto)} weak(agreement/n)={len(weak)} "
+            f"| best agree={max((v.get('agreement', 0) for v in qm.values()), default=0):.2f} "
+            f"best disc={max((v.get('discrimination', 0) for v in qm.values()), default=0):.1%}",
         )
-        out = proc.stdout or ""
-        cases = next((l for l in out.splitlines() if l.startswith("lean_cases=")), "")
-        gate("G27 kernel certificates checked",
-             proc.returncode == 0 and "kernel_fail=0" in cases,
-             f"lean={lean_bin} {cases or 'no cases emitted'}")
+    else:
+        gate("G27 at least one rule is agree>=.65, discriminates>=.5, and is not its own trigger",
+             False, "run scripts/rule_quality_matrix.py first")
 
     # G20 split leakage: a rule id or an exact pair in both splits makes
     # "did the policy learn this rule?" unanswerable.
@@ -621,7 +634,476 @@ def main() -> int:
          f"chrF(correct_lb,ref)={chr_f_correct:.3f} "
          "-> _chr_f uses type counts and averages both sides, inflating cross-language scores")
 
+    # G28 P1 reward-side smoke: is the grammar reward a usable GRPO signal at all?
+    # Not a training run (verl is deliberately absent here). It samples policy rollouts, scores them
+    # with the reliability-weighted reward over rules certified usable by the quality matrix, and
+    # reports what decides whether an RL launch is worth its cost: how many groups have any advantage
+    # (GRPO is group-relative, so a zero-spread group is wasted compute), and how much reward the
+    # professional reference loses (measured rule error = the noise floor the policy gets rewarded for).
+    p1_runs = sorted((ROOT / "artifacts" / "p1").glob("reward_smoke*.json"),
+                     key=lambda p: p.stat().st_mtime)
+    p1_art = p1_runs[-1] if p1_runs else None
+    if p1_art is not None:
+        sm = json.loads(p1_art.read_text("utf-8"))
+        ok_g = int(sm.get("prompts", 0)) >= 12
+        ok_n = int(sm.get("rollouts_per_prompt", 0)) >= 2
+        ok_ref = float(sm.get("reference_penalized_rate", 1.0)) <= 0.30
+        ok_ab = float(sm.get("abstain_rollout_rate", 1.0)) < 1.0
+        gate("G28 P1 reward signal measurable on policy rollouts (groups, noise floor, abstention)",
+             ok_g and ok_n and ok_ref and ok_ab,
+             f"groups={sm.get('prompts')} rollouts/group={sm.get('rollouts_per_prompt')} "
+             f"reference_penalized_rate={sm.get('reference_penalized_rate')} "
+             f"abstain_rollout_rate={sm.get('abstain_rollout_rate')} "
+             f"policy_minus_reference={sm.get('policy_minus_reference')}")
+        if float(sm.get("nonzero_spread_rate", 0.0)) < 0.5:
+            warn("G28b most GRPO groups carry zero advantage for this reward",
+                 f"only {sm.get('nonzero_spread_rate'):.1%} of groups have a nonzero reward spread; the "
+                 f"rest give zero gradient. Measured 2026-11-27: raising certified-rule coverage does NOT "
+                 f"fix this (2->8 rules changed it by <=4.2pp on identical hypotheses); the levers are "
+                 f"rules mined from the policy's own errors and policy competence (SFT)")
+    else:
+        warn("G28 P1 reward signal measurable on policy rollouts",
+             "no artifacts/p1/reward_smoke*.json yet (run scripts/p1_reward_smoke.py)")
+
+    # G29 reward weight band. Both halves are measured findings, see the config comment: grammar must
+    # dominate the reference metric (else the contribution is vacuous), and the reference metric must
+    # survive (else the grammar term is farmable with content-free output).
+    rw_path = ROOT / "grammetarl" / "configs" / "reward" / "grammar_reward.yaml"
+    if rw_path.exists():
+        try:
+            rw = yaml.safe_load(rw_path.read_text("utf-8")).get("weights", {})
+        except Exception as exc:
+            rw = {}
+            gate("G29 reward weights inside the measured band", False, f"unparsable config: {exc}")
+        if rw:
+            wg, wm, wt = float(rw.get("grammar", 0)), float(rw.get("mt", 0)), float(rw.get("tool", 0))
+            gate("G29 reward weights inside the measured band (grammar>mt AND mt+tool>0)",
+                 wg > wm and (wm + wt) > 0.0 and wg > 0.0,
+                 f"grammar={wg} mt={wm} tool={wt} -> grammar>mt {wg > wm}, "
+                 f"mt+tool={wm + wt:.2f} (must stay >0: a grammar-only reward is farmable)")
+    else:
+        warn("G29 reward weights inside the measured band", f"missing {rw_path}")
+
+    # G32: is the CANDIDATE pipeline producing anything reward-ready? Measured by
+    # scripts/screen_concordance.py: agreement (both halves) AND decisive pairs AND concordance AND a
+    # placebo-corrected margin (the alignment proxy is lexical, so its null is the candidate's own
+    # placebo band, not 0.5 - placebos measured 0.14-0.83 concordant). Measured state: 0 of 46.
+    for cand_screen in ("artifacts/p1/concordance_screen_cue6.json",
+                        "artifacts/p1/concordance_screen_cue6_partial.json"):
+        path = ROOT / cand_screen
+        if not path.exists():
+            continue
+        try:
+            scr = json.loads(path.read_text("utf-8"))
+        except Exception as exc:
+            warn("G32 candidate constraints screened by placebo-corrected concordance",
+                 f"unparsable {cand_screen}: {exc}")
+            break
+        rows = scr.get("candidates", [])
+        good = [r for r in rows if r.get("status") == "interesting"]
+        beat = [r for r in rows if (r.get("placebo_p") or 1.0) <= 0.05
+                and (r.get("placebo_gap") or 0.0) >= 0.1 and r.get("concordance", 0) >= 0.5]
+        anti = [r["name"] for r in rows
+                if (r.get("placebo_p") or 1.0) <= 0.05 and (r.get("placebo_gap") or 0.0) <= -0.1]
+        thin = [r for r in beat if r["decisive_pairs"] < 10]
+        div0 = [r for r in rows if r["applicable_groups"] >= 5 and r["diversity_rate"] == 0.0]
+        detail = (f"{len(rows)} candidates screened from {cand_screen} "
+                  f"({scr.get('groups')} groups, {scr.get('hypotheses')} hypotheses, "
+                  f"{scr.get('rollouts_per_group')} rollouts/group): "
+                  f"clear ALL axes = {len(good)} {[r['name'] for r in good][:6]}; "
+                  f"beat their placebo in the RIGHT direction = {len(beat)} "
+                  f"{[(r['name'], r['decisive_pairs'], r['concordance'], r['placebo_pooled_concordance']) for r in beat][:5]}; "
+                  f"of those, {len(thin)} are below the 10-decisive-pair floor; "
+                  f"significantly ANTI-aligned = {len(anti)} {anti[:4]}; "
+                  f"{len(div0)} candidates have diversity_rate 0.00 on >=5 applicable groups, i.e. their "
+                  f"verdicts NEVER distinguish two rollouts and no corpus can alignment-test them "
+                  f"(decisive pairs scale as applicable_groups x diversity_rate x k(k-1)/2). "
+                  f"Read evidence 16.4: at 5-12 decisive pairs the sign of this axis is not stable across "
+                  f"corpora, so a single screen is a hypothesis, not a selection")
+        if not good:
+            warn("G32 candidate constraints screened by placebo-corrected concordance", detail)
+        else:
+            gate("G32 candidate constraints screened by placebo-corrected concordance", True, detail)
+        break
+
+    # G30 per-rule reward usefulness, measured on policy rollouts (scripts/p1_signal_by_rule.py).
+    # Two measured facts behind it: (a) three certified rules have a NEGATIVE policy-vs-reference
+    # violation gap, so in RL they push the policy away from professional usage; (b) advantage coverage
+    # on the stratified prompt set is 11.9% [5.2,25.0], and going from 2 to 8 certified rules moved it
+    # by at most +4.2pp on identical hypotheses - coverage is not the lever.
+    sig_path = ROOT / "artifacts/p1/signal_condv3_stratified.json"
+    if sig_path.exists():
+        try:
+            sig = json.loads(sig_path.read_text("utf-8"))
+        except Exception as exc:
+            sig = {}
+            gate("G30 per-rule reward usefulness measured", False, f"unparsable: {exc}")
+        if sig:
+            al = sig.get("alignment") or {}
+            dec = int(al.get("concordant", 0)) + int(al.get("discordant", 0))
+            crate = float(al.get("concordant_rate") or 0.0)
+            # G31: spread is not the objective; direction is. Concordance compares, for every
+            # within-group rollout pair whose rewards differ, whether the higher-reward rollout is also
+            # the one lexically closer to the professional reference. Measured on 42 stratified groups x 3
+            # rollouts (2 vs 8, 20%) and on 80 card-independent groups x 3 (6 vs 3, 66.7%): the point
+            # estimate flips sign with the prompt set and neither rejects the 0.5 null, so this gate
+            # records that the direction of the reward gradient is NOT ESTABLISHED at this budget.
+            gate("G31 reward gradient is reference-aligned (concordance>=0.5, decisive pairs>=10)",
+                 dec >= 10 and crate >= 0.5,
+                 f"concordant={al.get('concordant')} discordant={al.get('discordant')} rate={crate:.1%} "
+                 f"CI={al.get('concordant_rate_ci95')} p_vs_0.5={al.get('concordant_p_vs_0.5')}; "
+                 f"ties: reward={al.get('tie_reward')} "
+                 f"similarity={al.get('tie_similarity')} both={al.get('tie_both')}. The rules are blind on "
+                 f"most pairs (see verifier_coverage), and where they fire the direction is inside the "
+                 f"noise (the same rules score 20% stratified vs 67% unbiased), so this cue set cannot be "
+                 f"the whole reward term (weight band enforced by G29) and the alignment axis needs ~10x "
+                 f"more decisive pairs to be called anything")
+            neg = [r["rule_id"] for r in sig.get("per_rule", []) if (r.get("gap") or 0.0) < -0.05]
+            pos = [r["rule_id"] for r in sig.get("per_rule", []) if (r.get("gap") or 0.0) > 0.05]
+            gate("G30 at least one reward rule separates the policy from professional usage (gap>0.05)",
+                 bool(pos),
+                 f"positive gap (can teach): {pos}; NEGATIVE gap (penalises professionals harder than "
+                 f"the policy, noise for RL): {neg}")
+            rate = sig.get("nonzero_spread_rate")
+            if rate is None:
+                warn("G30b advantage coverage on the stratified prompt set",
+                     f"not measurable: the signal artifact reports spread=None "
+                     f"({sig.get('spread_undefined', 'fewer than 2 rollouts per group')})")
+            elif float(rate) < 0.3:
+                rate = float(rate)
+                dv = sig.get("rollout_diversity", {})
+                cov = sig.get("verifier_coverage", {})
+                al0 = sig.get("alignment") or {}
+                warn("G30b advantage coverage on the stratified prompt set",
+                     f"{rate:.1%} of {sig.get('groups')} groups carry a nonzero advantage; rollout text "
+                     f"itself varies (distinct/group={dv.get('mean_distinct_hypotheses_per_group')}, "
+                     f"greedy-vs-sampled similarity={dv.get('mean_similarity_rollout0_vs_rest')}, "
+                     f"CI={sig.get('nonzero_spread_rate_ci95')}; rollouts reaching at least one verdict: "
+                     f"{cov.get('coverage_rate')}; of the pairs the verifier COULD judge, "
+                     f"{al0.get('identical_verdict_pair_rate')} receive an identical verdict vector and "
+                     f"{al0.get('pairs_no_verdict_on_either_side')} of {al0.get('pairs_total')} pairs have "
+                     f"no verdict on either side), so the gap is in what the rules look at, not in output "
+                     f"diversity")
+    else:
+        warn("G30 per-rule reward usefulness measured",
+             "no artifacts/p1/signal_condv3_stratified.json yet "
+             "(run scripts/p1_signal_by_rule.py --rollout-log <stratified log>)")
+
+    # G33: SFT warmup. The saturation finding (unbiased advantage coverage 6.2% with a competent
+    # generalist; gibberish smaller models score -1.0 everywhere) says the reward regime depends on the
+    # POLICY, so the warmup is a measured prerequisite, and its checkpoint must at least produce
+    # Luxembourgish: an adapter that echoes English gives every rule -1.0 and zero spread by construction.
+    sft_metrics = ROOT / "artifacts" / "sft" / "sft_condv3_metrics.json"
+    if sft_metrics.exists():
+        sm = json.loads(sft_metrics.read_text(encoding="utf-8"))
+        samples = sm.get("sample_generations", [])
+        lb_ok = sum(1 for hit in sft_generations_look_luxembourgish(samples) if hit)
+        tr = sm.get("train", {})
+        detail = (f"base={sm.get('base_model', '?')} rows={sm.get('dataset', {}).get('train_rows')} "
+                  f"steps={tr.get('steps')} loss {tr.get('loss_first25')} -> {tr.get('loss_last25')} "
+                  f"valid_NLL={sm.get('valid_nll')} trainable={sm.get('lora', {}).get('trainable_params')} "
+                  f"lr={tr.get('lr')} seed={tr.get('seed')} rows_hash={sm.get('dataset', {}).get('train_hash')}; "
+                  f"sample generations containing Luxembourgish markers: {lb_ok}/{len(samples)}")
+        if lb_ok < max(1, len(samples) // 2):
+            gate("G33 SFT warmup produces a Luxembourgish policy", False,
+                 detail + " - the adapter is not producing Luxembourgish, so it is not a policy and "
+                          "re-scoring the reward on it would be measuring an artifact")
+        else:
+            sft_smoke = ROOT / "artifacts" / "p1" / "reward_smoke_localsft_breadth80.json"
+            base_smoke = ROOT / "artifacts" / "p1" / "reward_smoke_localbase_breadth80.json"
+            extra = ""
+            if sft_smoke.exists() and base_smoke.exists():
+                A0 = json.loads(base_smoke.read_text(encoding="utf-8"))
+                B0 = json.loads(sft_smoke.read_text(encoding="utf-8"))
+                extra = (f" | re-scored on 80 identical prompts (same 4-bit stack): advantage coverage "
+                         f"{A0.get('nonzero_spread_rate'):.1%} -> {B0.get('nonzero_spread_rate'):.1%}, "
+                         f"policy-minus-reference {A0.get('policy_minus_reference'):+.3f} -> "
+                         f"{B0.get('policy_minus_reference'):+.3f}. Imitation REMOVED the deviations the "
+                         f"cue rules could catch, so the warmup lowered signal density (evidence 16.8)")
+            warn("G33 SFT warmup recorded; advantage coverage and G31 must be re-measured on it",
+                 detail + " - the cue rules are saturated on the un-warmed generalist (coverage 6.2%, "
+                          "cue-rule diversity_rate 0.00); the warmed policy has now been re-scored and "
+                          "coverage did NOT improve" + extra)
+    else:
+        warn("G33 SFT warmup recorded",
+             "no artifacts/sft/sft_condv3_metrics.json: saturation of the certified cue rules on a "
+             "competent policy is the measured blocker (G30b), and warming on the gated labels "
+             "(scripts/sft_warmup.py) is the empirical path to a regime where they bite")
+
+    # G35: the axis the certification protocol cannot see for CUE rules - missed applicability. Agreement
+    # is measured only where the cue already fired, and discrimination is vacuous for cue rules, so nothing
+    # in G27/G28 says how often a certified rule goes blind on a real phenomenon instance. Measured on the
+    # CC0 pool with scripts/cue_recall_probe.py: rule-union upper bounds of 0.23 (possessive), 0.25
+    # (without), 0.38 (than, comparative evidence frame), 0.53 (cond_if), 0.63 (comparative, every_each),
+    # 0.64 (negation_not), 0.71 (comp_that).
+    recall_path = ROOT / "artifacts" / "audit" / "cue_recall_condv3.json"
+    if recall_path.exists():
+        rc = json.loads(recall_path.read_text(encoding="utf-8"))
+        best: dict[str, dict] = {}
+        for r in rc.get("constraints", []):
+            if r.get("scope") == "constraint" or "error" in r:
+                continue
+            best[r["rule_id"]] = r
+        for r in rc.get("constraints", []):
+            if r.get("scope") == "constraint" and r["rule_id"] not in best and "error" not in r:
+                best[r["rule_id"]] = r
+        vals = [(r["rule_id"], r["missed_applicability_rate"], r["cue_and_form"], r["form_without_cue"])
+                for r in best.values() if r.get("missed_applicability_rate") is not None]
+        worst = max(vals, key=lambda x: x[1]) if vals else None
+        detail = (f"{len(vals)} certified rules, missed-applicability UPPER bounds (rule-union scope): "
+                  + ", ".join(f"{rid} {v:.2f}" for rid, v, _, _ in sorted(vals, key=lambda x: -x[1]))
+                  + (f"; worst {worst[0]}: {worst[3]} pairs where the professional reference realises the "
+                     f"target form while the source cue is absent, vs {worst[2]} where both hold"
+                     if worst else ""))
+        warn("G35 cue-based applicability has measured blind spots (missed applicability)",
+             detail + " - these are upper bounds (a reference form can be homophonous: wéi = 'than' AND "
+                      "'how', so evidence frames are supplied for the worst offenders and samples are "
+                      "printed for audit). Read next to G30b: most of the low coverage is applicability "
+                      "recall, not policy competence, and closing it needs more than more cue words "
+                      "(evidence 17)")
+    else:
+        warn("G35 cue-based applicability has measured blind spots (missed applicability)",
+             "not measured yet: run scripts/cue_recall_probe.py --quality <three-axis matrix> "
+             "--evidence-patterns data/rules/cue_recall_evidence.json")
+
+    # G34: does a per-rule gap survive a change of serving stack on the SAME prompts? Measured on 80
+    # identical prompts (fingerprint-checked) for Ollama GGUF gemma3:12b vs HF gemma-3-12b-it 4-bit:
+    # applicability per rule was identical (54/15/9/6/3/3/3), coverage identical (31.2%), but only 5 of 7
+    # rule gaps kept their sign and the largest move was +0.333. The asymmetry is the finding: 0 of 2
+    # POSITIVE gaps replicated (possessive +0.093 -> 0.000, every_each +0.333 -> 0.000) while 2 of 2
+    # NEGATIVE gaps did (-0.400 both for negation_not; comparative -0.167 vs -0.333).
+    rep_path = ROOT / "artifacts" / "p1" / "stack_replication_breadth80.json"
+    if rep_path.exists():
+        rep = json.loads(rep_path.read_text(encoding="utf-8"))
+        asym = rep.get("asymmetry", {})
+        detail = (f"{rep.get('a', {}).get('label')} vs {rep.get('b', {}).get('label')} on the same prompts "
+                  f"(fingerprint match: {rep.get('prompts_identical')}), verifier coverage delta "
+                  f"{rep.get('coverage_delta', 0.0):+.3f}, per-rule applicability identical: "
+                  f"{rep.get('applicability_identical_per_rule')}; gap sign agreement "
+                  f"{rep.get('gap_sign_agreement')}/{rep.get('n_rules')}, max |gap delta| "
+                  f"{rep.get('max_abs_gap_delta'):.3f}; POSITIVE gaps that replicate: "
+                  f"{asym.get('positive_gap_rules_replicating')}/{asym.get('positive_gap_rules_total')}, "
+                  f"NEGATIVE gaps that replicate: "
+                  f"{asym.get('negative_gap_rules_replicating')}/{asym.get('negative_gap_rules_total')}. "
+                  f"A rule's 'I can teach this' verdict is instance-specific; its "
+                  f"'I penalise professionals' verdict is a property of the rule against the references")
+        if not rep.get("prompts_identical"):
+            gate("G34 per-rule gaps replicate across serving stacks", False,
+                 detail + " - the two artifacts are not on the same prompt set, so the comparison proves "
+                          "nothing (this is the confound that produced the fake 29.2% -> 16.7% regression)")
+        elif (asym.get("positive_gap_rules_total") or 0) > 0 and not asym.get("positive_gap_rules_replicating"):
+            warn("G34 per-rule gaps replicate across serving stacks",
+                 detail + " -> no rule may be selected FOR TRAINING by a single-instance positive gap; "
+                          "anti-professional exclusion (G30) is the part that replicates")
+        else:
+            gate("G34 per-rule gaps replicate across serving stacks", True, detail)
+    else:
+        warn("G34 per-rule gaps replicate across serving stacks",
+             "every per-rule gap so far comes from ONE serving of ONE model. Run "
+             "scripts/stack_replication.py --a <signal A> --b <signal B> on a same-prompt second stack "
+             "before ranking rules by gap (measured on the one pair we do have: 0/2 positive gaps "
+             "replicated, 2/2 negative ones did)")
+
     # report ----------------------------------------------------------------------
+    # --- G36: structural (POS-lite) rules, and the one-sidedness enforcement ---------
+    art = ROOT / "artifacts" / "audit" / "rule_quality_poslite_merged.json"
+    if not art.exists():
+        warn("G36 structural-rule admission",
+             "no POS-lite quality artifact: run scripts/p3_lite_probe.py --discriminate N then "
+             "scripts/make_poslite_cards.py and scripts/make_poslite_quality.py")
+    else:
+        d = json.loads(art.read_text(encoding="utf-8"))
+        struct = {k: v for k, v in d.items() if isinstance(v, dict) and v.get("kind") == "pos_conditional"}
+        usable = [k for k, v in struct.items() if v.get("usable")]
+        prov = [k for k, v in struct.items()
+                if v.get("usable") and v.get("ci_crosses_bar")]
+        detail = "; ".join(
+            f"{k} agr(fit/hold/verifier)="
+            f"{v['agreement_fit']:.2f}/{v['agreement_heldout']:.2f}/{v['agreement_via_verifier']:.2f} "
+            f"move_disc={v['discrimination']} {v['discrimination_ci95']} n={v['discrimination_trials']}"
+            for k, v in sorted(struct.items()))
+        if usable:
+            note = " (PROVISIONAL: movement-discrimination CI straddles the 0.5 bar)" if prov else ""
+            warn("G36 structural-rule admission",
+                 f"{len(usable)} of {len(struct)} structural rules certified "
+                 f"({', '.join(usable)}){note} - but note: certification is not punishability. "
+                 f"The certified V1 rule violated 0 policies AND 0 professional references on the "
+                 f"80-prompt unbiased set, so its punitive signal there is exactly zero "
+                 f"({detail})")
+        else:
+            warn("G36 structural-rule admission", f"0 of {len(struct)} structural rules certified ({detail})")
+
+    # behavioural guard: the fix that retracted a 21.2% coverage artifact must stay in place
+    try:
+
+        card = MBGCard.model_validate({
+            "id": "GATE_pos_one_sided", "language": "lb",
+            "statement": "gate probe: a declarative clause does not open with its finite verb",
+            "rule_status": "categorical", "operation_type": "reorder", "scope": "clauses",
+            "confidence": 1.0, "phenomenon_tags": ["word_order"],
+            "trigger_conditions": [], "applicability": [],
+            "output_constraints": [{
+                "kind": "pos_conditional", "level": "any", "negate": True,
+                "source_pattern": r"^(?!.*[?]).*", "values": [r"^[^\s]+/FINITE\b"],
+                "requires_tags": ["FINITE"], "description": "gate probe"}],
+            "examples": [],
+            "source": {"source_id": "GATE", "page_start": 0, "page_end": 0,
+                       "section_title": "gate probe", "excerpt": "gate probe"}})
+        r = TranslationVerifier().verify("He is here.", "Hien ass hei.", [card]).results[0]
+        gate("G36b positional exclusion stays one-sided",
+             r.verdict not in ("satisfied", "violated"),
+             f"absence of the forbidden order => verdict={r.verdict!r}, vacuous={r.vacuous} "
+             f"(an exclusion can penalise, it cannot certify). Guard against a measured artifact: "
+             f"while this was decisive, a card that violated 0 policies and 0 references raised "
+             f"advantage coverage 5.0% -> 21.2% by separating 'certified' from 'not looked at'")
+    except Exception as exc:  # noqa: BLE001
+        gate("G36b positional exclusion stays one-sided", False, f"probe could not run: {exc}")
+
+    # --- G37: does a structural card BITE when the structural error actually exists? ----------
+    bite = ROOT / "artifacts" / "audit" / "structural_bite_probe.json"
+    if not bite.exists():
+        warn("G37 structural cards detect the errors they claim",
+             "no bite-rate artifact: run scripts/structural_bite_probe.py (inject the order error by "
+             "MOVEMENT into real hypotheses and measure how often the card flags it)")
+    else:
+        b = json.loads(bite.read_text(encoding="utf-8"))
+        rows = [(k, v) for k, v in (b.get("cards") or {}).items()]
+        good = [(k, v) for k, v in rows
+                if v.get("bite_rate", 0) >= 0.8 and v.get("false_bite_rate", 1) <= 0.1]
+        detail = "; ".join(f"{k} bite={v.get('bite_rate')} (n={v.get('perturbations')}) "
+                           f"false_bite_on_references={v.get('false_bite_rate')} "
+                           f"(n={v.get('ref_governed')})" for k, v in sorted(rows))
+        gate("G37 structural cards detect the errors they claim", bool(good),
+             (f"{len(good)} of {len(rows)} structural cards bite on injected errors with a low "
+              f"false-penalty floor [{detail}]. Consequence for the reward: the zero RL signal is NOT "
+              f"a broken detector - the policy simply never makes this error - so the route to signal "
+              f"is an error model (weaker policy, or structure-error negatives for SFT/DPO-style "
+              f"pairs), not more grammar. Lexicon: {b.get('lexicon')}")
+             if good else f"no structural card reaches bite>=0.8 with false_bite<=0.1 [{detail}]")
+
+    # --- G38: which usable rules can teach this policy anything? ------------------------------
+    teach = ROOT / "artifacts" / "audit" / "rule_teachability_table.json"
+    if not teach.exists():
+        warn("G38 reward rules carry a measured differential error rate",
+             "no teachability artifact: run scripts/rule_teachability_table.py (policy-vs-reference "
+             "violation rates per usable rule, strata separated, Fisher tests at prompt level)")
+    else:
+        t = json.loads(teach.read_text(encoding="utf-8"))
+        summ = t.get("summary", {})
+        rules = t.get("rules", {})
+        sig = [k for k, v in rules.items()
+               if v.get("headline", {}).get("verdict", "").startswith("TEACHABLE")
+               and v["headline"].get("fisher_p_prompt_level", 1.0) < 0.05]
+        detail = "; ".join(
+            f"{k}: policy {v['headline']['policy']['violated']}/{v['headline']['policy']['governed']}"
+            f" vs ref {v['headline']['reference']['violated']}/{v['headline']['reference']['governed']}"
+            f" gap {v['headline']['gap']:+.3f} p={v['headline']['fisher_p_prompt_level']}"
+            for k, v in sorted(rules.items()))
+        sig_msg = (f"{len(sig)} reach prompt-level significance" if sig
+                   else "NONE reaches prompt-level significance")
+        warn("G38 reward rules carry a measured differential error rate",
+             f"{len(summ.get('teachable', []))} of {summ.get('rules_measured', 0)} usable rules show a "
+             f"positive policy-vs-reference gap on CARD-INDEPENDENT prompts, and "
+             f"{sig_msg}. The structural card is verifier-only (0 violations in "
+             f"~2,000 governed hypotheses): the detector works (G37) but neither the policy nor the "
+             f"professionals commit the error, so there is no gradient to collect. Per-log counts are "
+             f"recorded because a pooled n=23 can be three samples per stack ({detail})")
+
+    # --- G39: is there a grammar-defined pairwise-negative asset? -----------------------------
+    gp = ROOT / "artifacts" / "audit" / "grammar_pairs.json"
+    if not gp.exists():
+        warn("G39 grammar-defined pairwise negatives exist and are verified on both sides",
+             "no pairwise artifact: run scripts/make_structure_negatives.py (the policy does not make "
+             "these errors, so GRPO groups carry no error mass; pairwise negatives come from MOVEMENT)")
+    else:
+        g = json.loads(gp.read_text(encoding="utf-8"))
+        cards = g.get("cards", {})
+        good = [(k, v) for k, v in cards.items()
+                if v.get("pairs", 0) >= 200 and v.get("pair_admission_rate", 0) >= 0.5]
+        det = "; ".join(f"{k}: pairs={v.get('pairs')} admission={v.get('pair_admission_rate')} "
+                        f"chosen_certified_unknown={v.get('chosen_certified_unknown', 0)} "
+                        f"chosen_certified_satisfied={v.get('chosen_certified_satisfied', 0)}"
+                        for k, v in sorted(cards.items()))
+        gate("G39 grammar-defined pairwise negatives exist and are verified on both sides", bool(good),
+             (f"{len(good)} card(s) ship >=200 pairs at >=50% admission [{det}]. The unknown-vs-"
+              f"satisfied split is printed on purpose: an exclusion card CANNOT certify its chosen "
+              f"side (one-sided evidence), so those pairs are valid by contrast only, and that must "
+              f"be visible to anyone using them for DPO. Lexicon: {g.get('lexicon')}")
+             if good else f"no card reaches 200 pairs at 50% admission [{det}]")
+
+    # --- G40: are the pairwise negatives GRAMMAR-specific, or just unnatural word order? ------
+    plc = ROOT / "artifacts" / "audit" / "pairwise_placebo_control.json"
+    if not plc.exists():
+        warn("G40 pairwise negatives beat a word-order placebo",
+             "no placebo-control artifact: run scripts/pairwise_placebo_control.py (a likelihood "
+             "margin over a moved word is ALSO what any permutation produces)")
+    else:
+        d = json.loads(plc.read_text(encoding="utf-8"))
+        stacks = d.get("stacks", {})
+        det = "; ".join(
+            f"{k}: error {v['margins']['error']['mean_margin']:+.1f} nats vs placebo "
+            f"{v['margins']['placebo']['mean_margin']:+.1f} (delta {v['error_minus_placebo_nats']:+.1f}), "
+            f"placebo flagged {v['verifier_flag_rate']['placebo']*100:.1f}%"
+            for k, v in sorted(stacks.items()))
+        best = max((v.get("error_minus_placebo_nats", -1e9) for v in stacks.values()), default=-1e9)
+        warn("G40 pairwise negatives beat a word-order placebo",
+             f"delta(error - placebo) = {best:+.1f} nats across {len(stacks)} stack(s) [{det}]. "
+             f"A random permutation of the same words is rejected HARDER than the grammatical error "
+             f"while the card fires on only ~10% of permutations, so a DPO gradient on these pairs "
+             f"would mostly teach generic word-order fluency, NOT the rule. The pairwise route is "
+             f"therefore CLOSED under this criterion for this card - measured before spending GPU "
+             f"hours on training, which is why no DPO run is reported (the smoke already showed "
+             f"reference pair accuracy 0.999: no headroom).")
+
+    # --- G41/G42: the formal layer (was G26/G27 on the p6 branch; renumbered after the merge,
+    # because main uses G26 for reliability weighting and G27 for the three-axis quality gate).
+    # These are the only gates in this harness whose verdicts do NOT depend on sampling.
+    try:
+        from grammetarl.formal.admission import reward_active
+        from grammetarl.formal.card_analysis import analyze_cards, build_alphabet
+    except Exception as exc:
+        warn("G41 formal layer present and runnable", f"formal layer unavailable: {exc}")
+    else:
+        try:
+            pair_pool = ws.root / "data" / "external" / "pairs_en_lb.jsonl"
+            alpha = build_alphabet([p for p in (pair_pool,) if p.exists()], max_chars=90)
+            fr = analyze_cards(audit_cards, alpha)
+            active, quarantined = reward_active(audit_cards, alpha)
+            hard = sum(1 for q in quarantined
+                       if "obligation unsatisfiable in SIGMA*" in q["reasons"])
+            gate("G41 formal analysis: no provably unsatisfiable card in the reward path",
+                 fr["cards_with_obligation"] > 0 and hard == 0,
+                 f"cards={len(audit_cards)} reward_active={len(active)} "
+                 f"quarantined={len(quarantined)} unsatisfiable_in_reward={hard} "
+                 f"formalizable_obligations={fr['cards_with_obligation']} "
+                 f"dead={len(fr['cards_dead'])} universal={len(fr['cards_universal'])} "
+                 f"conflicts={len(fr['pair_conflicts'])} alphabet={fr['alphabet_size']}. "
+                 "An unsatisfiable card is an unavoidable penalty for every rollout that "
+                 "retrieves it; this verdict is decidable, not sampled.")
+        except Exception as exc:
+            warn("G41 formal analysis ran", f"{type(exc).__name__}: {exc}")
+
+        lean_bin = next((c for c in [__import__("os").environ.get("LEAN_BIN", ""),
+                                     str(Path.home() / "tools/lean-4.15.0-linux/bin/lean")]
+                         if c and Path(c).exists()), None)
+        if lean_bin is None:
+            warn("G42 kernel certificates checked by lean",
+                 "no lean binary (set LEAN_BIN); formal verdicts are unverified Python claims")
+        else:
+            import subprocess
+            proc = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "lean_pilot.py"),
+                 "--cards", str(args.cards),
+                 "--pairs", str(ws.root / "data" / "external" / "pairs_en_lb.jsonl"),
+                 "--max-chars", "90", "--max-claims", "8",
+                 "--out", str(ws.root / "artifacts" / "lean_gate"), "--lean", lean_bin],
+                capture_output=True, text=True, timeout=1500)
+            cases = next((l for l in (proc.stdout or "").splitlines()
+                          if l.startswith("lean_cases=")), "")
+            gate("G42 kernel certificates checked by lean",
+                 proc.returncode == 0 and "kernel_fail=0" in cases,
+                 f"lean={lean_bin} {cases or 'no cases emitted; check lean_pilot output'}")
+
     print("\n" + "=" * 78)
     print("P0 SMOKE TEST GATE TABLE")
     print("=" * 78)

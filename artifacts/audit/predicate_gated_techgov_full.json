@@ -1,0 +1,246 @@
+{
+  "mode": "predicate_gated",
+  "stats": {
+    "satisfied": 12489,
+    "violated": 21695,
+    "pairs_scanned": 8972,
+    "cards_with_predicates": 26,
+    "decided_checks": 34184
+  },
+  "violation_rate_on_human_translations": 0.6346536391294173,
+  "violation_rate_by_source": {
+    "techgov_lu_en": {
+      "applicable": 34184,
+      "satisfied": 12489,
+      "violated": 21695,
+      "violation_rate": 0.6346536391294173
+    }
+  },
+  "per_card": {
+    "LB_fb5d91622d69": {
+      "not_applicable": 4167
+    },
+    "LB_d121073f582e": {
+      "not_applicable": 6931,
+      "applicable": 2041,
+      "satisfied": 2041
+    },
+    "LB_ce9b853ce4ee": {
+      "not_applicable": 2981
+    },
+    "LB_9789dfb15623": {
+      "not_applicable": 8292,
+      "applicable": 680,
+      "satisfied": 629,
+      "violated": 51
+    },
+    "LB_2e47463db059": {
+      "not_applicable": 8632,
+      "applicable": 340,
+      "satisfied": 110,
+      "violated": 230
+    },
+    "LB_473d56626cdb": {
+      "not_applicable": 6992,
+      "applicable": 1980,
+      "violated": 1833,
+      "satisfied": 147
+    },
+    "LB_9d86392ccf45": {
+      "not_applicable": 5722,
+      "applicable": 3250,
+      "violated": 2817,
+      "satisfied": 433
+    },
+    "LB_37643acfef1c": {
+      "not_applicable": 7720,
+      "applicable": 1252,
+      "violated": 1202,
+      "satisfied": 50
+    },
+    "LB_b6ca111c6511": {
+      "not_applicable": 6232,
+      "applicable": 2740,
+      "violated": 2468,
+      "satisfied": 272
+    },
+    "LB_34e781490e7b": {
+      "not_applicable": 4162,
+      "applicable": 4810,
+      "satisfied": 1823,
+      "violated": 2987
+    },
+    "LB_d24d2597cb78": {
+      "not_applicable": 7241,
+      "applicable": 1731,
+      "violated": 1726,
+      "satisfied": 5
+    },
+    "LB_e51077fe7961": {
+      "not_applicable": 7032,
+      "applicable": 1940,
+      "satisfied": 1548,
+      "violated": 392
+    },
+    "LB_27c64c1f7e4b": {
+      "not_applicable": 6979,
+      "applicable": 1993,
+      "satisfied": 1993
+    },
+    "LB_946a24dd25d6": {
+      "applicable": 1826,
+      "satisfied": 939,
+      "not_applicable": 7146,
+      "violated": 887
+    },
+    "LB_7ba71aa6e282": {
+      "not_applicable": 6732,
+      "applicable": 2240,
+      "violated": 1638,
+      "satisfied": 602
+    },
+    "LB_89efbbfdabf2": {
+      "not_applicable": 8544,
+      "applicable": 428,
+      "violated": 308,
+      "satisfied": 120
+    },
+    "LB_15af0fc3dca0": {
+      "not_applicable": 8881,
+      "applicable": 91,
+      "satisfied": 46,
+      "violated": 45
+    },
+    "LB_374581869ba8": {
+      "not_applicable": 8296,
+      "applicable": 676,
+      "satisfied": 676
+    },
+    "LB_f73c08e1e60c": {
+      "not_applicable": 7374,
+      "applicable": 1598,
+      "violated": 580,
+      "satisfied": 1018
+    },
+    "LB_353e50a17df4": {
+      "not_applicable": 7330,
+      "applicable": 1642,
+      "violated": 1626,
+      "satisfied": 16
+    },
+    "LB_55471d5dc4b4": {
+      "not_applicable": 8971,
+      "applicable": 1,
+      "satisfied": 1
+    },
+    "LB_2ebda66afe75": {
+      "not_applicable": 8939,
+      "applicable": 33,
+      "satisfied": 20,
+      "violated": 13
+    },
+    "LB_bf1449011785": {
+      "not_applicable": 8967,
+      "applicable": 5,
+      "violated": 5
+    },
+    "LB_0007": {
+      "applicable": 950,
+      "violated": 950,
+      "not_applicable": 2695
+    },
+    "LB_0009": {
+      "applicable": 1937,
+      "violated": 1937,
+      "not_applicable": 944
+    },
+    "LB_7eec267b5068": {
+      "not_applicable": 3588
+    }
+  },
+  "counter_examples": [
+    {
+      "card_id": "LB_37643acfef1c",
+      "statement": "The neuter singular definite article has distinct forms for Nominative/Accusative and Dative cases, each with full and reduced variants.",
+      "constraints": [
+        {
+          "kind": "must_include_regex",
+          "level": null,
+          "value": "^(dat|d')$",
+          "values": []
+        },
+        {
+          "kind": "must_include_regex",
+          "level": null,
+          "value": "^(deem|dem)$",
+          "values": []
+        }
+      ],
+      "en": "Artificial intelligence – a medium that has become an integral component of many people’s everyday lives. But how much can AI actually do already?",
+      "lb": "Kënschtlech Intelligenz: e Medium, dat bei ville Leit scho feste Bestanddeel vum Alldag ass, ma wéi wäit kann d’KI tatsächlech schonn agräifen?",
+      "messages": [
+        "trigger[target] \"(?:^|\\\\s)(dat|d'|deem|dem)(?=(?:$|\\\\s|[']))\" => 1 hit(s) [whole-string] negated=False",
+        "must_include_regex(^(dat|d')$) => 1 hit(s) [token-wise]",
+        "must_include_regex(^(deem|dem)$) => False [token-wise; anchored]"
+      ]
+    },
+    {
+      "card_id": "LB_7ba71aa6e282",
+      "statement": "When a dative preposition is followed by a masculine or neuter weak definite article 'dem', the article cliticizes to the preposition.",
+      "constraints": [
+        {
+          "kind": "must_include_any_regex",
+          "level": "token",
+          "value": null,
+          "values": [
+            "^mam$",
+            "^beim$",
+            "^um$"
+          ]
+        }
+      ],
+      "en": "Artificial intelligence – a medium that has become an integral component of many people’s everyday lives. But how much can AI actually do already?",
+      "lb": "Kënschtlech Intelligenz: e Medium, dat bei ville Leit scho feste Bestanddeel vum Alldag ass, ma wéi wäit kann d’KI tatsächlech schonn agräifen?",
+      "messages": [
+        "trigger[target] '\\\\b(mam|beim|am|zum|vum|um)\\\\b' => 1 hit(s) [whole-string] negated=False",
+        "must_include_any_regex(['^mam$', '^beim$', '^um$']) => 0 hits"
+      ]
+    },
+    {
+      "card_id": "LB_0007",
+      "statement": "The voiced plosive [g] occurs only in syllable onsets. In medial and final positions, it spirantizes into fricatives [ɕ, ʑ, ɣ, x].",
+      "constraints": [
+        {
+          "kind": "must_exclude_regex",
+          "level": "token",
+          "value": "(^|[^a-z])g([^a-z]|$)",
+          "values": []
+        }
+      ],
+      "en": "Be it at work, in art, or in private life: AI allows us to receive information through our electronic devices or to generate images. But how much control do we still have over our ",
+      "lb": "Sief et op der Aarbecht, an der Konscht oder am private Liewen. KI gëtt eis haut d’Méiglechkeet, iwwert eis elektronesch Geräter Informatiounen ze kréien oder Biller ze generéieren",
+      "messages": [
+        "trigger[target] '(?:^|(?<=\\\\s))(?!g)[^\\\\s]*g' => 1 hit(s) [whole-string] negated=False",
+        "must_exclude_regex((^|[^a-z])g([^a-z]|$)) => 1 violation(s)"
+      ]
+    },
+    {
+      "card_id": "LB_0009",
+      "statement": "Word-final [n] is deleted unless the following word begins with a vowel or the consonants [d, t, ts, n, h].",
+      "constraints": [
+        {
+          "kind": "must_exclude_regex",
+          "level": "phrase",
+          "value": "[a-z]n\\s+[bcfjklmpqrsuvwxyz]",
+          "values": []
+        }
+      ],
+      "en": "Be it at work, in art, or in private life: AI allows us to receive information through our electronic devices or to generate images. But how much control do we still have over our ",
+      "lb": "Sief et op der Aarbecht, an der Konscht oder am private Liewen. KI gëtt eis haut d’Méiglechkeet, iwwert eis elektronesch Geräter Informatiounen ze kréien oder Biller ze generéieren",
+      "messages": [
+        "trigger[target] '\\\\b\\\\w*n\\\\b' => 6 hit(s) [whole-string] negated=False",
+        "must_exclude_regex([a-z]n\\s+[bcfjklmpqrsuvwxyz]) => 1 violation(s)"
+      ]
+    }
+  ]
+}

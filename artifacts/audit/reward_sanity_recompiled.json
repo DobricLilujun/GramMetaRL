@@ -1,0 +1,17 @@
+{
+  "cards": "data/rules/mbg_cards_recompiled.jsonl",
+  "reliability": "data/rules/reliability_recompiled.json",
+  "require_applicability": false,
+  "pairs_scored": 359,
+  "pairs_no_verdict": 125,
+  "false_penalty_rate_unweighted": 0.5292479108635098,
+  "false_penalty_rate_weighted": 0.25069637883008355,
+  "mean_reward_unweighted": -0.13370473537604458,
+  "mean_reward_weighted": 0.1871952788349649,
+  "sign_flips": {
+    "weighting_removed_penalty": 102,
+    "magnitude_only": 34,
+    "weighting_added_penalty": 2
+  },
+  "rules_with_weight_gt0": 11
+}

@@ -1,0 +1,150 @@
+{
+ "rollout_log": "artifacts/p1/rollouts_gemma3_12b_strat.jsonl",
+ "rules_scored": [
+  "LB_946a24dd25d6",
+  "LB_9789dfb15623",
+  "LB_MIN01_comp_that",
+  "LB_MIN02_cond_if",
+  "LB_MIN03_every_each",
+  "LB_MIN04_negation_not",
+  "LB_MIN05_than",
+  "LB_MIN06_without"
+ ],
+ "groups": 42,
+ "prompt_fingerprint": "sha1:75b38d8a5fbaecc2:42",
+ "groups_nonzero_spread": 5,
+ "nonzero_spread_rate": 0.11904761904761904,
+ "nonzero_spread_rate_ci95": [
+  0.052,
+  0.25
+ ],
+ "rollout_diversity": {
+  "groups": 42,
+  "mean_distinct_hypotheses_per_group": 2.929,
+  "groups_all_rollouts_identical": 1,
+  "mean_similarity_rollout0_vs_rest": 0.812
+ },
+ "per_rule": [
+  {
+   "rule_id": "LB_MIN04_negation_not",
+   "policy_decided": 30,
+   "policy_violated_rate": 0.0,
+   "ref_decided": 30,
+   "ref_violated_rate": 0.1,
+   "gap": -0.1,
+   "creates_group_spread": 0,
+   "align_concordant": 0,
+   "align_discordant": 0,
+   "align_tie_similarity": 0
+  },
+  {
+   "rule_id": "LB_946a24dd25d6",
+   "policy_decided": 27,
+   "policy_violated_rate": 0.07407407407407407,
+   "ref_decided": 27,
+   "ref_violated_rate": 0.1111111111111111,
+   "gap": -0.037037037037037035,
+   "creates_group_spread": 1,
+   "align_concordant": 0,
+   "align_discordant": 2,
+   "align_tie_similarity": 0
+  },
+  {
+   "rule_id": "LB_9789dfb15623",
+   "policy_decided": 21,
+   "policy_violated_rate": 0.0,
+   "ref_decided": 21,
+   "ref_violated_rate": 0.0,
+   "gap": 0.0,
+   "creates_group_spread": 0,
+   "align_concordant": 0,
+   "align_discordant": 0,
+   "align_tie_similarity": 0
+  },
+  {
+   "rule_id": "LB_MIN01_comp_that",
+   "policy_decided": 18,
+   "policy_violated_rate": 0.05555555555555555,
+   "ref_decided": 18,
+   "ref_violated_rate": 0.0,
+   "gap": 0.05555555555555555,
+   "creates_group_spread": 1,
+   "align_concordant": 0,
+   "align_discordant": 2,
+   "align_tie_similarity": 0
+  },
+  {
+   "rule_id": "LB_MIN02_cond_if",
+   "policy_decided": 18,
+   "policy_violated_rate": 0.6111111111111112,
+   "ref_decided": 18,
+   "ref_violated_rate": 0.16666666666666666,
+   "gap": 0.44444444444444453,
+   "creates_group_spread": 1,
+   "align_concordant": 1,
+   "align_discordant": 1,
+   "align_tie_similarity": 0
+  },
+  {
+   "rule_id": "LB_MIN03_every_each",
+   "policy_decided": 18,
+   "policy_violated_rate": 0.3888888888888889,
+   "ref_decided": 18,
+   "ref_violated_rate": 0.3333333333333333,
+   "gap": 0.05555555555555558,
+   "creates_group_spread": 1,
+   "align_concordant": 0,
+   "align_discordant": 2,
+   "align_tie_similarity": 0
+  },
+  {
+   "rule_id": "LB_MIN05_than",
+   "policy_decided": 18,
+   "policy_violated_rate": 0.16666666666666666,
+   "ref_decided": 18,
+   "ref_violated_rate": 0.16666666666666666,
+   "gap": 0.0,
+   "creates_group_spread": 0,
+   "align_concordant": 0,
+   "align_discordant": 0,
+   "align_tie_similarity": 0
+  },
+  {
+   "rule_id": "LB_MIN06_without",
+   "policy_decided": 18,
+   "policy_violated_rate": 0.2777777777777778,
+   "ref_decided": 18,
+   "ref_violated_rate": 0.3333333333333333,
+   "gap": -0.055555555555555525,
+   "creates_group_spread": 1,
+   "align_concordant": 1,
+   "align_discordant": 1,
+   "align_tie_similarity": 0
+  }
+ ],
+ "alignment": {
+  "concordant": 2,
+  "discordant": 8,
+  "tie_reward": 89,
+  "tie_similarity": 0,
+  "pairs_total": 126,
+  "pairs_no_verdict_on_either_side": 0,
+  "pairs_identical_verdicts": 116,
+  "pairs_differing_verdicts": 10,
+  "identical_verdict_pair_rate": 0.9206,
+  "identical_verdict_pair_rate_definition": "within-group pairs where at least one rollout reached a verdict; identical = the same (rule_id, verdict) vector, so the pair cannot carry advantage whatever the weights are",
+  "tie_both": 27,
+  "concordant_rate": 0.2,
+  "concordant_rate_ci95": [
+   0.057,
+   0.51
+  ],
+  "concordant_p_vs_0.5": 0.1094,
+  "null": "concordant_rate 0.5 = the reward ranks a rollout pair independently of the professional reference; anything else needs the p-value to mean a thing"
+ },
+ "verifier_coverage": {
+  "rollouts": 126,
+  "rollouts_with_a_verdict": 126,
+  "coverage_rate": 1.0
+ }
+}

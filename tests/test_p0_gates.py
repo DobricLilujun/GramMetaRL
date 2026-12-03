@@ -5,7 +5,14 @@ Run: /raid/yewei/.venvs/gm-lite/bin/python -m pytest tests -q
 
 from __future__ import annotations
 
+import json
+import re
+from pathlib import Path
+
+import pytest
+
 from grammetarl import MBGCard, TranslationVerifier
+from grammetarl.schema import RuleConstraint, RuleExample
 from grammetarl.rewards.grammar_reward import grammar_reward_verdicts
 from grammetarl.llm_extract import MBGExtractor, looks_like_prose
 from grammetarl.training.run_eval import _chr_f
@@ -329,3 +336,896 @@ def test_disjunction_constraint_is_decidable():
     assert bad.results[0].verdict == "violated", bad.results[0].message
     assert grammar_reward_verdicts(ok.verdicts()) > 0.0
     assert grammar_reward_verdicts(bad.verdicts()) < 0.0
+
+
+def test_uniform_weights_reproduce_the_unweighted_reward():
+    """The weighted form must be a strict generalization, not a different metric."""
+    from grammetarl.rewards.grammar_reward import grammar_reward_verdicts, grammar_reward_weighted
+
+    vs = ["satisfied", "violated", "unknown", "satisfied", "not_applicable"]
+    assert grammar_reward_weighted(vs, [1.0] * len(vs)) == grammar_reward_verdicts(vs)
+    assert grammar_reward_weighted(vs, [0.3] * len(vs)) == pytest.approx(grammar_reward_verdicts(vs))
+    try:
+        grammar_reward_weighted(vs, [1.0])
+        raise AssertionError("misaligned weights must raise")
+    except ValueError:
+        pass
+
+
+def test_unreliable_rules_cannot_move_the_reward():
+    """An unmeasured or coin-flip rule has weight 0: it can neither help nor hurt.
+
+    This is the soft version of the triage decision: instead of deleting a rule that contradicts
+    professional human translations half the time, the reward stops believing it.
+    """
+    from grammetarl.rewards.grammar_reward import grammar_reward_weighted
+    from grammetarl.rewards.reliability import ReliabilityTable
+
+    table = ReliabilityTable(
+        {
+            "GOOD": {"applicable": 29, "satisfied": 29, "violated": 0},     # measured, reliable
+            "COINFLIP": {"applicable": 40, "satisfied": 20, "violated": 20},  # no signal
+            # UNMEASURED absent on purpose
+        }
+    )
+    assert table.weight("GOOD") > 0.5
+    assert table.weight("COINFLIP") == 0.0
+    assert table.weight("UNMEASURED") == 0.0
+
+    clean = grammar_reward_weighted(["satisfied", "satisfied"], table.weights(["GOOD", "COINFLIP"]))
+    with_noise = grammar_reward_weighted(
+        ["satisfied", "satisfied", "violated", "violated"],
+        table.weights(["GOOD", "COINFLIP", "COINFLIP", "UNMEASURED"]),
+    )
+    assert clean == with_noise == 1.0
+
+
+def test_reliability_shrinks_with_little_evidence():
+    """2/2 observations must not certify a rule; the weight has to be earned."""
+    from grammetarl.rewards.reliability import ReliabilityTable
+
+    table = ReliabilityTable(
+        {"SMALL": {"applicable": 2, "satisfied": 2}, "BIG": {"applicable": 60, "satisfied": 60}}
+    )
+    assert table.weight("SMALL") < 0.5
+    assert table.weight("BIG") > 0.85
+
+
+def _conditional_card() -> MBGCard:
+    return MBGCard(
+        id="LB_cond",
+        namespace="default",
+        language="lb",
+        scope="adjective phrase",
+        operation_type="inflect",
+        statement="English comparatives require the analytic comparative with mees.",
+        phenomenon_tags=["comparison"],
+        trigger_conditions=["Forming the comparative degree"],
+        source={"source_id": "test", "page_start": 1, "page_end": 1},
+        output_constraints=[RuleConstraint(
+            kind="source_conditional",
+            description="en comparative => mees + adjective",
+            source_pattern=r"\bmore [a-z]+\b",
+            values=[r"\bméi\s+[a-z]+\b"],
+            level="phrase",
+        )],
+        examples=[RuleExample(source_language="en", source_sentence="more expensive",
+                              target_language="lb", target_sentence="méi deier")],
+    )
+
+
+def test_source_conditional_abstains_when_the_source_lacks_the_condition():
+    """No source trigger => the rule does not govern the pair => no verdict, no reward term."""
+    card = _conditional_card()
+    rep = TranslationVerifier(require_applicability=False).verify(
+        "the price is high", "d'Präis ass héich", [card]
+    )
+    assert rep.results[0].verdict == "unknown", rep.results[0].messages
+    assert rep.decided == 0
+    assert grammar_reward_verdicts(rep.verdicts()) == 0.0
+
+
+def test_source_conditional_decides_both_ways_when_the_source_has_the_condition():
+    card = _conditional_card()
+    v = TranslationVerifier(require_applicability=False)
+    ok = v.verify("more expensive", "méi deier", [card])
+    bad = v.verify("more expensive", "deier", [card])
+    assert ok.results[0].verdict == "satisfied", ok.results[0].messages
+    assert bad.results[0].verdict == "violated", bad.results[0].messages
+    assert grammar_reward_verdicts(ok.verdicts()) > 0.0
+    assert grammar_reward_verdicts(bad.verdicts()) < 0.0
+
+
+def test_source_conditional_is_not_a_target_only_check():
+    """The condition lives on the source, so the check cannot equal its own applicability test."""
+    card = _conditional_card()
+    src_pat = card.output_constraints[0].source_pattern
+    tgt_pats = card.output_constraints[0].values
+    assert src_pat not in tgt_pats
+    rep = TranslationVerifier(require_applicability=False).verify(
+        "expensive", "méi deier", [card]  # target has the form, source has no comparative
+    )
+    assert rep.results[0].verdict == "unknown"
+
+
+def test_negated_source_conditional_prohibits_a_position():
+    card = MBGCard(
+        id="LB_neg", namespace="default", language="lb", scope="sentence",
+        operation_type="reorder",
+        statement="een may not open the sentence.",
+        phenomenon_tags=["word order"], trigger_conditions=["Sentence begins with One"],
+        source={"source_id": "test", "page_start": 1, "page_end": 1},
+        output_constraints=[RuleConstraint(
+            kind="source_conditional", negate=True,
+            description="English-initial One => target must not start with een",
+            source_pattern=r"^\s*(one|someone)\b", values=[r"^\s*een\b"], level="phrase",
+        )],
+        examples=[],
+    )
+    v = TranslationVerifier(require_applicability=False)
+    bad = v.verify("One cannot park here.", "Een kann hei net parken", [card])
+    ok = v.verify("One cannot park here.", "Dat ee kann hei net parken", [card])
+    assert bad.results[0].verdict == "violated", bad.results[0].messages
+    assert ok.results[0].verdict == "satisfied", ok.results[0].messages
+    # pipeline mode (applicability required): source condition absent => the rule does not govern
+    vp = TranslationVerifier(require_applicability=True)
+    off = vp.verify("Many people cannot park here.", "Vill Leit kënnen hei net parken", [card])
+    assert off.decided == 0 and off.results[0].verdict == "not_applicable", off.results[0].messages
+    # even when the caller skips applicability, an ungoverned constraint contributes no decision
+    assert v.verify("Many people cannot park here.", "Vill Leit kënnen hei net parken",
+                    [card]).decided == 0
+
+
+def test_multi_instance_rule_needs_every_instance_broken():
+    """405 of 1,968 possessive pairs carry 2+ possessors: breaking one legitimately leaves the check
+    satisfied, so single-token corruption under-measures discrimination for per-occurrence rules."""
+    from scripts.verifier_discrimination import corrupt_all, corrupt_token, inject_forbidden
+
+    v = TranslationVerifier()
+    pats = [r"\bmäi\w*\b", r"\bhir\w*\b"]
+    one = "mäi Buch"
+    two = "mäi Buch an hir Schoul"
+    assert corrupt_all(v, one, pats, 1)[0] is None          # 1 instance: not this function's job
+    bad_two, how = corrupt_all(v, two, pats, 1)
+    assert bad_two is not None, how
+    for pat in pats:
+        assert not re.search(pat, bad_two, re.I), bad_two
+    assert corrupt_token(v, two, pats, 1)[0] is not None    # single-token still available for 1-off rules
+
+
+def test_positional_prohibition_is_discriminated_by_injection():
+    from scripts.verifier_discrimination import inject_forbidden
+
+    v = TranslationVerifier()
+    out, how = inject_forbidden(v, "Dat ass hei net erlaabt", [r"^\s*een\b"], 0)
+    assert out is not None and out.lower().startswith("een"), (out, how)
+    mid, _ = inject_forbidden(v, "Dat ass hei net erlaabt", [r"\been\b"], 3)
+    assert mid is not None and "een" in mid.split()
+
+
+def test_source_conditional_cards_need_no_target_predicate():
+    """A source-derived condition decides applicability, so no target-side predicate is required."""
+    from grammetarl.validator import has_source_conditional
+
+    assert not has_source_conditional(_conditional_card_plain())
+    assert has_source_conditional(_conditional_card())
+    # a source_conditional with no condition cannot decide anything -> not source-derived
+    bare = _conditional_card()
+    bare.output_constraints[0].source_pattern = None
+    assert not has_source_conditional(bare)
+
+
+def _conditional_card_plain() -> MBGCard:
+    c = _conditional_card()
+    c.output_constraints = [RuleConstraint(
+        kind="must_include_any_regex", description="comparative suffix",
+        values=[r"\b\w+er\b"], level="token")]
+    return c
+
+
+def test_main_verify_subcommand_emits_json():
+    """`main.py verify` printed `report.__dict__`, but VerificationReport/RuleCheckResult are
+    @dataclass(slots=True) and have no __dict__, so the subcommand died with AttributeError.
+    Guard the CLI path end-to-end, not just asdict()."""
+    import json
+    import subprocess
+    import sys
+
+    repo = Path(__file__).resolve().parents[1]
+    cards = repo / "data" / "rules" / "mbg_cards_condonly.jsonl"
+    proc = subprocess.run(
+        [sys.executable, "main.py", "verify",
+         "--cards", str(cards),
+         "--sentence", "Our children are taller than their parents.",
+         "--translation", "Eis Kanner si méi grouss wéi hir Elteren.",
+         "--rule-ids", "LB_9789dfb15623,LB_946a24dd25d6"],
+        cwd=repo, capture_output=True, text=True,
+    )
+    assert proc.returncode == 0, proc.stderr[-500:]
+    report = json.loads(proc.stdout[proc.stdout.index("{"):])
+    assert report["decided"] == 2 and report["overall_passed"] is True
+    assert [r["verdict"] for r in report["results"]] == ["satisfied", "satisfied"]
+    # the report must stay weight-alignable: rule_ids and verdicts in the same order
+    assert [r["rule_id"] for r in report["results"]] == ["LB_9789dfb15623", "LB_946a24dd25d6"]
+
+
+# --------------------------------------------------------------------------- measured signal protocol
+
+def test_wilson_interval_brackets_the_rate_and_shrinks_with_n():
+    """The smoke prints a rate; at 24 groups the point estimate alone was over-read as a
+    29% -> 17% regression. The interval has to be part of the artifact."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from p1_reward_smoke import _wilson
+
+    lo7, hi7 = _wilson(7, 24)
+    assert lo7 <= 7 / 24 <= hi7
+    assert hi7 - lo7 > 0.15          # n=24 is a wide interval; that is the point of reporting it
+    lo70, hi70 = _wilson(70, 240)    # same rate, 10x the groups
+    assert hi70 - lo70 < (hi7 - lo7) / 2
+    assert _wilson(0, 0) == [0.0, 0.0]
+
+
+def test_rule_quality_reader_accepts_rule_keyed_artifact(tmp_path):
+    """scripts/rule_quality_matrix.py writes a dict keyed by rule id; a reader that assumes a
+    {'rules': [...]} shape silently selects zero rules, which looks like a passing empty smoke."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from p1_signal_by_rule import usable_ids
+
+    keyed = tmp_path / "keyed.json"
+    keyed.write_text(__import__("json").dumps({
+        "LB_A": {"usable": True, "agreement": 0.9},
+        "LB_B": {"usable": False, "agreement": 0.3},
+    }), encoding="utf-8")
+    assert usable_ids(keyed) == {"LB_A"}
+
+    legacy = tmp_path / "legacy.json"
+    legacy.write_text(__import__("json").dumps(
+        {"rules": [{"rule_id": "LB_C", "usable": True}, {"rule_id": "LB_D", "usable": False}]}),
+        encoding="utf-8")
+    assert usable_ids(legacy) == {"LB_C"}
+
+
+def _load_p1_signal_module():
+    import importlib.util
+
+    path = Path(__file__).resolve().parents[1] / "scripts" / "p1_signal_by_rule.py"
+    spec = importlib.util.spec_from_file_location("p1_signal_by_rule", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_similarity_proxy_is_bounded_and_discriminative():
+    """Gradient alignment compares rollouts by lexical overlap with the professional reference.
+
+    If that proxy were degenerate (always 0, or blind to an accent/apostrophe difference), the whole
+    concordance measurement - and gate G31 - would be meaningless.
+    """
+    mod = _load_p1_signal_module()
+    near = mod._token_f1("d Fabréck ass grouss", "d Fabréck ass ganz grouss")
+    far = mod._token_f1("ganz anescht Wuert hei", "de Fabréck grouss")
+    assert 0.5 < near <= 1.0
+    assert far == 0.0
+    assert mod._token_f1("", "de Fabréck") == 0.0
+
+
+def test_stratified_signal_artifacts_record_the_exclusion_tradeoff():
+    """The measured reason spread is not the objective: dropping the three anti-professional rules
+    lowers coverage on identical hypotheses, and both runs must carry the alignment block."""
+    root = Path(__file__).resolve().parents[1]
+    all8 = root / "artifacts/p1/signal_condv3_stratified.json"
+    pos5 = root / "artifacts/p1/signal_condv3_strat_pos5.json"
+    if not (all8.exists() and pos5.exists()):
+        pytest.skip("stratified signal artifacts not built in this checkout")
+    import json
+
+    a, b = json.loads(all8.read_text()), json.loads(pos5.read_text())
+    assert len(a["rules_scored"]) > len(b["rules_scored"])
+    assert a["groups"] == b["groups"]
+    # subset of rules cannot manufacture spread on the same hypotheses
+    assert b["groups_nonzero_spread"] <= a["groups_nonzero_spread"]
+    for d in (a, b):
+        al = d["alignment"]
+        dec = al["concordant"] + al["discordant"]
+        lo, hi = al["concordant_rate_ci95"]
+        assert lo <= al["concordant_rate"] <= hi
+        if dec:
+            assert abs(al["concordant_rate"] - al["concordant"] / dec) < 1e-3
+
+
+# --------------------------------------------------------------------- spread/alignment validity
+
+def test_spread_is_reported_as_undefined_not_zero_below_two_rollouts():
+    """A group of one rollout has spread 0 BY CONSTRUCTION. A 140-prompt corpus built for error mining
+    (--rollouts 1) was briefly quoted as "advantage coverage 0.0% on unbiased prompts", which was
+    arithmetic dressed as a measurement. The smoke must null the metric instead of printing 0.0."""
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from p1_reward_smoke import _spread_undefined
+
+    assert "by construction" in _spread_undefined(1)
+    assert _spread_undefined(2) == "" and _spread_undefined(3) == ""
+
+
+def test_signal_script_refuses_a_one_rollout_log(tmp_path):
+    """Same trap on the offline re-scoring side: p1_signal_by_rule must hard-stop rather than print
+    spread 0%, alignment 0 decisive pairs and a confident-looking table."""
+    import json
+    import subprocess
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    log = tmp_path / "one.jsonl"
+    rows = [{"prompt_id": f"p{i}", "rollout": 0, "src": "Our son is taller.",
+             "hyp": "Eise Jong ass méi grouss.", "tgt_ref": "Eise Jong ass méi grouss wéi säi Papp.",
+             "verdicts": ["satisfied"], "rule_ids": ["LB_946a24dd25d6"], "r_grammar": 1.0}
+            for i in range(3)]
+    log.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    proc = subprocess.run(
+        [sys.executable, "scripts/p1_signal_by_rule.py", "--rollout-log", str(log),
+         "--rule-ids", "LB_946a24dd25d6", "--out", str(tmp_path / "sig.json")],
+        cwd=root, capture_output=True, text=True)
+    assert proc.returncode != 0
+    assert "one hypothesis per prompt" in (proc.stdout + proc.stderr)
+    assert not (tmp_path / "sig.json").exists()
+
+
+def test_binomial_null_flags_an_unmeasurable_alignment():
+    """2 concordant vs 8 discordant at n=10 is p=0.11 against the 0.5 null: NOT proof that the reward
+    points the wrong way. Every concordance number must travel with this p-value."""
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from screen_concordance import _binom_two_sided_p
+
+    assert abs(_binom_two_sided_p(5, 10) - 1.0) < 1e-9          # exactly the null
+    assert 0.05 < _binom_two_sided_p(2, 10) < 0.20              # the measured stratified case
+    assert _binom_two_sided_p(0, 10) < 0.01                     # extreme is significant
+    assert _binom_two_sided_p(0, 0) == 1.0                      # no evidence at all
+
+
+def test_concordance_scorer_direction_for_required_and_exclusion_constraints():
+    """The direction rule (satisfied = preferred) is inverted for `negate: true` candidates, and both
+    bugs in this session were exactly here. Pin both constraint kinds with a synthetic group."""
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from screen_concordance import score_candidate
+
+    def group(hyps, sims):
+        return {"src": "if our son is taller", "ref": "wann eise Jong méi grouss ass",
+                "hyp_norms": hyps, "sims": sims}
+
+    groups = [group(["wann eise Jong méi grouss ass", "eise Jong ass méi grouss"], [1.0, 0.6])]
+    pool = [("if our son is taller", "wann eise Jong méi grouss ass")]
+
+    required = {"name": "cond_if", "source_pattern": r"\bif\b", "negate": False,
+                "values": [r"\bwann\b"]}
+    r = score_candidate(required, pool, groups, fit_boundary=1)
+    assert r["concordant"] == 1 and r["discordant"] == 0 and r["heldout_agreement"] is None
+    assert r["fit_agreement"] == 1.0
+
+    # exclusion: the forbidden word appears in the rollout CLOSER to the reference, so preferring its
+    # absence ranks the pair AGAINST the reference -> discordant.
+    forbidden = {"name": "pg_been_all", "source_pattern": r"\bif\b", "negate": True,
+                 "values": [r"\balle\b"]}
+    groups2 = [group(["wann eise Jong ass alle", "wann eise Jong grouss ass"], [1.0, 0.6])]
+    e = score_candidate(forbidden, pool, groups2, fit_boundary=1)
+    assert e["discordant"] == 1 and e["concordant"] == 0
+    assert e["concordance_p_vs_0.5"] > 0.05      # one pair is never evidence
+    # same rule, forbidden word in the FARTHER rollout -> concordant
+    groups3 = [group(["wann eise Jong ass", "wann eise Jong ass alle"], [1.0, 0.4])]
+    e2 = score_candidate(forbidden, pool, groups3, fit_boundary=1)
+    assert e2["concordant"] == 1 and e2["discordant"] == 0
+
+
+def test_every_script_in_scripts_parses():
+    """A careless edit once merged two statements in scripts/smoke_test.py into one line, which is a
+    SyntaxError only visible when the file is actually imported. Gate the whole directory instead."""
+    import ast
+
+    scripts = (Path(__file__).resolve().parents[1] / "scripts")
+    for path in sorted(scripts.glob("*.py")):
+        try:
+            ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        except SyntaxError as exc:  # pragma: no cover - the point is to fail loudly
+            raise AssertionError(f"{path}: {exc}") from exc
+
+
+# --------------------------------------------------------------------------- SFT warmup machinery
+
+def test_sft_loss_mask_covers_only_the_assistant_turn():
+    """The warmup must train on the reference translation only. If prompt tokens carry labels the
+    adapter learns to copy the English source, and every later 'the policy improved' claim is bogus."""
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from sft_warmup import encode_pair
+
+    class Tok:
+        name_or_path = "stub"
+
+        def apply_chat_template(self, msgs, tokenize=False, add_generation_prompt=False):
+            s = "".join("<|" + m["role"] + "|>" + m["content"] for m in msgs)
+            return s + ("<|assistant|>" if add_generation_prompt else "")
+
+        def __call__(self, text, add_special_tokens=False):
+            return {"input_ids": [ord(c) % 977 + 1 for c in text]}
+
+        def decode(self, ids, skip_special_tokens=False):
+            return "".join(chr(i - 1) if i else "" for i in ids)
+
+    src, tgt = "Our son is taller.", "Eise Jong ass méi grouss."
+    ids, labels = encode_pair(Tok(), src, tgt)
+    assert len(ids) == len(labels)
+    prompt_len = len(Tok()(Tok().apply_chat_template(
+        [{"role": "system", "content": __import__("sft_warmup").SYSTEM},
+         {"role": "user", "content": src}], tokenize=False, add_generation_prompt=True),
+        add_special_tokens=False)["input_ids"])
+    assert labels[:prompt_len] == [-100] * prompt_len, "the prompt must be masked out"
+    assert all(l != -100 for l in labels[prompt_len:]), "the assistant turn must be supervised"
+    assert ids[prompt_len:] == labels[prompt_len:]
+
+
+def test_sft_capability_check_rejects_an_english_echoing_adapter():
+    """G33 must not certify a warmup that echoes English: that policy scores -1.0 on every rule and
+    yields zero advantage spread by construction."""
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from smoke_test import sft_generations_look_luxembourgish
+
+    english = [{"gen": "Our neighbours' children are real pigs!"} for _ in range(4)]
+    assert sft_generations_look_luxembourgish(english) == [False] * 4
+    lb = [{"gen": "Eis Noperen hir Kanner si richteg Schwäin!"},
+          {"gen": "D'Kanner vum Noper si richteg grouss."},
+          {"gen": "Ech weess net, wou e ass."},
+          {"gen": ""}]
+    hits = sft_generations_look_luxembourgish(lb)
+    assert hits[:3] == [True, True, True] and hits[3] is False
+
+
+def test_grammetarl_imports_without_a_pdf_library():
+    """`import grammetarl` pulled in pipeline -> fitz, so the SFT/RL environments (and any verl venv)
+    had to install PyMuPDF just to reach the verifier. Blocking fitz must not break the non-PDF API."""
+    import json
+    import subprocess
+    import sys
+    import tempfile
+
+    root = Path(__file__).resolve().parents[1]
+    code = (
+        "import sys; sys.modules['fitz'] = None\n"
+        "import grammetarl\n"
+        "from grammetarl import TranslationVerifier, load_cards\n"
+        "cards = load_cards(sys.argv[1])\n"
+        "v = TranslationVerifier()\n"
+        "decided = sum(1 for c in cards if c.output_constraints)\n"
+        "print(len(cards), decided, v is not None)\n"
+    )
+    with tempfile.TemporaryDirectory() as td:
+        cards = root / "data" / "rules" / "mbg_cards_condv3.jsonl"
+        proc = subprocess.run([sys.executable, "-c", code, str(cards)], cwd=root,
+                              capture_output=True, text=True)
+        assert proc.returncode == 0, proc.stderr[-800:]
+        assert proc.stdout.split()[0] == "93", proc.stdout
+
+
+# --------------------------------------------------------------------------- cross-stack replication
+
+def _fake_signal(path, fingerprint, gaps):
+    import json
+
+    rows = [{"rule_id": rid, "policy_decided": n, "ref_decided": n,
+             "policy_violated_rate": 0.0, "ref_violated_rate": 0.0, "gap": g,
+             "creates_group_spread": 0, "align_concordant": 0, "align_discordant": 0,
+             "align_tie_similarity": 0} for rid, n, g in gaps]
+    json.dump({"groups": 10, "prompt_fingerprint": fingerprint, "per_rule": rows,
+               "verifier_coverage": {"coverage_rate": 0.3}, "nonzero_spread_rate": 0.1,
+               "alignment": {"concordant": 1, "discordant": 1}},
+              open(path, "w"))
+
+
+def test_stack_replication_refuses_different_prompt_sets(tmp_path):
+    """Comparing per-rule numbers across different prompt sets is exactly the confound that produced the
+    fake 29.2% -> 17% 'regression', so the script must stop rather than print a comparison."""
+    import subprocess
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    a, b = tmp_path / "a.json", tmp_path / "b.json"
+    _fake_signal(a, "sha1:aaaa:10", [("R1", 5, 0.2), ("R2", 4, -0.4)])
+    _fake_signal(b, "sha1:bbbb:10", [("R1", 5, 0.0), ("R2", 4, -0.4)])
+    proc = subprocess.run([sys.executable, "scripts/stack_replication.py", "--a", str(a), "--b", str(b),
+                           "--out", str(tmp_path / "rep.json")], cwd=root, capture_output=True, text=True)
+    assert proc.returncode != 0
+    assert "NOT comparable" in (proc.stdout + proc.stderr)
+    assert not (tmp_path / "rep.json").exists()
+
+
+def test_stack_replication_reports_the_positive_negative_asymmetry(tmp_path):
+    """The one reliable per-rule verdict is the ANTI-PROFESSIONAL one. The artifact must say which kind
+    of gap replicated, or a reader will treat 'gap moved' as symmetric noise."""
+    import json
+    import subprocess
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    a, b = tmp_path / "a.json", tmp_path / "b.json"
+    _fake_signal(a, "sha1:cccc:10", [("POS", 5, 0.2), ("NEG", 4, -0.4), ("ZERO", 3, 0.0)])
+    _fake_signal(b, "sha1:cccc:10", [("POS", 5, 0.0), ("NEG", 4, -0.4), ("ZERO", 3, 0.0)])
+    proc = subprocess.run([sys.executable, "scripts/stack_replication.py", "--a", str(a), "--b", str(b),
+                           "--out", str(tmp_path / "rep.json")], cwd=root, capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr[-600:]
+    rep = json.load(open(tmp_path / "rep.json"))
+    assert rep["prompts_identical"] is True
+    assert rep["asymmetry"] == {"positive_gap_rules_replicating": 0, "positive_gap_rules_total": 1,
+                                "negative_gap_rules_replicating": 1, "negative_gap_rules_total": 1}
+    # zero-vs-zero counts as agreement, not disagreement
+    assert [r["gap_sign_agrees"] for r in rep["per_rule"] if r["rule_id"] == "ZERO"] == [True]
+
+
+def test_prompt_fingerprint_ignores_group_order():
+    """The fingerprint proves prompt identity across corpora; it must not depend on iteration order."""
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from p1_signal_by_rule import _prompt_fingerprint
+
+    g1 = {"p1": [{"src": "a", "tgt_ref": "A"}], "p2": [{"src": "b", "tgt_ref": "B"}]}
+    g2 = {"p2": [{"src": "b", "tgt_ref": "B"}], "p1": [{"src": "a", "tgt_ref": "A"}]}
+    assert _prompt_fingerprint(g1) == _prompt_fingerprint(g2)
+    g3 = {"p1": [{"src": "a", "tgt_ref": "A"}], "p2": [{"src": "c", "tgt_ref": "B"}]}
+    assert _prompt_fingerprint(g1) != _prompt_fingerprint(g3)
+
+
+def test_recorded_sft_warmup_and_stack_replication_artifacts_are_consistent():
+    """Tracked evidence the README quotes: the SFT run must show a real loss drop on the tracked label
+    file, and the recorded stack replication must be on a verified-identical prompt set."""
+    import json
+
+    root = Path(__file__).resolve().parents[1]
+    sm = json.loads((root / "artifacts/sft/sft_condv3_metrics.json").read_text(encoding="utf-8"))
+    tr = sm["train"]
+    assert tr["loss_last25"] < tr["loss_first25"], "the warmup did not reduce loss"
+    train_rows = sum(1 for l in (root / "data/processed/gated_condv3/train.jsonl").open(encoding="utf-8")
+                     if l.strip())
+    assert sm["dataset"]["train_rows"] == train_rows, "metrics reference a different label file"
+    assert sm["valid_nll"] < tr["loss_first25"]
+
+    rep = json.loads((root / "artifacts/p1/stack_replication_breadth80.json").read_text(encoding="utf-8"))
+    assert rep["prompts_identical"] is True
+    assert rep["applicability_identical_per_rule"] is True
+    assert rep["max_abs_gap_delta"] > 0.3, "the recorded move that makes the point must stay recorded"
+
+
+# --------------------------------------------------------------------------- cue recall (missed applicability)
+
+def test_cue_recall_counts_are_a_decomposition_not_a_rate(tmp_path):
+    """The probe must keep the four cells (cue+form / cue-only / form-only / neither) in the artifact:
+    `missed_applicability_rate` is an UPPER bound that only means anything next to the raw counts."""
+    import json
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from cue_recall_probe import probe
+
+    from grammetarl.cards import load_cards
+    from grammetarl.validator import TranslationVerifier
+
+    cards = load_cards(Path(__file__).resolve().parents[1] / "data/rules/mbg_cards_mined.jsonl")
+    ids = {"LB_MIN05_than"}
+    pool = tmp_path / "pairs.jsonl"
+    rows = [
+        {"src": "Tom is taller than Anna.", "tgt_ref": "Tom ass méi grouss wéi Anna.", "source": "x"},
+        {"src": "How far does AI reach?", "tgt_ref": "Wéi wäit gräift d'KI?", "source": "x"},
+        {"src": "She is older.", "tgt_ref": "Si ass eeler.", "source": "x"},
+        {"src": "The cat sleeps.", "tgt_ref": "D'Kaz schléift.", "source": "x"},
+    ]
+    pool.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    out = probe(cards, ids, pool, "x", TranslationVerifier(), 2, {})
+    r = [x for x in out["constraints"] if x.get("scope") == "constraint"]
+    assert len(r) == 1, r
+    row = r[0]
+    # bare forms: 'than' cue fires once; wéi appears twice, once without the cue
+    assert row["cue_and_form"] == 1 and row["form_without_cue"] == 1
+    assert row["cue_without_form"] == 0 and row["neither"] == 2
+    assert abs(row["missed_applicability_rate"] - 0.5) < 1e-9
+
+    # with a comparative evidence frame, 'wéi wäit' (how far) stops counting as phenomenon evidence
+    out2 = probe(cards, ids, pool, "x", TranslationVerifier(), 2,
+                 {"LB_MIN05_than": r"\bméi\b[^.?!]{0,40}\bwéi\b"})
+    row2 = [x for x in out2["constraints"] if x.get("scope") == "constraint"][0]
+    assert row2["form_without_cue"] == 0, row2
+    assert row2["missed_applicability_rate"] == 0.0
+    # and the cue side now looks worse: cue fired, frame not realized is visible only because the
+    # decomposition is kept
+    assert row2["cue_without_form"] == 0 and row2["cue_and_form"] == 1
+
+
+def test_multi_constraint_card_is_measured_at_rule_union_scope(tmp_path):
+    """LB_946a24dd25d6 has one constraint per possessor ('my/his/her/its', 'our', 'their'). A reference
+    `eis` under English 'our' is covered by a sibling constraint, so rule-level blindness must be computed
+    over the UNION of the card's cues, otherwise the possessive rule looks 80% blind when it is 23%."""
+    import json
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from cue_recall_probe import probe
+
+    from grammetarl.cards import load_cards
+    from grammetarl.validator import TranslationVerifier
+
+    root = Path(__file__).resolve().parents[1]
+    cards = load_cards(root / "data/rules/mbg_cards_condv3.jsonl")
+    pool = tmp_path / "pairs.jsonl"
+    pool.write_text(json.dumps({"src": "Our data is public.", "tgt_ref": "Eis Date si ëffentlech.",
+                                "source": "x"}) + "\n", encoding="utf-8")
+    out = probe(cards, {"LB_946a24dd25d6"}, pool, "x", TranslationVerifier(), 0, {})
+    per = [x for x in out["constraints"] if x.get("scope") == "constraint"]
+    union = [x for x in out["constraints"] if x.get("scope") == "rule_union"]
+    assert len(per) >= 2 and len(union) == 1
+    # the 'their' constraint alone sees nothing here (form_without_cue), the union does (cue_and_form)
+    assert any(x["cue_and_form"] == 0 and x["form_without_cue"] == 1 for x in per)
+    assert union[0]["cue_and_form"] == 1 and union[0]["form_without_cue"] == 0
+
+
+def test_signal_artifact_records_identical_verdict_pairs(tmp_path):
+    """The single number that decides whether any rule set can drive GRPO: how often two DIFFERENT
+    hypotheses receive the same verdict vector. Measured 95.8-98.3% on 80-prompt corpora, and the SFT
+    warmup moved it the WRONG way - so it must live in the artifact, not in a chat message."""
+    import json
+    import subprocess
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    cards = root / "data" / "rules" / "mbg_cards_condv3.jsonl"
+    rows = []
+    for i, (h1, h2) in enumerate([("Eis Kanner si méi grouss wéi éier.",
+                                   "Eis Kanner si grousser wéi éier."),
+                                  ("Eise Jong ass méi grouss wéi säi Papp.",
+                                   "Eise Jong ass grousser wéi säi Papp.")]):
+        for k, h in enumerate((h1, h2)):
+            rows.append({"prompt_id": f"p{i}", "rollout": k,
+                         "src": "Our children are taller than before.",
+                         "hyp": h, "tgt_ref": "Eis Kanner si méi grouss wéi éier.",
+                         "verdicts": ["satisfied"], "rule_ids": ["LB_946a24dd25d6"], "r_grammar": 1.0})
+    log = tmp_path / "log.jsonl"
+    log.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    out = tmp_path / "sig.json"
+    proc = subprocess.run([sys.executable, "scripts/p1_signal_by_rule.py", "--rollout-log", str(log),
+                           "--cards", str(cards), "--out", str(out)],
+                          cwd=root, capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr[-600:]
+    sig = json.load(open(out))
+    al = sig["alignment"]
+    assert "pairs_identical_verdicts" in al and "identical_verdict_pair_rate" in al
+    assert al["pairs_identical_verdicts"] + al["pairs_differing_verdicts"] == 2
+    assert 0.0 <= al["identical_verdict_pair_rate"] <= 1.0
+
+
+def test_pos_conditional_abstains_when_the_instrument_is_blind():
+    """POS-lite recognises finite verbs only among auxiliaries/modals. When it sees none, a
+    word-order rule must ABSTAIN, not penalise: treating its blindness as a violation produced
+    60% false penalties on a rule professionals satisfy."""
+    from grammetarl.schema import MBGCard
+    from grammetarl.validator import TranslationVerifier
+
+    card = MBGCard.model_validate({
+        "id": "TEST_pos", "language": "lb",
+        "statement": "a negation follows the finite verb",
+        "rule_status": "variable", "operation_type": "reorder", "scope": "clauses",
+        "confidence": 0.7, "phenomenon_tags": ["word_order"],
+        "trigger_conditions": [], "applicability": [],
+        "output_constraints": [{
+            "kind": "pos_conditional", "level": "any",
+            "source_pattern": r"\bnot\b",
+            "values": [r"[^\s]+/FINITE(?:\s+[^\s]+){0,12}?\s+[^\s]+/NEG\b"],
+            "requires_tags": ["FINITE"], "description": "test"}],
+        "examples": [], "source": {"source_id": "TEST", "page_start": 0, "page_end": 0,
+                                   "section_title": "t", "excerpt": "e"},
+    })
+    v = TranslationVerifier()
+    blind = v.verify("He did not leave.", "Hie verluer den Zuch net.", [card]).results[0]
+    # no auxiliary/modal tagged FINITE -> instrument blind -> no verdict either way
+    assert blind.verdict == "unknown", blind.messages
+    assert any("instrument blind" in m for m in blind.messages), blind.messages
+    decided = v.verify("He did not come.", "Hien ass net gekomm.", [card]).results[0]
+    assert decided.verdict == "satisfied", decided.messages
+
+
+def test_exclusion_absence_is_one_sided_and_cannot_earn_reward():
+    """A positional prohibition whose forbidden shape is absent proves nothing: the order may be
+    right, or the instrument may never have seen the verb. Marked vacuous => verdict stays unknown.
+    Measured reason: with this decisive, a card that violated 0 policies and 0 references raised
+    advantage coverage 5.0% -> 21.2% purely by separating 'certified' from 'not looked at'."""
+    from grammetarl.schema import MBGCard
+    from grammetarl.validator import TranslationVerifier
+
+    card = MBGCard.model_validate({
+        "id": "TEST_v1", "language": "lb",
+        "statement": "a declarative clause does not open with its finite verb",
+        "rule_status": "categorical", "operation_type": "reorder", "scope": "clauses",
+        "confidence": 0.99, "phenomenon_tags": ["word_order"],
+        "trigger_conditions": [], "applicability": [],
+        "output_constraints": [{
+            "kind": "pos_conditional", "level": "any", "negate": True,
+            "source_pattern": r"^(?!.*[?]).*", "values": [r"^[^\s]+/FINITE\b"],
+            "requires_tags": ["FINITE"], "description": "test"}],
+        "examples": [], "source": {"source_id": "TEST", "page_start": 0, "page_end": 0,
+                                   "section_title": "t", "excerpt": "e"},
+    })
+    v = TranslationVerifier()
+    clean = v.verify("He is here.", "Hien ass hei.", [card]).results[0]
+    assert clean.applicability == "applicable" and clean.passed
+    assert clean.verdict == "unknown" and clean.vacuous, clean.messages
+    bad = v.verify("Is he here? No.", "Ass hien hei. Nee.", [card]).results[0]
+    # the violation side stays fully decisive: one-sidedness is not a licence to ignore breaches
+    if bad.applicability == "applicable":
+        assert bad.verdict in ("violated", "unknown")
+        if bad.verdict == "unknown":
+            assert any("instrument blind" in m for m in bad.messages), bad.messages
+
+
+def test_probe_wilson_interval_brackets_and_degrades_safely():
+    import importlib.util
+    import sys as _sys
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("p3_lite_probe",
+                                                 root / "scripts" / "p3_lite_probe.py")
+    mod = importlib.util.module_from_spec(spec)
+    _sys.modules["p3_lite_probe"] = mod
+    spec.loader.exec_module(mod)
+    lo, hi = mod._wilson(129, 240)
+    assert lo <= 129 / 240 <= hi
+    assert mod._wilson(0, 0) == [0.0, 0.0]
+    a = mod._wilson(5, 10)
+    b = mod._wilson(50, 100)
+    assert (b[1] - b[0]) < (a[1] - a[0])
+    # structural candidates are judged on clause instances, and a clause needs >=3 tokens
+    inst = mod.clause_instances(["hien", "ass", "net", "hei"], ["U", "FINITE", "NEG", "U"], "x")
+    assert "S3_neg_after_finite" in inst
+
+
+def test_poslite_ships_a_selected_lexicon_and_records_its_identity():
+    """The instrument must be a property of the checkout, not of the caller: the probe, the
+    validator and the reward path have to tag FINITE identically, and every artifact should echo
+    which lexicon was loaded. Variant was selected on held-out rule agreement, not on lexicon size
+    (measured: the 101-type loose variant buys +12pp coverage but costs 3.5pp agreement on the V1
+    rule because junk entries land clause-initially)."""
+    from grammetarl import poslite as PL
+
+    lex_path = Path(__file__).resolve().parents[1] / "data" / "rules" / "poslite_verb_lexicon.json"
+    assert lex_path.exists(), "the selected verb lexicon must be in git"
+    assert PL.LOADED_LEXICON and "poslite_verb_lexicon.json" in PL.LOADED_LEXICON
+    payload = json.loads(lex_path.read_text("utf-8"))
+    assert payload.get("variant"), "the lexicon must record which A/B variant it is"
+    assert payload.get("trained_on_rows"), "the lexicon must record that it was fit-half induced"
+    assert PL.EXTRA_FINITE, "import must have loaded it"
+    assert PL.is_finite("gëtt")
+    # the disqualifier must be recorded per type, or a future reader cannot see the junk channel
+    first = next(iter(payload["lexicon"].values()))
+    assert set(first) == {"neg", "pron", "det"}
+
+
+def test_bite_artifact_records_sensitivity_and_false_penalty_floor():
+    """A verifier card must be characterised by BOTH: how often it catches the error when the error
+    exists, and how often it invents one on a correct translation. Reporting only the first is how a
+    decoration looks like a detector."""
+    art = Path(__file__).resolve().parents[1] / "artifacts" / "audit" / "structural_bite_probe.json"
+    assert art.exists(), "run scripts/structural_bite_probe.py"
+    d = json.loads(art.read_text("utf-8"))
+    assert d.get("lexicon"), "the bite measurement must name its instrument"
+    for cid, st in d["cards"].items():
+        for key in ("perturbations", "bit", "bite_rate", "ref_governed", "false_bite_rate"):
+            assert key in st, (cid, key)
+    v1 = d["cards"]["LB_POS_v1_forbidden"]
+    assert v1["bite_rate"] >= 0.8 and v1["false_bite_rate"] <= 0.1
+
+
+def test_fisher_two_sided_matches_known_exact_values():
+    import importlib.util
+    import sys as _sys
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("rule_teachability_table",
+                                                 root / "scripts" / "rule_teachability_table.py")
+    mod = importlib.util.module_from_spec(spec)
+    _sys.modules["rule_teachability_table"] = mod
+    spec.loader.exec_module(mod)
+    assert abs(mod.fisher_two_sided(1, 9, 9, 1) - 0.0010933339) < 1e-6
+    assert mod.fisher_two_sided(5, 5, 5, 5) == 1.0
+    # [[0,10],[5,5]]: the two-sided-by-probability definition includes x=5 because P(5)==P(0)
+    assert abs(mod.fisher_two_sided(0, 10, 5, 5) - 0.0325077) < 1e-5
+    assert mod.fisher_two_sided(0, 0, 0, 0) == 1.0
+    assert mod.wilson(0, 0) == [0.0, 0.0]
+    lo, hi = mod.wilson(2, 541)
+    assert lo <= 2 / 541 <= hi
+
+
+def test_teachability_table_never_pools_prompt_regimes_into_the_headline():
+    """Cue-targeted corpora choose prompts a named rule can decide; card-independent corpora do not.
+    The headline must be the card-independent stratum, and the artifact must carry per-log counts so a
+    pooled n=23 cannot hide three samples per stack."""
+    art = Path(__file__).resolve().parents[1] / "artifacts" / "audit" / "rule_teachability_table.json"
+    assert art.exists(), "run scripts/rule_teachability_table.py"
+    d = json.loads(art.read_text("utf-8"))
+    assert d["logs_by_stratum"], "the two prompt regimes must be named"
+    for cid, rec in d["rules"].items():
+        assert rec["headline"] == rec["per_stratum"]["card_independent"], cid
+        for side in ("policy", "reference"):
+            for log, cell in rec["per_log"].items():
+                assert len(cell[side]) == 2, (cid, log)
+    v1 = d["rules"]["LB_POS_v1_forbidden"]["headline"]
+    assert v1["policy"]["violated"] == 0 and v1["policy"]["governed"] > 500
+    assert v1["verdict"].startswith("verifier-only")
+    # the verdict vocabulary is closed; a future run cannot invent a softer label
+    allowed = ("TEACHABLE", "weak differential", "ANTI-PROFESSIONAL", "weak anti-differential",
+               "verifier-only", "no differential")
+    for cid, rec in d["rules"].items():
+        assert rec["headline"]["verdict"].startswith(allowed), (cid, rec["headline"]["verdict"])
+
+
+def test_movement_operator_leaves_punctuation_and_words_intact():
+    from grammetarl import rewrites as RW
+    from grammetarl.poslite import split_tokens
+
+    t = "De Gemengestroem huet d'Hoffnung, datt d'Bezuelung vum Lisegeeld zur Rekkuperatioun féiert."
+    out, ok = RW.inject(t, "v1_fronting")
+    assert ok and out != t
+    assert out.startswith("huet De Gemengestroem")           # capitalisation and case preserved
+    assert out.count(",") == t.count(",") and out.endswith(".")
+    assert sorted(split_tokens(out)) == sorted(split_tokens(t))  # order changed, tokens did not
+    # a word carrying boundary punctuation must never be the one that moves
+    t2 = "Well nach keng Referenzwäerter do sinn, ass et net méiglech."
+    o2, ok2 = RW.inject(t2, "neg_before_finite")
+    assert ok2 and "sinn," in o2 and "net ass" in o2
+    assert sorted(split_tokens(o2)) == sorted(split_tokens(t2))
+
+
+def test_pairwise_grammar_negatives_are_permutations_and_verified_on_both_sides(tmp_path):
+    import json as _json
+
+    from grammetarl.cards import load_cards
+    from grammetarl.poslite import split_tokens
+    from grammetarl.validator import TranslationVerifier
+
+    root = Path(__file__).resolve().parents[1]
+    ev = root / "artifacts" / "audit" / "grammar_pairs.json"
+    assert ev.exists(), "run scripts/make_structure_negatives.py"
+    d = _json.loads(ev.read_text("utf-8"))
+    cards = {c.id: c for c in load_cards(root / "data" / "rules" / "mbg_cards_condv4.jsonl")}
+    v = TranslationVerifier()
+    for cid, rec in d["cards"].items():
+        assert rec["pairs"] > 0 and "note" in rec, cid
+        path = root / "data" / "processed" / "grammar_pairs" / f"{cid}.jsonl"
+        rows = [_json.loads(l) for l in path.read_text("utf-8").splitlines()[:25]]
+        assert rows, cid
+        for r in rows:
+            assert "CC0" in r["license"], r["id"]
+            assert sorted(split_tokens(r["chosen"])) == sorted(split_tokens(r["rejected"])), r["id"]
+            rc = v.verify(r["src"], r["chosen"], [cards[cid]]).results[0]
+            rj = v.verify(r["src"], r["rejected"], [cards[cid]]).results[0]
+            assert rc.applicability == "applicable" and rc.verdict != "violated", r["id"]
+            assert rj.verdict == "violated", r["id"]
+
+
+def test_pairwise_placebo_control_is_a_real_placebo_and_the_null_is_zero():
+    """The pairwise route is only meaningful if (a) the identity margin is exactly zero, (b) the card
+    fires on the injected error and NOT on the shuffled control, and (c) the control is recorded with
+    its margin - otherwise a future run could claim grammar learning from fluency."""
+    art = Path(__file__).resolve().parents[1] / "artifacts" / "audit" / "pairwise_placebo_control.json"
+    assert art.exists(), "run scripts/pairwise_placebo_control.py"
+    d = json.loads(art.read_text("utf-8"))
+    assert d["pairs"] >= 50
+    for stack, v in d["stacks"].items():
+        m = v["margins"]
+        assert m["identity"]["mean_margin"] == 0.0, stack
+        assert m["error"]["pair_accuracy"] > 0.9, stack
+        assert v["verifier_flag_rate"]["error"] == 1.0, stack
+        assert v["verifier_flag_rate"]["placebo"] < 0.5, stack
+        assert "error_minus_placebo_nats" in v, stack

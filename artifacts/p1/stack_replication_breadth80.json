@@ -1,0 +1,169 @@
+{
+ "a": {
+  "path": "artifacts/p1/signal_condv3_breadth3.json",
+  "label": "ollama-GGUF",
+  "groups": 80,
+  "verifier_coverage": 0.3125,
+  "nonzero_spread_rate": 0.0625,
+  "alignment": {
+   "concordant": 6,
+   "discordant": 3,
+   "tie_reward": 155,
+   "tie_similarity": 1,
+   "tie_both": 75,
+   "concordant_rate": 0.6667,
+   "concordant_rate_ci95": [
+    0.354,
+    0.879
+   ],
+   "concordant_p_vs_0.5": 0.5078,
+   "null": "concordant_rate 0.5 = the reward ranks a rollout pair independently of the professional reference; anything else needs the p-value to mean a thing"
+  },
+  "policy_stack": null
+ },
+ "b": {
+  "path": "artifacts/p1/signal_localbase_breadth80.json",
+  "label": "local-4bit",
+  "groups": 80,
+  "verifier_coverage": 0.3125,
+  "nonzero_spread_rate": 0.05,
+  "alignment": {
+   "concordant": 5,
+   "discordant": 3,
+   "tie_reward": 178,
+   "tie_similarity": 0,
+   "tie_both": 54,
+   "concordant_rate": 0.625,
+   "concordant_rate_ci95": [
+    0.306,
+    0.863
+   ],
+   "concordant_p_vs_0.5": 0.7266,
+   "null": "concordant_rate 0.5 = the reward ranks a rollout pair independently of the professional reference; anything else needs the p-value to mean a thing"
+  },
+  "policy_stack": null
+ },
+ "prompt_fingerprint_a": "sha1:3525f3bfedb9b103:80",
+ "prompt_fingerprint_b": "sha1:3525f3bfedb9b103:80",
+ "prompts_identical": true,
+ "coverage_delta": 0.0,
+ "spread_delta": 0.012499999999999997,
+ "applicability_identical_per_rule": true,
+ "per_rule": [
+  {
+   "rule_id": "LB_946a24dd25d6",
+   "decided_a": 54,
+   "decided_b": 54,
+   "ref_decided_a": 54,
+   "ref_decided_b": 54,
+   "policy_violated_a": 0.48148148148148145,
+   "policy_violated_b": 0.3888888888888889,
+   "gap_a": 0.09259259259259256,
+   "gap_b": 0.0,
+   "gap_delta": 0.09259259259259256,
+   "gap_sign_agrees": false,
+   "spread_groups_a": 3,
+   "spread_groups_b": 3
+  },
+  {
+   "rule_id": "LB_9789dfb15623",
+   "decided_a": 6,
+   "decided_b": 6,
+   "ref_decided_a": 6,
+   "ref_decided_b": 6,
+   "policy_violated_a": 0.3333333333333333,
+   "policy_violated_b": 0.16666666666666666,
+   "gap_a": -0.16666666666666669,
+   "gap_b": -0.33333333333333337,
+   "gap_delta": 0.16666666666666669,
+   "gap_sign_agrees": true,
+   "spread_groups_a": 1,
+   "spread_groups_b": 1
+  },
+  {
+   "rule_id": "LB_MIN01_comp_that",
+   "decided_a": 9,
+   "decided_b": 9,
+   "ref_decided_a": 9,
+   "ref_decided_b": 9,
+   "policy_violated_a": 0.0,
+   "policy_violated_b": 0.0,
+   "gap_a": 0.0,
+   "gap_b": 0.0,
+   "gap_delta": 0.0,
+   "gap_sign_agrees": true,
+   "spread_groups_a": 0,
+   "spread_groups_b": 0
+  },
+  {
+   "rule_id": "LB_MIN02_cond_if",
+   "decided_a": 3,
+   "decided_b": 3,
+   "ref_decided_a": 3,
+   "ref_decided_b": 3,
+   "policy_violated_a": 0.0,
+   "policy_violated_b": 0.0,
+   "gap_a": 0.0,
+   "gap_b": 0.0,
+   "gap_delta": 0.0,
+   "gap_sign_agrees": true,
+   "spread_groups_a": 0,
+   "spread_groups_b": 0
+  },
+  {
+   "rule_id": "LB_MIN03_every_each",
+   "decided_a": 3,
+   "decided_b": 3,
+   "ref_decided_a": 3,
+   "ref_decided_b": 3,
+   "policy_violated_a": 0.3333333333333333,
+   "policy_violated_b": 0.0,
+   "gap_a": 0.3333333333333333,
+   "gap_b": 0.0,
+   "gap_delta": 0.3333333333333333,
+   "gap_sign_agrees": false,
+   "spread_groups_a": 1,
+   "spread_groups_b": 0
+  },
+  {
+   "rule_id": "LB_MIN04_negation_not",
+   "decided_a": 15,
+   "decided_b": 15,
+   "ref_decided_a": 15,
+   "ref_decided_b": 15,
+   "policy_violated_a": 0.0,
+   "policy_violated_b": 0.0,
+   "gap_a": -0.4,
+   "gap_b": -0.4,
+   "gap_delta": 0.0,
+   "gap_sign_agrees": true,
+   "spread_groups_a": 0,
+   "spread_groups_b": 0
+  },
+  {
+   "rule_id": "LB_MIN05_than",
+   "decided_a": 3,
+   "decided_b": 3,
+   "ref_decided_a": 3,
+   "ref_decided_b": 3,
+   "policy_violated_a": 0.0,
+   "policy_violated_b": 0.0,
+   "gap_a": 0.0,
+   "gap_b": 0.0,
+   "gap_delta": 0.0,
+   "gap_sign_agrees": true,
+   "spread_groups_a": 0,
+   "spread_groups_b": 0
+  }
+ ],
+ "max_abs_gap_delta": 0.3333333333333333,
+ "gap_sign_agreement": 5,
+ "n_rules": 7,
+ "asymmetry": {
+  "positive_gap_rules_replicating": 0,
+  "positive_gap_rules_total": 2,
+  "negative_gap_rules_replicating": 2,
+  "negative_gap_rules_total": 2
+ },
+ "reading": "Applicability (how often a rule decides) is a property of the SOURCE sentence and reproduces exactly across stacks; the policy's violation rate - and therefore the per-rule gap that is supposed to say 'this rule can teach' - moves by up to 0.333 between two renderings of the same model family on the same prompts. The reliability is ASYMMETRIC: the anti-professional verdict (negative gap) replicates because it is mostly a property of the rule against the professional references, while a positive gap comes from a few instance-specific deviations at n=3-54 decided rollouts and does not. Never rank rules by a single-instance gap; quote gaps with n decided."
+}

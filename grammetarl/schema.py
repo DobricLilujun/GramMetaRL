@@ -63,6 +63,17 @@ class RuleConstraint(BaseModel):
         # They abstain (no reward term) until a morphology engine can decide them (P3).
         "equivalence",
         "optionality",
+        # The form a checkable translation rule must take: IF the source exhibits X the target must
+        # realize Y. Applicability comes from the source side, so it does not depend on a separately
+        # validated target-side predicate (measured precision of those: 0.25-0.43).
+        "source_conditional",
+        # Positional constraints over a POS-lite serialisation of the target (`word/TAG ...`).
+        # Word order - finite verb clause-initial, negation after the finite verb - is invisible to
+        # token regexes over the raw text, and POS-lite probing measured two such constraints that
+        # clear the certification bars (agreement 0.90 / 0.67 on 19k and 1.5k pairs, movement
+        # discrimination 0.54 / 0.50). Applicability follows source_conditional rules: if the
+        # source_pattern is absent the pair is not governed and no verdict is emitted.
+        "pos_conditional",
         "llm_check",
         "note",
     ]
@@ -70,9 +81,28 @@ class RuleConstraint(BaseModel):
     value: str | None = None
     min_tokens: int | None = None
     max_tokens: int | None = None
+    negate: bool = Field(
+        default=False,
+        description="For source_conditional / pos_conditional: when True the target must NOT "
+        "realize values once the source condition holds (a positional prohibition), instead of "
+        "being required to realize it",
+    )
+    source_pattern: str | None = Field(
+        default=None,
+        description="Regex over the SOURCE sentence for source_conditional constraints; when it does "
+        "not match, the rule does not govern the pair and contributes no verdict",
+    )
     values: list[str] = Field(
         default_factory=list,
         description="Alternatives for must_include_any_regex / optionality; at least one must match",
+    )
+    requires_tags: list[str] = Field(
+        default_factory=list,
+        description="For pos_conditional: POS-lite tags the target must contain for the instrument "
+        "to see the construction at all. If one is absent the constraint ABSTAINS instead of "
+        "penalising: POS-lite recognises finite verbs only among auxiliaries and modals (~5% of "
+        "tokens), and treating its blindness as a violation produced 60% false penalties on a "
+        "word-order rule that professionals satisfy",
     )
     # What the pattern applies to. Without this field a word-level anchored pattern such as
     # ^(dat|hatt|et|seng)$ gets searched against a whole sentence, which can never match, so the

@@ -1,0 +1,156 @@
+{
+  "pool": "data/external/pairs_en_lb.jsonl",
+  "fit_rows": 24000,
+  "held_rows": 12000,
+  "variants": {
+    "A_closed_only": {
+      "targets_with_finite_rate": 0.6697,
+      "lexicon_types": 0,
+      "S1_v2_clause": {
+        "n": 8623,
+        "agree": 0.4865
+      },
+      "S2_subord_verb_final": {
+        "n": 935,
+        "agree": 0.7882
+      },
+      "S3_neg_after_finite": {
+        "n": 768,
+        "agree": 0.6966
+      },
+      "S4_v1_only_if_question": {
+        "n": 9869,
+        "agree": 0.9049
+      },
+      "fit_types": 0
+    },
+    "B_loose": {
+      "targets_with_finite_rate": 0.7897,
+      "lexicon_types": 101,
+      "S1_v2_clause": {
+        "n": 11152,
+        "agree": 0.5238
+      },
+      "S2_subord_verb_final": {
+        "n": 1260,
+        "agree": 0.7389
+      },
+      "S3_neg_after_finite": {
+        "n": 996,
+        "agree": 0.7359
+      },
+      "S4_v1_only_if_question": {
+        "n": 12780,
+        "agree": 0.87
+      },
+      "fit_types": 101,
+      "clause_initial_types_top": [
+        "deen",
+        "huet",
+        "gëtt",
+        "dëst",
+        "leit",
+        "hätt",
+        "heescht",
+        "firwat",
+        "kéint",
+        "goufen",
+        "geet",
+        "domat",
+        "kënnen",
+        "kënnt",
+        "konnt"
+      ]
+    },
+    "C_strict": {
+      "targets_with_finite_rate": 0.6842,
+      "lexicon_types": 10,
+      "S1_v2_clause": {
+        "n": 8873,
+        "agree": 0.4889
+      },
+      "S2_subord_verb_final": {
+        "n": 961,
+        "agree": 0.7898
+      },
+      "S3_neg_after_finite": {
+        "n": 802,
+        "agree": 0.7007
+      },
+      "S4_v1_only_if_question": {
+        "n": 10151,
+        "agree": 0.902
+      },
+      "fit_types": 10,
+      "clause_initial_types_top": [
+        "firwat",
+        "konnt",
+        "konnten",
+        "gesäit",
+        "kréien",
+        "géingen",
+        "iwwerhaapt",
+        "wousst"
+      ]
+    },
+    "D_negbacked": {
+      "targets_with_finite_rate": 0.7025,
+      "lexicon_types": 32,
+      "S1_v2_clause": {
+        "n": 9210,
+        "agree": 0.4866
+      },
+      "S2_subord_verb_final": {
+        "n": 1001,
+        "agree": 0.7962
+      },
+      "S3_neg_after_finite": {
+        "n": 833,
+        "agree": 0.6987
+      },
+      "S4_v1_only_if_question": {
+        "n": 10533,
+        "agree": 0.903
+      },
+      "fit_types": 32
+    },
+    "E_neg_or_strong_pron": {
+      "targets_with_finite_rate": 0.7024,
+      "lexicon_types": 28,
+      "S1_v2_clause": {
+        "n": 9159,
+        "agree": 0.4928
+      },
+      "S2_subord_verb_final": {
+        "n": 1002,
+        "agree": 0.7864
+      },
+      "S3_neg_after_finite": {
+        "n": 832,
+        "agree": 0.7007
+      },
+      "S4_v1_only_if_question": {
+        "n": 10491,
+        "agree": 0.9019
+      },
+      "fit_types": 28,
+      "clause_initial_types_top": [
+        "gëtt",
+        "firwat",
+        "kënnt",
+        "konnt",
+        "krut",
+        "misst",
+        "konnten",
+        "mussen",
+        "gesäit",
+        "haten",
+        "kréien",
+        "géingen",
+        "wéilt",
+        "iwwerhaapt",
+        "wousst"
+      ]
+    }
+  }
+}

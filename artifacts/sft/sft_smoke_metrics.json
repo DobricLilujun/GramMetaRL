@@ -1,0 +1,78 @@
+{
+ "base_model": "/raid/yewei/.cache/huggingface/hub/models--google--gemma-3-12b-it/snapshots/96b6f1eccf38110c56df3a15bffe176da04bfd80",
+ "dataset": {
+  "train": "data/processed/gated_condv3/train.jsonl",
+  "valid": "data/processed/gated_condv3/valid.jsonl",
+  "train_rows": 2183,
+  "valid_rows": 243,
+  "train_rows_encoded": 2163,
+  "valid_rows_encoded": 238,
+  "train_hash": "6850cf52cad2",
+  "valid_hash": "633a1eb0aaf4"
+ },
+ "lora": {
+  "r": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "target_modules": "all-linear",
+  "trainable_params": 74165760
+ },
+ "train": {
+  "epochs": 2,
+  "steps": 4,
+  "batch_size": 2,
+  "grad_accum": 2,
+  "lr": 0.0001,
+  "weight_decay": 0.0,
+  "max_len": 192,
+  "seed": 0,
+  "grad_checkpointing": true,
+  "loss_first25": 4.7239,
+  "loss_last25": 4.7239
+ },
+ "valid_nll": 2.740733093323828,
+ "history": [],
+ "sample_generations": [
+  {
+   "src": "OGBL and LCGB announced on Monday that they would accept the invitation.",
+   "ref": "OGBL an LCGB hunn e Méindeg matgedeelt, datt se der Invitatioun vum Premier nokommen.",
+   "gen": "OGBL an LCGB hunn de Méindeg annoncé, datt si d'Invitiatioun akzeptéieren."
+  },
+  {
+   "src": "the officer can rely on his deputy",
+   "ref": "de Verantwortleche ka sech op säin Adjoint verloossen",
+   "gen": "de Polizist kann op säi Stellverstänneg zielen"
+  },
+  {
+   "src": "our neighbour’s kids are absolute little brats!",
+   "ref": "eisem Noper seng Kanner si richteg Schwäin!",
+   "gen": "d’Kand vum Noper si richteg klënn Zänker!"
+  },
+  {
+   "src": "CPTE does not carry a mandate any longer. Trade unions request Minister of Labour Georges Mischo (CSV) to introduce one-on-one meetings with the social partners.",
+   "ref": "De CPTE hätt kee Mandat méi an d’Gewerkschafte froen den Aarbechtsminister Georges Mischo (CSV), fir Eenzelreunioune mat de Sozialpartner anzeféieren.",
+   "gen": "CPTE huet keng Mandat méi. D'Gewerkschaften froen de Ministre fir Beschäftegung Georges Mischo (CSV) un, e Gespréicher mat de soziale Partneren ze organiséieren."
+  },
+  {
+   "src": "There is hope that the Union, driven by necessity, will become more responsive and capable of acting.",
+   "ref": "Hoffentlech gëtt d’Unioun aus der Nout eraus méi reaktiv an handlungsfäeg.",
+   "gen": "Et gëtt Hoffnung, datt d'Unioun, déi duerch d'Notwendegkeet ugeléiert gëtt, méi reaktiv an an der Lage wäert sinn, ze handle."
+  },
+  {
+   "src": "But in our view, these compromise amendments are above all manoeuvres—very transparent manoeuvres—aimed at hollowing out the assisted-dying law from within, cutting it back, weakening it, until ultimately nothing but the title and a weak framework would remain.",
+   "ref": "Kompromëssamendementer, déi an eisen Aen awer haaptsächlech Manövere sinn, ganz duerchsiichteg Manövere sinn, fir d’Stierfhëllefgesetz iwwer hir Amendementer, vu bannen eraus, esou ze beschneiden, esou auszehielegen an esou ofzeschwächen, datt finalement nach just den Titel vum Gesetz an e schwaache Kader géif iwweregbleiwen.",
+   "gen": "Awer no, no kucken mir, datt dës Kompromissännerungen virun allem Manèuvre sinn – ganz transparent Manèuvre – déi d’Loi iwwer déi geholfen Selbstléibensende aus der Mëtt eraus huelen, se zréckschneiden, si schwächen, bis am Enn just den Titel an en zwielefschen Deel dobliwwen."
+  },
+  {
+   "src": "my best friend is Dominican",
+   "ref": "mäi beschte Frënd ass Dominikaner",
+   "gen": "mäi beschte Frënd ass dominikanesch"
+  },
+  {
+   "src": "I like a bit of grapefruit in my fruit salad",
+   "ref": "ech hu gär e bësse Pamplemousse a menger Uebstzalot",
+   "gen": "Ech hunn e bëss Grapefruit an mengem Frouchtsalat gär."
+  }
+ ],
+ "next_step": "re-run scripts/p1_reward_smoke.py with --policy-local-model <base> --policy-adapter <out> and compare nonzero_spread_rate / verifier_coverage against the base-policy numbers (6.2% unbiased coverage, 31.2% of rollouts judged)"
+}

@@ -1,0 +1,68 @@
+{
+  "rollout_log": "artifacts/p1/rollouts_localbase_breadth80.jsonl",
+  "prompts": 80,
+  "lexicon": "poslite_verb_lexicon.json:D_negbacked:32",
+  "cards": {
+    "LB_POS_v1_forbidden": {
+      "ref_governed": 80,
+      "perturbed_instrument_blind": 1,
+      "perturbations": 54,
+      "bit": 53,
+      "no_op": 26,
+      "bite_rate": 0.9815,
+      "false_bite_rate": 0.0
+    },
+    "LB_POS_negation_after_finite": {
+      "ref_governed": 6,
+      "ref_violated": 2,
+      "perturbed_not_applicable": 1,
+      "perturbations": 7,
+      "bit": 6,
+      "no_op": 73,
+      "bite_rate": 0.8571,
+      "false_bite_rate": 0.3333
+    }
+  },
+  "examples": {
+    "LB_POS_v1_forbidden": [
+      {
+        "src": "The municipal council hopes that paying the ransom will result in the recovery of the lost",
+        "before": "De Gemengestroem huet d’Hoffnung, datt d’Bezuelung vum Lösegeld zur Rekkuperatioun vun de verlorene Daten féie",
+        "after": "huet De Gemengestroem d’Hoffnung, datt d’Bezuelung vum Lösegeld zur Rekkuperatioun vun de verlorene Daten féie",
+        "msg": "POS serialisation shows the forbidden order (1 hit(s) of ['^[^\\\\s]+/FINITE\\\\b', '(?:[,\\\\.;:!?\\\\u201e\\\\u201c\\\\\"]\\\\s+)[^\\\\s]+/FINITE\\\\b']) => violated"
+      },
+      {
+        "src": "We just have to do everything we can to keep this as low as possible, because that is alwa",
+        "before": "Mir mussen just alles maachen, wat an eiser Kräft steet, fir et sou niddereg wéi méiglech ze halen, well dat a",
+        "after": "mussen Mir just alles maachen, wat an eiser Kräft steet, fir et sou niddereg wéi méiglech ze halen, well dat a",
+        "msg": "POS serialisation shows the forbidden order (1 hit(s) of ['^[^\\\\s]+/FINITE\\\\b', '(?:[,\\\\.;:!?\\\\u201e\\\\u201c\\\\\"]\\\\s+)[^\\\\s]+/FINITE\\\\b']) => violated"
+      },
+      {
+        "src": "That’s not just bad for public discourse; it’s dangerous for democracy itself. Democracy t",
+        "before": "Dat ass net just schlémm fir d'ëffentlech Diskussioun; et ass och e Gefore fir d'Demokrati hiersel. D'Demokrat",
+        "after": "ass Dat net just schlémm fir d'ëffentlech Diskussioun; et ass och e Gefore fir d'Demokrati hiersel. D'Demokrat",
+        "msg": "POS serialisation shows the forbidden order (1 hit(s) of ['^[^\\\\s]+/FINITE\\\\b', '(?:[,\\\\.;:!?\\\\u201e\\\\u201c\\\\\"]\\\\s+)[^\\\\s]+/FINITE\\\\b']) => violated"
+      }
+    ],
+    "LB_POS_negation_after_finite": [
+      {
+        "src": "That’s not just bad for public discourse; it’s dangerous for democracy itself. Democracy t",
+        "before": "Dat ass net just schlémm fir d'ëffentlech Diskussioun; et ass och e Gefore fir d'Demokrati hiersel. D'Demokrat",
+        "after": "Dat net ass just schlémm fir d'ëffentlech Diskussioun; et ass och e Gefore fir d'Demokrati hiersel. D'Demokrat",
+        "msg": "source condition holds but the required order is absent (['[^\\\\s]+/FINITE(?:\\\\s+[^\\\\s]+){0,12}?\\\\s+[^\\\\s]+/NEG\\\\b']) => violated"
+      },
+      {
+        "src": "It is not the case that he was lying there alone, abandoned, with no one caring for him.",
+        "before": "Et war net sou, datt hien do alein, verluer an der Welt, war, an nach kommobee kee mengt fir him.",
+        "after": "Et net war sou, datt hien do alein, verluer an der Welt, war, an nach kommobee kee mengt fir him.",
+        "msg": "source condition holds but the required order is absent (['[^\\\\s]+/FINITE(?:\\\\s+[^\\\\s]+){0,12}?\\\\s+[^\\\\s]+/NEG\\\\b']) => violated"
+      },
+      {
+        "src": "In that case, you need to go to hospital immediately, where you receive infusions of a med",
+        "before": "An deem Fall musst de fir d’éischt an d’Krankenhaus goen, wou de Séeren kréisst – awer och dat funktionéiert n",
+        "after": "An deem Fall musst de fir d’éischt an d’Krankenhaus goen, wou de Séeren kréisst – awer och dat net funktionéie",
+        "msg": "source condition holds but the required order is absent (['[^\\\\s]+/FINITE(?:\\\\s+[^\\\\s]+){0,12}?\\\\s+[^\\\\s]+/NEG\\\\b']) => violated"
+      }
+    ]
+  }
+}
