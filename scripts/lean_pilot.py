@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from grammetarl.formal.card_analysis import analyze_cards, build_alphabet
+from grammetarl.formal.card_analysis import analyze_applicability, analyze_cards, build_alphabet
 from grammetarl.formal.cards2lean import emit_lean
 from grammetarl.schema import MBGCard
 
@@ -67,6 +67,10 @@ def main() -> None:
               "below are artifacts of a degenerate model, not card properties. Point --pairs at "
               "a real corpus.")
     res = analyze_cards(cards, alpha)
+    # A guard lives on the SOURCE side, so it needs its own corpus alphabet. Deciding an English
+    # guard with a Luxembourgish alphabet would be a certificate about nothing.
+    alpha_src = build_alphabet(pair_paths, max_chars=args.max_chars, field="src")
+    res["applicability"] = analyze_applicability(cards, alpha_src)
     (out / "analysis.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
 
     facts_by_card: dict[str, list[dict]] = {}
@@ -80,6 +84,12 @@ def main() -> None:
     src, emitted, case_blocks = emit_lean(cards, facts_by_card, alpha, max_claims=args.max_claims)
     (out / "certificates.lean").write_text(src, encoding="utf-8")
 
+    ap_ = res["applicability"]
+    never = [r["card_id"] for r in ap_["rows"] if r["status"] == "guard_unsatisfiable"]
+    unguarded = [r["card_id"] for r in ap_["rows"] if r["status"] == "guard_universal"]
+    _app_line = (f"guards={ap_['guards']} by_status={ap_['by_status']} "
+                 f"never_applicable={never[:8]} unguarded={unguarded[:8]} "
+                 f"src_alphabet={ap_['source_alphabet_size']}")
     lines = [
         f"cards={len(cards)} constraints={res['constraints']} alphabet={res['alphabet_size']}",
         f"by_status={res['by_status']}",
@@ -90,6 +100,7 @@ def main() -> None:
         f"unsatisfiable_cards={len(res['unsatisfiable_cards'])} {res['unsatisfiable_cards'][:6]}",
         f"pair_conflicts={len(res['pair_conflicts'])} (budget {res['pair_budget_used']} pairs) "
         f"{[c['cards'] for c in res['pair_conflicts'][:6]]}",
+        f"applicability={_app_line}",
         f"lean_automata_emitted={len(emitted)} claims={[e.claims for e in emitted][:5]}",
     ]
     if args.lean:

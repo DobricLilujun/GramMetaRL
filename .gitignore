@@ -72,3 +72,8 @@ artifacts/sft/*
 !artifacts/dpo/
 artifacts/dpo/*
 !artifacts/dpo/*_metrics.json
+
+!artifacts/lean_condv4/
+artifacts/lean_condv4/*
+!artifacts/lean_condv4/analysis.json
+!artifacts/lean_condv4/certificates.lean

@@ -33,8 +33,13 @@ class Alphabet:
         return {c for c in text if c not in self.chars}
 
 
-def build_alphabet(pair_files: list[Path], max_chars: int = 70) -> Alphabet:
-    """Corpus-derived finite alphabet: most frequent characters in the target language side."""
+def build_alphabet(pair_files: list[Path], max_chars: int = 70,
+                   field: str = "tgt_ref") -> Alphabet:
+    """Corpus-derived finite alphabet: most frequent characters on ONE side of the pairs.
+
+    `field` exists because a guard written against the SOURCE side must be decided over a SOURCE
+    alphabet: reusing the target alphabet for an English guard would silently decide a question
+    about a language the alphabet does not describe."""
     counts: Counter[str] = Counter()
     for path in pair_files:
         if not path.exists():
@@ -47,7 +52,7 @@ def build_alphabet(pair_files: list[Path], max_chars: int = 70) -> Alphabet:
                     row = json.loads(line)
                 except json.JSONDecodeError:
                     continue
-                counts.update(row.get("tgt_ref", ""))
+                counts.update(row.get(field, ""))
     common = [c for c, _ in counts.most_common(max_chars)]
     for must in " .,;:!?-'\"()0123456789":
         if must not in common:
@@ -78,6 +83,18 @@ def analyze_constraint(card_id: str, index: int, cons, alpha: Alphabet,
     kind = getattr(cons, "kind", "?")
     level = getattr(cons, "level", None) or "sentence"
     pattern = getattr(cons, "value", None)
+    # Kinds that main added after this branch forked, lowered honestly:
+    #   source_conditional  its TARGET half is an ordinary include/exclude obligation; its SOURCE
+    #                       half is a guard, decided separately by analyze_applicability and never
+    #                       folded into the target automaton.
+    #   pos_conditional     its pattern lives over `word/TAG` symbols, a different alphabet. It is
+    #                       reported out-of-fragment rather than forced into the character alphabet,
+    #                       which would decide a question about a different structure.
+    if kind == "source_conditional":
+        kind = "must_exclude_regex" if getattr(cons, "negate", False) else "must_include_regex"
+    elif kind == "pos_conditional":
+        return ConstraintFact(card_id, index, kind, level, pattern, "out_of_fragment",
+                              "alphabet is word/TAG pairs, not characters")
     if kind not in ("must_include_regex", "must_exclude_regex"):
         return ConstraintFact(card_id, index, kind, level, pattern,
                               "out_of_fragment", "not a regex constraint")
@@ -110,6 +127,58 @@ def analyze_constraint(card_id: str, index: int, cons, alpha: Alphabet,
                               None, len(dfa.states))
     return ConstraintFact(card_id, index, kind, level, pattern, "ok",
                           "", dfa.witness(), len(dfa.states))
+
+
+def analyze_applicability(cards: list, alpha_src: Alphabet,
+                          dfa_cache: dict[str, DFA] | None = None) -> dict:
+    """Decidable applicability. For every card whose obligation is guarded by a source pattern
+    (kind=source_conditional): is the GUARD satisfiable at all?
+
+    This is the certificate the sampled evidence kept failing to give cheaply. A guard that cannot
+    be satisfied in SIGMA* means the rule can never fire, whatever the corpus shows - the
+    hand-authored polite-address rule was measured applicable in 0 of 292 professional pairs, an
+    expensive and contingent way to learn a static fact. A guard that is universal means the
+    "condition" is not a condition and the rule is unguarded.
+
+    Deliberately separate from analyze_cards: this query runs on the SOURCE alphabet, while the
+    conflict machinery intersects DFAs from different cards and needs exactly one alphabet."""
+    cache = dfa_cache if dfa_cache is not None else {}
+    rows: list[dict] = []
+    for card in cards:
+        for i, cons in enumerate(getattr(card, "output_constraints", []) or []):
+            if getattr(cons, "kind", "") != "source_conditional":
+                continue
+            guard = getattr(cons, "source_pattern", None)
+            if not guard:
+                rows.append({"card_id": card.id, "index": i, "guard": None,
+                             "status": "no_explicit_guard",
+                             "reason": "validator derives applicability from the constraint itself"})
+                continue
+            try:
+                core, infix = normalize_anchor(guard)
+                dfa = compile_pattern(core, alpha_src.with_sentinels, search=infix)
+            except UnsupportedRegex as exc:
+                rows.append({"card_id": card.id, "index": i, "guard": guard,
+                             "status": "out_of_fragment", "reason": exc.reason})
+                continue
+            if dfa.is_empty():
+                rows.append({"card_id": card.id, "index": i, "guard": guard,
+                             "status": "guard_unsatisfiable",
+                             "reason": "no source string in SIGMA* triggers this rule: it can never "
+                                       "apply, so it contributes neither reward nor penalty"})
+            elif not dfa.overflow and dfa.universal():
+                rows.append({"card_id": card.id, "index": i, "guard": guard,
+                             "status": "guard_universal",
+                             "reason": "every source string triggers it: the condition carries no "
+                                       "information, the rule is effectively unguarded"})
+            else:
+                rows.append({"card_id": card.id, "index": i, "guard": guard, "status": "ok",
+                             "witness": dfa.witness(), "n_states": len(dfa.states)})
+    counts: dict[str, int] = {}
+    for r in rows:
+        counts[r["status"]] = counts.get(r["status"], 0) + 1
+    return {"guards": len(rows), "by_status": counts, "rows": rows,
+            "source_alphabet_size": len(alpha_src.chars)}
 
 
 def _conjunction(dfas: list[DFA], cap_note: list[str]) -> DFA | None:
