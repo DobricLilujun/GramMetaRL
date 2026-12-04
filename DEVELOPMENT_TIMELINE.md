@@ -1,0 +1,160 @@
+# Development timeline, requirements, and implementation record
+
+Auto-compiled on 2026-12-02 from `git log` (67 commits), the tracked artifacts, and the gate table —
+not from memory. Every number below names the artifact or gate that produced it; if an artifact is
+missing the claim is marked `regenerate`.
+
+| | |
+|---|---|
+| Repo / branch | `/raid/yewei/projects_yewei/GramMetaRL` @ `main` = `c21218c` |
+| Formal branch | worktree `../GramMetaRL_p6` @ `p6-lean-verified-grammar` = `76dd5bd` (merged main in) |
+| Language pair | en → lb (Luxembourgish) |
+| Card set | 95 cards, `data/rules/mbg_cards_condv4.jsonl` |
+| Scripts / tests / gates | 43 scripts · 60 tests (`tests/test_p0_gates.py` 58) · 52 gate ids |
+| Gate tally (main) | **PASS=33 FAIL=3 WARN=16** (FAIL = G21, G24, G31 — all recorded blockers) |
+| Gate tally (p6) | PASS=31 FAIL=7 WARN=17 |
+
+---
+
+## 1. Timeline (git-anchored, one row per question asked)
+
+| # | Dates | Commits | Question | What was built | Verdict (measured) |
+|---|---|---|---|---|---|
+| 0 | 07-14 → 11-18 | 6 | Can we extract grammar cards from a PDF and check them? | `llm_extract`, `schema`, `validator`, `index`, agent env, verl-optional entry points | scaffolding; no measurement yet |
+| 1 | 11-19 → 11-20 | 4 | Is the pipeline honest end-to-end? | gate harness `smoke_test.py` (G1–G9), salvage truncated JSON, thinking-server client fix | G5c must run the real verifier, not raw `re`; degenerate `src==tgt` dropped |
+| 2 | 11-21 → 11-23 | 6 | Do we have licensed sentence-level data with rule labels? | `data_sources/external_pairs.py` (48,436 pairs, license per row), `pilot_rule_tagging`, rule-level split | **G12 solved**; gold_rules come from the verifier, not a model |
+| 3 | 11-23 | 4 | Can a constraint abstain? | three-valued verifier (applicability predicate, `unknown`), verdict-based reward | 51.7% label-rate claim corrected; G24 added |
+| 4 | 11-23 | 7 | Are the compiled constraints any good? | `audit_constraint_precision` (judge-cache replay), repair + recompile passes, offline applicability judge | violation rate 63.8%→46.4% after repair; **exclusions are one-sided evidence**; undecidable kinds abstain |
+| 5 | 11-24 → 11-26 | 7 | Does triage cost coverage? | triage, precise subset, `reliability.py` (weight = clamp(2p−1,0,1)) | violation rate 55.0%→34.4%; **false penalties 52.9%→25.1%** weighted; G26 |
+| 6 | 11-26 | 9 | Can a predicate be trusted at all? | `compile_triggers`, `validate_triggers`, hand-authored triggers | LLM-compiled predicate **P=0.041** vs hand-authored **0.347**; G21/G24 still FAIL |
+| 7 | 11-26 | 3 | What decides a rule's quality? | **three axes**: agreement × discrimination × non-tautology (`rule_quality_matrix`), support floors | the "0% false penalty" rule was **VACUOUS** (5.3% discrimination); G27 |
+| 8 | 11-26 | 3 | Can applicability come from the SOURCE? | `source_conditional` kind (guard on the English side, abstain otherwise) | comparative rule first to pass all three (0.96 / 59.3%); **0.39% FP was Goodhart → honest 14.9%** |
+| 9 | 11-26 | 3 | Why does the possessive rule disagree with professionals? | `violation_decomposition` (buckets = regex arguments, no interpretation) | form-list error, not design error; **held-out certification 0.64→0.74** |
+| 10 | 11-26 | 2 | Does the reward produce an RL signal at all? | `p1_reward_smoke` (GRPO inner loop, no verl) | capability wall first: 3 of 5 local models emit gibberish → **SFT warmup empirically required**; G29 weight band |
+| 11 | 11-27 | 1 | Is the repo usable by someone else? | README rewritten as operating manual | 3 of my own README numbers corrected by re-reading artifacts |
+| 12 | 11-27 | 1 | Is rule *count* the bottleneck? (`H1`) | `screen_source_conditionals` (fit + held-out halves), 6 mined rules → 8 certified | **H1 falsified**: 2→8 rules moves coverage ≤ +4.2 pp; `negation_not` is **anti-professional** (−10 pp) |
+| 13 | 11-27 | 1 | Can we mine the policy's own errors? | `mine_policy_gaps` (3 families) | 155 → 4 teachable → **0 certified**; ordered pairs structurally impossible under the floor; G31 |
+| 14 | 11-27 → 11-28 | 4 | Is the reward's ranking concordant with professionals? | `screen_concordance` + **placebo control** + power analysis | concordance null is **not 0.5** (placebo 0.14–0.83); **2 of my own numbers retracted**; G32 |
+| 15 | 11-29 | 3 | Does SFT warmup create signal? | `sft_warmup` (LoRA r16 on 2,163 rows), `local_policy` (4-bit), same-prompt cross-stack replication | **warmup lowers signal**: coverage 5.0→2.5%, identical-verdict 89.3→94.7%; **positive gaps replicate 0/2**, negative 2/2 (G34); cue rules blind on **23–71%** of their own phenomena (G35) |
+| 16 | 11-29 | 1 | Can structural (word-order) rules be certified? | `poslite` tagger, `pos_conditional` kind, two perturbation geometries | **certifiable** (0.993 agreement, 11,981 pairs) — and the apparent 21.2% payoff was **an artifact, retracted** (one-sided evidence); G36/G36b |
+| 17 | 12-02 | 1 | Is the detector broken or is the error absent? | `structural_bite_probe`, corpus-induced verb lexicon (selected on held-out agreement) | detector **bites 0.887**, false-penalty **0.000** → the policy never makes the error; G37 |
+| 18 | 12-02 | 1 | Which rules can teach THIS policy anything? | `rule_teachability_table` (9 corpora, prompt-level Fisher, regimes never pooled) | 1 of 9 positive (`cond_if` +0.257, p=0.282); 3 nothing-to-teach; `LB_POS_v1_forbidden` **0/707**; G38 |
+| 19 | 12-02 | 1 | Build the error model | `make_structure_negatives` + shared operator `grammetarl/rewrites.py` | **4,808 CC0 pairs** at 95.6% admission; operator punctuation bug fixed (bite 0.887→**0.981**); G39 |
+| 20 | 12-02 | 1 | Do those pairs carry grammar or fluency? | `pairwise_placebo_control` (identity / shuffle / error), `dpo_structure_pairs` | **shuffle rejected 3× harder** (+158.5 vs +50.2 nats) → route closed; DPO smoke: pair-acc 0.999, no headroom; G40 |
+| 21 | 12-02 | A+B | Raise instrument recall / open the decidable layer | paradigm completion in `poslite_lexicon_ab`; **main merged into p6**, `analyze_applicability` | **frame induction saturated** (~70% finite, +0.001 from paradigm); p6 now ingests condv4 and finds **3 provably unsatisfiable reward-active cards** (G41 FAIL); 16 guards undecided — blocker is `\b` in the formal fragment |
+
+### Gantt (each block = a phase, not calendar-exact)
+
+```
+07-14      11-19   11-23        11-26           11-27-28        11-29        12-02
+  |          |        |            |                |             |            |
+  P0 ████ scaffolding (extract/schema/validator/agent env)
+             P1 ████ gate harness + extraction honesty
+                    P2 ███████ licensed data + three-valued verifier
+                              P3 ███████ precision/triage/reliability/source_conditional
+                                       P4 ███ three-axis certification + held-out protocol
+                                          P5 ██ SFT warmup + P1 reward smoke
+                                                 P6 ██████ coverage≠signal, error mining, concordance+placebo
+                                                            P7 ████ warmup re-scored, cross-stack, P3-lite
+                                                                       P5+ ██████ bite → teachability → error model → placebo close → A+B
+```
+
+---
+
+## 2. Requirements → implementation → evidence
+
+| Requirement | Where | Gate | Evidence | Status |
+|---|---|---|---|---|
+| External data licensed + provenance per row | `grammetarl/data_sources/external_pairs.py` | G12 | `data/external/pairs_en_lb.jsonl` + `MANIFEST.json` | done |
+| Verifier may not guess: abstain, never fabricate | `grammetarl/validator.py` | G10a/b, G13 | three-valued invariant tests | done |
+| Exclusions cannot certify "satisfied" | `validator` (absence branch → vacuous) | G36b | one-sided test + probe re-run every gate | done |
+| Reliability weighting (coin-flip rules weight 0) | `rewards/reliability.py` | G26 | `data/rules/reliability_condv4.json` | done |
+| Grammar never the whole reward | `configs/reward/grammar_reward.yaml` | **G29 load-bearing** | 0.45 / 0.30 / 0.10 / 0.10 / 0.05 | done |
+| Rule-level held-out must exist | `build_dataset --out-dir` | G20 | `gated_condv3` (train 2,183 / valid 243 / heldout-rules 129) | done (undefined at n=2, reportable) |
+| Certification = agreement + discrimination + non-tautology + support floors | `rule_quality_matrix`, `make_poslite_quality` | G27, G36 | `artifacts/audit/rule_quality_*.json` | done |
+| Perturbation geometry must be named | `p3_lite_probe`, `verifier_discrimination`, `rewrites` | G37 | adjacent-swap 0.007–0.045 vs movement 0.13–0.54 | done |
+| Instrument identity is a property of the checkout | `poslite.load_shipped_lexicon` at import, `LOADED_LEXICON` | test | `data/rules/poslite_verb_lexicon.json` (32 types) | done |
+| Statistics: Wilson CI, cluster/prompt-level tests, never quote n<30 concordance | `p1_*`, `screen_concordance` | G31, G32 | CI fields in every p1 artifact | done |
+| Prompt-selection regimes never pooled | `p1_reward_smoke --prompts-per-rule / --breadth` | G30b | `strata` in teachability artifact | done |
+| Replication before ranking | `stack_replication`, `prompt_fingerprint` | G34 | `stack_replication_breadth80.json` | done |
+| Injected negatives must not enter a GRPO group | `make_structure_negatives` docstring + limitation 29 | G39 | `data/processed/grammar_pairs/` | done |
+| Fluency confound must be controlled | `pairwise_placebo_control` | **G40** | `pairwise_placebo_control.json` | done |
+| Decidable defects in the reward path | p6 `formal/card_analysis`, `admission` | G41 (p6) | `artifacts/lean_condv4/analysis.json` | **FAIL by design = blocker recorded** |
+| Kernel-checked certificates, not Python claims | p6 `lean_pilot` + lean 4.15.0 | G42 | `lean_cases=8 kernel_pass=8 kernel_fail=0` | done |
+| GPU/heavy compute off-host | machines documented in README §2 | — | see §4 here | blocked from trux (no route) |
+
+---
+
+## 3. Gate families (52 ids, grouped by what they protect)
+
+| Family | Gates | Protects |
+|---|---|---|
+| honesty of the verifier | G5b/c/d, G10a/b, G13, G13b, G36b | no fabricated drafts, abstention, one-sided exclusions |
+| data licensing + leakage | G12, G20 | licenses, rule-level held-out |
+| rule quality | G25, G26, G27, G36, G37 | constraint hygiene, three axes, structural certification, bite |
+| statistics & power | G30b, G31, G32 | CIs, concordance p-values, placebo correction |
+| signal & reward design | G28, G28b, G29, G33, G38, G39, G40 | weight band, coverage vs direction, capability floor, teachability, pairwise validity |
+| reproducibility | G34, G35 | stack replication, missed applicability |
+| formal layer (p6) | G41, G42 | decidable defects, kernel certificates |
+| still failing | **G21, G24** (predicate coverage 26/87), **G31** (concordance: 16/8 decisive pairs, null not rejected) | blockers kept visible, not hidden |
+
+---
+
+## 4. Route map: how a grammar gradient could exist
+
+```
+                        ┌─ corpus-average cue rules ──────► SATURATED / ANTI-PROFESSIONAL  (§13-16)
+   want: a reward that  ├─ mine the policy's own errors ──► nothing teachable (0/155)        (§15)
+   gives a policy a     ├─ structural rules + GRPO ───────► detector works, error absent    (§19-20)
+   grammar gradient ────┼─ manufactured pairwise negatives ► no grammar-specific margin      (§22)
+                        │
+                        ├─ RAISE INSTRUMENT RECALL (A) ─► frame channel saturated ~70%  ← OPEN, capped
+                        │                                 next: lemma/morphology (P3 argument, measured)
+                        └─ DECIDABLE LAYER (B, p6) ─────► 3 unsatisfiable cards found in the
+                                                          reward path, 23 conflicts          ← OPEN
+                                                          blocker: \b in the formal fragment
+```
+
+---
+
+## 5. Retractions (each one cost measurement, and each is now pinned by a test)
+
+| # | Claim | What was wrong | Now enforced by |
+|---|---|---|---|
+| 1 | "0.39% of professional translations get a false penalty" | Goodhart: 2,041 of 3,981 checks belonged to a rule that cannot bite | G27 discrimination floor |
+| 2 | "advantage coverage 0.0% on an unbiased prompt set" | `--rollouts 1` ⇒ spread 0 by construction | null-spread guard + test |
+| 3 | "the reward ranks rollouts opposite to professionals" | 2-vs-8 split read as a direction; p=0.109 vs p=0.508 | G31 prints the p-value |
+| 4 | "the structural card lifted coverage 5.0%→21.2%" | "certified" vs "not looked at" = tagger recall in grammar's clothes | one-sided enforcement + G36b |
+| 5 | "the concordance shortlist is refuted" / "…is real" | 5–12 decisive pairs is noise either way | `groups_needed_for_decisive_floor` |
+
+---
+
+## 6. Reproduce
+
+```bash
+PY=/raid/yewei/.venvs/gm-lite/bin/python          # pipeline; gm-sft = torch/transformers/peft
+cd /raid/yewei/projects_yewei/GramMetaRL
+$PY -m pytest tests/ -q                                     # 60 passed
+OMP_NUM_THREADS=4 $PY scripts/smoke_test.py --cards data/rules/mbg_cards_condv4.jsonl \
+    --policy-endpoint http://127.0.0.1:11434/v1 --policy-model gemma3:12b          # gate table
+$PY scripts/rule_teachability_table.py                      # §18 → artifacts/audit/
+$PY scripts/make_structure_negatives.py --max-per-card 6000 # §19 → data/processed/grammar_pairs
+$PY scripts/pairwise_placebo_control.py --model <gemma3-12b> \
+    --adapters ",artifacts/sft/gemma3_12b_condv3_lora"      # §20 → G40
+$PY scripts/poslite_lexicon_ab.py --eval-rows 8000 --out artifacts/audit/poslite_lexicon_ceiling.json
+# formal branch
+cd ../GramMetaRL_p6 && LEAN_BIN=/raid/yewei/tools/lean-4.15.0-linux/bin/lean \
+  $PY scripts/lean_pilot.py --cards data/rules/mbg_cards_condv4.jsonl --out artifacts/lean_condv4
+```
+
+Not tracked (regenerable): rollout logs `artifacts/p1/rollouts_*.jsonl`, SFT/DPO adapter weights,
+`data/processed/gated_condv3`, `data/processed/grammar_pairs`. Tracked: all card sets, CC0 labels,
+audit and p1 JSON evidence.
+
+## 7. Compute plan for the off-host GPUs (measured: `trux → watson` and `trux → spark` both have no route on :22)
+
+| Job | Host | Why it is a GPU job | How to submit |
+|---|---|---|---|
+| Weak-policy error probe: do spontaneous V1 / neg-order errors appear at all when the policy is *worse*? | watson (A6000) | sampling many rollouts from a small model | submit from the laptop (Slurm), repo via git |
+| SFT/DPO at 12B with more pairs than the LoRA smoke | watson / spark GB10 122 GiB | memory-bound | same |
+| POS tagger feasibility (does a real UD tagger break the ~70% finite ceiling?) | trux CPU is enough | CPU-only experiment | run on trux next |

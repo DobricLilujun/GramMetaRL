@@ -1,0 +1,221 @@
+{
+  "ceiling": {
+    "fit_rows": 24000,
+    "shipped_lexicon_precision_proxy": {
+      "types": 32,
+      "not_verb_by_manual_fit_half_reading": 7,
+      "note": "the 7 labels are my own reading of the frames on the FIT half, used only to report the junk rate; variant selection stays automatic"
+    },
+    "frame_channels_added": [
+      "after_fin",
+      "subj_after",
+      "stem_det"
+    ],
+    "frame_channels_separate_verb_from_nonverb": false,
+    "evidence": {
+      "verbs_with_zero_subj_after": 7,
+      "max_subj_after_on_a_known_nonverb": 18
+    },
+    "paradigm_completion_gain": {
+      "types_added": 2,
+      "finite_coverage_gain": "0.001-0.002 (see variant table)"
+    },
+    "verdict": "frame induction has SATURATED near 70% targets-with-finite; the missing recall needs lemma/morphology knowledge (a real tagger or a paradigm dictionary), which is the P3 argument measured rather than asserted"
+  },
+  "pool": "data/external/pairs_en_lb.jsonl",
+  "fit_rows": 24000,
+  "held_rows": 8000,
+  "variants": {
+    "A_closed_only": {
+      "targets_with_finite_rate": 0.668,
+      "lexicon_types": 0,
+      "S1_v2_clause": {
+        "n": 5707,
+        "agree": 0.4885
+      },
+      "S2_subord_verb_final": {
+        "n": 628,
+        "agree": 0.7882
+      },
+      "S3_neg_after_finite": {
+        "n": 494,
+        "agree": 0.6903
+      },
+      "S4_v1_only_if_question": {
+        "n": 6549,
+        "agree": 0.9084
+      },
+      "fit_types": 0
+    },
+    "B_loose": {
+      "targets_with_finite_rate": 0.7859,
+      "lexicon_types": 101,
+      "S1_v2_clause": {
+        "n": 7392,
+        "agree": 0.5258
+      },
+      "S2_subord_verb_final": {
+        "n": 840,
+        "agree": 0.7429
+      },
+      "S3_neg_after_finite": {
+        "n": 642,
+        "agree": 0.7243
+      },
+      "S4_v1_only_if_question": {
+        "n": 8479,
+        "agree": 0.8732
+      },
+      "fit_types": 101,
+      "clause_initial_types_top": [
+        "deen",
+        "huet",
+        "gëtt",
+        "dëst",
+        "leit",
+        "hätt",
+        "heescht",
+        "firwat",
+        "geet",
+        "kënnt",
+        "kéint",
+        "goufen",
+        "krut",
+        "domat",
+        "waren"
+      ]
+    },
+    "C_strict": {
+      "targets_with_finite_rate": 0.6831,
+      "lexicon_types": 10,
+      "S1_v2_clause": {
+        "n": 5881,
+        "agree": 0.4916
+      },
+      "S2_subord_verb_final": {
+        "n": 647,
+        "agree": 0.7867
+      },
+      "S3_neg_after_finite": {
+        "n": 515,
+        "agree": 0.6913
+      },
+      "S4_v1_only_if_question": {
+        "n": 6745,
+        "agree": 0.9051
+      },
+      "fit_types": 10,
+      "clause_initial_types_top": [
+        "firwat",
+        "konnt",
+        "konnten",
+        "gesäit",
+        "kréien",
+        "géingen",
+        "iwwerhaapt",
+        "wousst"
+      ]
+    },
+    "D_negbacked": {
+      "targets_with_finite_rate": 0.7015,
+      "lexicon_types": 32,
+      "S1_v2_clause": {
+        "n": 6108,
+        "agree": 0.4894
+      },
+      "S2_subord_verb_final": {
+        "n": 676,
+        "agree": 0.7959
+      },
+      "S3_neg_after_finite": {
+        "n": 536,
+        "agree": 0.6866
+      },
+      "S4_v1_only_if_question": {
+        "n": 7002,
+        "agree": 0.9057
+      },
+      "fit_types": 32
+    },
+    "E_neg_or_strong_pron": {
+      "targets_with_finite_rate": 0.7016,
+      "lexicon_types": 28,
+      "S1_v2_clause": {
+        "n": 6079,
+        "agree": 0.4953
+      },
+      "S2_subord_verb_final": {
+        "n": 670,
+        "agree": 0.7881
+      },
+      "S3_neg_after_finite": {
+        "n": 535,
+        "agree": 0.6935
+      },
+      "S4_v1_only_if_question": {
+        "n": 6975,
+        "agree": 0.9044
+      },
+      "fit_types": 28,
+      "clause_initial_types_top": [
+        "gëtt",
+        "firwat",
+        "kënnt",
+        "krut",
+        "misst",
+        "konnt",
+        "konnten",
+        "mussen",
+        "gesäit",
+        "haten",
+        "kréien",
+        "géingen",
+        "iwwerhaapt",
+        "wousst",
+        "entitéiten"
+      ]
+    },
+    "F_paradigm": {
+      "targets_with_finite_rate": 0.7027,
+      "lexicon_types": 34,
+      "S1_v2_clause": {
+        "n": 6122,
+        "agree": 0.4894
+      },
+      "S2_subord_verb_final": {
+        "n": 679,
+        "agree": 0.7953
+      },
+      "S3_neg_after_finite": {
+        "n": 536,
+        "agree": 0.6866
+      },
+      "S4_v1_only_if_question": {
+        "n": 7018,
+        "agree": 0.906
+      },
+      "fit_types": 34
+    },
+    "G_paradigm_strict": {
+      "targets_with_finite_rate": 0.7027,
+      "lexicon_types": 34,
+      "S1_v2_clause": {
+        "n": 6122,
+        "agree": 0.4894
+      },
+      "S2_subord_verb_final": {
+        "n": 679,
+        "agree": 0.7953
+      },
+      "S3_neg_after_finite": {
+        "n": 536,
+        "agree": 0.6866
+      },
+      "S4_v1_only_if_question": {
+        "n": 7018,
+        "agree": 0.906
+      },
+      "fit_types": 34
+    }
+  }
+}

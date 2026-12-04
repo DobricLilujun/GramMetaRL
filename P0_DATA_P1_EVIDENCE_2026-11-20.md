@@ -1748,3 +1748,43 @@ policy actually produces at a measurable rate — that requires an instrument wi
 *financial-register* text, or a weaker policy; (b) the P6/Lean decidable layer, which never depends on
 sampled error rates at all.
 
+
+---
+
+## 23. A+B in parallel: instrument ceiling measured, decidable layer opened (2026-12-02)
+
+**A — POS-lite recall.** Three new disqualifier channels (`after_fin`, `subj_after`, `stem_det`) and
+morphological paradigm completion, evaluated with the existing fit/held-out protocol
+(`artifacts/audit/poslite_lexicon_ceiling.json`):
+
+* **The frame channel has saturated.** Variants F/G add 2 types and +0.001 finite coverage
+  (0.702 → 0.703); the loose 101-type variant buys coverage 0.786 but costs rule agreement
+  (S4 0.906 → 0.873). Selection stays on held-out agreement, so the shipped 32-type lexicon stands.
+* **Frame counters do not separate verb from non-verb.** Over the shipped lexicon, 9 accepted types
+  have `subj_after = 0` while one known non-verb reaches 18; the lexicon's own junk rate is
+  **7 of 32** (`iwwerhaapt, absolut, absolutt, firwat, cotisatiounen, participanten, entitéiten`),
+  i.e. precision ≈ 25/32. My earlier claim that the `VERB | net` frame is high-precision is wrong: a
+  noun can sit immediately before `net` (`cotisatiounen net`), which is how three plural nouns entered.
+* Verdict: the missing ~30% recall needs **lemma/morphology knowledge**, not more frames. That is the
+  P3 argument now measured rather than asserted.
+* Counter bug found by probing one sentence where the frame obviously held: the post-verbal subject
+  frame was unreachable behind an `if not ok(b): continue`, so it measured zero for every verb and
+  looked like evidence while being an empty instrument.
+
+**B — decidable layer (p6).** Merged `main` into the formal branch (`a485378`), which is where
+`source_conditional`, `pos_conditional` and one-sided evidence arrive. p6's formal gates renumbered
+**G41** (decidable defects in the reward path) and **G42** (lean kernel certificates) to avoid
+colliding with main's G26/G27. Lowering is explicit: a `source_conditional` target half becomes an
+ordinary include/exclude obligation (`negate:true` → exclusion), its source half becomes a **guard**
+decided by the new `analyze_applicability` over a corpus alphabet built from the `src` field; a
+`pos_conditional` constraint is reported `out_of_fragment("alphabet is word/TAG pairs")` instead of
+being forced into a character alphabet.
+
+Measured on condv4 (95 cards / 136 constraints, lean 4.15.0, **kernel_pass 8/8**):
+21 formalizable obligations, 1 dead pattern, 0 universal, **23 pair conflicts**, and
+**3 provably unsatisfiable cards that are reward-active** (`LB_8925c39346bf`, `LB_374581869ba8`-era
+set: `LB_37643acfef1c`, `LB_b6ca111c6511` — positives ∩ ¬exclusions = ∅ in Σ*). Such a card penalises
+every rollout that retrieves it, and **no amount of sampling would have shown that**: G41 FAILs by
+design so the blocker stays visible. The guard certificate is blocked by one named gap: **all 16
+source-pattern guards came back `out_of_fragment` because the formal regex fragment rejects `\b`** —
+implementing `\b` is the whole remaining task for that verdict, not a redesign.

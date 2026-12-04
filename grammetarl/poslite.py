@@ -21,6 +21,7 @@ Classes: DET POSS PRON ADP CONJ_SUB CONJ_COORD COMP NEG FINITE AUX PARTICIPLE IN
 """
 from __future__ import annotations
 
+import collections
 import json
 import re
 from functools import lru_cache
@@ -124,6 +125,19 @@ _SUBJECT_PRON = {"hien", "si", "ech", "mir", "se", "hat", "hie", "du", "dir", "e
 _VERB_TAIL = ("t", "en", "chen", "eren")
 
 
+_FIN_SUF = ("éiert", "eiert", "éieren", "eieren", "st", "en", "t", "s")
+
+
+def verb_stem(tok: str) -> tuple[str | None, str | None]:
+    """Strip a finite ending, longest first, keeping a usable stem (>= 4 chars). Decidable and
+    corpus-internal: it needs no dictionary, only the observation that Luxembourgish finite forms
+    carry a small closed set of endings."""
+    for suf in _FIN_SUF:
+        if tok.endswith(suf) and len(tok) - len(suf) >= 4:
+            return tok[: -len(suf)], suf
+    return None, None
+
+
 def induce_verb_lexicon(texts: list[str], min_neg: int = 2, min_pron: int = 8,
                         max_types: int = 2000) -> dict[str, dict[str, int]]:
     """Induce finite verb forms from two frames, and keep the frames APART because they have very
@@ -139,12 +153,30 @@ def induce_verb_lexicon(texts: list[str], min_neg: int = 2, min_pron: int = 8,
     negc: dict[str, int] = {}
     pronc: dict[str, int] = {}
     detc: dict[str, int] = {}   # nominal frame: right after a determiner/possessive/preposition/numeral
+    # Two disqualifier channels, added because the three frames above still admit junk (measured on
+    # the SHIPPED 32-type lexicon: 7 of 32 are not verbs - iwwerhaapt, absolut, absolutt, firwat,
+    # cotisatiounen, participanten, entitéiten).
+    #   after_fin : token directly follows a CLOSED-class finite verb ("ass absolutt", "war
+    #               iwwerhaapt") -> adjective/adverb/participle wearing a verb ending.
+    #   subj_after: token directly precedes a subject pronoun, the V2 slot a finite verb occupies.
+    #   stem_det  : the token's stem is itself governed by a determiner somewhere in the corpus,
+    #               which is what a plural -en noun looks like (den cotisatiounen / der entitéit).
+    afterfin: dict[str, int] = {}
+    subjafter: dict[str, int] = {}
+    # NOTE: an adjective-before channel was attempted and dropped: poslite has no ADJ closed class,
+    # and inventing one from a word list would move the noise from FINITE into ADJ.
+    vocab_detbefore: dict[str, int] = {}
 
     def ok(w: str) -> bool:
         return (len(w) > 3 and w.endswith(_VERB_TAIL) and w not in DET and w not in POSS
                 and w not in ADP and w not in PRON and w not in CONJ_SUB and w not in ADV
                 and w not in COMP and w not in NEG and w not in NUM)
 
+    for t in texts:
+        toks = [x.rstrip(",.;:!?") for x in split_tokens(t)]
+        for i in range(len(toks) - 1):
+            if toks[i] in DET or toks[i] in POSS or toks[i] in ADP or toks[i] in NUM:
+                vocab_detbefore[toks[i + 1]] = vocab_detbefore.get(toks[i + 1], 0) + 1
     for t in texts:
         toks = split_tokens(t)
         for i in range(len(toks) - 1):
@@ -154,12 +186,26 @@ def induce_verb_lexicon(texts: list[str], min_neg: int = 2, min_pron: int = 8,
             # cue ('net') is itself in NEG and would be filtered out (measured: neg counts all zero)
             if b == "net" and ok(a):
                 negc[a] = negc.get(a, 0) + 1
+            # The post-verbal subject frame must be counted BEFORE the ok(b) filter, because the
+            # subject (a determiner) is not itself verb-shaped: with the filter first, this counter
+            # measured zero for every real verb and looked like an empty instrument (found by
+            # probing one sentence where the frame obviously holds).
+            if (b in DET or b in POSS or b in _SUBJECT_PRON or b in NUM) and ok(a):
+                subjafter[a] = subjafter.get(a, 0) + 1
             if not ok(b):
                 continue
             if a in _SUBJECT_PRON:
                 pronc[b] = pronc.get(b, 0) + 1
             if a in DET or a in POSS or a in ADP or a in NUM:
                 detc[b] = detc.get(b, 0) + 1
+            if a in FINITE and ok(b):
+                afterfin[b] = afterfin.get(b, 0) + 1
+            # The post-verbal subject slot in V2 is filled by a determiner, possessive or numeral
+            # far more often than by a pronoun ("huet de Gemengestroem…"), so restricting this frame
+            # to _SUBJECT_PRON measured zero for every real verb - the counter looked like evidence
+            # and was an empty instrument.
+            if (b in DET or b in POSS or b in _SUBJECT_PRON or b in NUM) and ok(a):
+                subjafter[a] = subjafter.get(a, 0) + 1
     # The nominal frame is the disqualifier: a token that appears after determiners more often
     # than in verbal positions is a noun or an adverb wearing a verb ending ('autoen', 'leit',
     # 'nemmchen'). Measured junk that entered through the pronoun frame alone: direkt, winst,
@@ -169,8 +215,12 @@ def induce_verb_lexicon(texts: list[str], min_neg: int = 2, min_pron: int = 8,
         n, pr, d = negc.get(w, 0), pronc.get(w, 0), detc.get(w, 0)
         if pr + n == 0:
             continue
+        st = verb_stem(w)[0]
+        sd = vocab_detbefore.get(st, 0) if st else 0
         if n >= min_neg or (pr >= min_pron and pr >= 2 * d):
-            keep[w] = {"neg": n, "pron": pr, "det": d}
+            keep[w] = {"neg": n, "pron": pr, "det": d,
+                       "after_fin": afterfin.get(w, 0), "subj_after": subjafter.get(w, 0),
+                       "stem_det": sd}
     if len(keep) > max_types:
         keep = dict(sorted(keep.items(), key=lambda kv: -(kv[1]["neg"] * 3 + kv[1]["pron"]))[:max_types])
     return keep
