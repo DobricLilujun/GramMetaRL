@@ -1878,3 +1878,56 @@ Gate G38 stays WARN and gains nothing from this: no rule's teachability changed.
 every future zero is published next to the corpus's capability floor, which is the condition under
 which the zero means anything at all. Route (a) is now closed on both halves: the instrument cannot
 find more of the error (section 24) and a weaker policy does not make more of it.
+
+---
+
+## 26. Decidable layer on the p6 branch: `\b` implemented, and three pre-existing formal defects found (2026-12-04)
+
+Worktree `/raid/yewei/projects_yewei/GramMetaRL_p6`, branch `p6-lean-verified-grammar`, commits
+`8c5ebf2`, `28391b7`. This is the B-line: the only part of the project whose verdicts do not depend on
+sampling.
+
+**`\b` is now supported, soundly.** A boundary is a property of an adjacency, so the NFA carries a
+BOUNDARY edge that may be crossed only when the word-ness of the two sides differs, and DFA states are
+pairs `(state set, word-ness of the last consumed symbol)`. Finality is evaluated with END as a
+**non-word** right context, which is what makes a trailing `\b` close, matching `re`'s `$` adjacency.
+The word set is the same one `\w` uses over the finite alphabet. Nothing is approximated: an
+approximation would make a negative certificate wrong, and negative certificates are the only product.
+
+**Implementing it exposed three pre-existing defects**, all unreachable before because every source
+guard was refused before the code that used them:
+
+1. **search wrapper was not a loop.** The accepting state had only an eps self-loop, so the suffix
+   `.*` could consume one symbol, not many: `more` REJECTED `"morexx"` while `re.search` accepts.
+   The dangerous direction: a too-small language makes `positives ∩ ¬exclusions = ∅` provable when it
+   is not, i.e. **false unsatisfiability certificates**.
+2. **`(?:` parsing.** The test was `self.pat.startswith("?")` - whether the *whole pattern* begins
+   with `?` - so non-capturing groups were refused on essentially every real pattern (3 of the 16
+   source guards), and on the rare pattern where it passed, the cursor left `:` as a literal.
+3. **`+` was implemented as `*`.** The postfix added both eps directions, so `x+` accepted the empty
+   word under fullmatch while `re.fullmatch("x+", "")` does not match. Conservative direction (a
+   too-large language can only hide a defect) but it weakened every query involving `+`.
+   Also `analyze_applicability` called `.overflow`/`.universal()` on an NFA - an `AttributeError`
+   that could never fire while every guard was refused.
+
+Differential proof (`scripts/wordboundary_differential.py` ->
+`artifacts/audit/wordboundary_differential.json`): 29 compiled patterns (13 synthetic + 15 real card
+guards) x 3,000 random strings over the **same** alphabet -> **0 disagreements with `re.search`**.
+
+Verdicts after the fixes, on condv4 (95 cards): source-guard applicability went from **0/16 decided to
+15/16 decided**; no guard is provably never-applicable and none is provably unguarded; the single
+undecided guard is blocked by negative lookahead `(?!` - a named, still-open gap. Card level: 31 cards
+with a formalizable obligation, 1 dead pattern, and the **same 3 provably unsatisfiable cards**
+(`LB_8925c39346bf`, `LB_37643acfef1c`, `LB_b6ca111c6511`) - the certificates survive the fixes, which
+is the part that matters. What did change: `pair_conflicts` **23 -> 15** under the same budget, so one
+number previously quoted from this layer was an artifact of the broken suffix loop. Lean kernel 8/8.
+
+**The quarantine was a report, not a filter.** `reward_active()` classifies condv4 as 28 active /
+67 quarantined and correctly excludes the three unsatisfiable cards, but no reward, training or agent
+module imports it: hand a pipeline the card file and it still gets the unavoidable-penalty cards.
+`scripts/quarantine_unsatisfiable_cards.py` now writes
+`data/rules/mbg_cards_condv4_formal_clean.jsonl` (95 -> 92) with `artifacts/audit/formal_quarantine.json`,
+exits non-zero if it removes nothing while decidable defects exist, and removes only **decidable**
+defects ("no machine-checkable constraint", true of most cards, removes nothing - that is the formal
+layer having nothing to say). Tests on p6: 78 passed; gates PASS=31 FAIL=7 WARN=17 with G41 FAIL by
+design (it records the defect) and G42 PASS.
