@@ -42,14 +42,17 @@ missing the claim is marked `regenerate`.
 | 19 | 12-02 | 1 | Build the error model | `make_structure_negatives` + shared operator `grammetarl/rewrites.py` | **4,808 CC0 pairs** at 95.6% admission; operator punctuation bug fixed (bite 0.887→**0.981**); G39 |
 | 20 | 12-02 | 1 | Do those pairs carry grammar or fluency? | `pairwise_placebo_control` (identity / shuffle / error), `dpo_structure_pairs` | **shuffle rejected 3× harder** (+158.5 vs +50.2 nats) → route closed; DPO smoke: pair-acc 0.999, no headroom; G40 |
 | 21 | 12-02 | A+B | Raise instrument recall / open the decidable layer | paradigm completion in `poslite_lexicon_ab`; **main merged into p6**, `analyze_applicability` | **frame induction saturated** (~70% finite, +0.001 from paradigm); p6 now ingests condv4 and finds **3 provably unsatisfiable reward-active cards** (G41 FAIL); 16 guards undecided — blocker is `\b` in the formal fragment |
+| 22 | 12-04 | Route (a), both halves | Can a better instrument or a weaker policy create the structural error? | `scripts/pos_tagger_ceiling.py` + spacy UD in a separate venv; Ollama weak-policy probe; capability floor first-class in `rule_teachability_table` | **closed twice**: UD tagger buys +0.010 coverage and *costs* 17.7pp of held-out V1 agreement; `gemma3:latest` governs 149 hypotheses with **0** violations, `qwen2.5-3b` is capability-limited (floor 0.104) so its 0 is an abstain |
+| 23 | 12-04 | Formal layer → reward path | Make the negative certificates bite, and price the filter | `\b` in the formal DFA + differential proof; `quarantine_unsatisfiable_cards.py`; `load_cards_for_reward` + gate **G43**; `formal_defect_exposure.py`; `per_rule_penalty_load` in the gated artifact | 3 pre-existing formal defects found by implementing `\b` (search suffix loop, `(?:`, `+`=`*`), guards 0/16 → **15/16**; exposure measured: 2 unsatisfiable cards penalise **44.0%** of professionals; and a **certified** rule (`LB_POS_v1_forbidden`) turned out penalty-only (**79/79** professional penalties, 0 teachable) → reward set 91 cards, FP 23.7% → **22.3%** |
 
 ### Gantt (each block = a phase, not calendar-exact)
 
 ```
-07-14      11-19   11-23        11-26           11-27-28        11-29        12-02
-  |          |        |            |                |             |            |
+07-14      11-19   11-23        11-26           11-27-28        11-29        12-02   12-04
+  |          |        |            |                |             |            |        |
   P0 ████ scaffolding (extract/schema/validator/agent env)
              P1 ████ gate harness + extraction honesty
+P8 ██████ instrument ceiling closed, \b + formal filter into the reward path
                     P2 ███████ licensed data + three-valued verifier
                               P3 ███████ precision/triage/reliability/source_conditional
                                        P4 ███ three-axis certification + held-out protocol
@@ -155,6 +158,6 @@ audit and p1 JSON evidence.
 
 | Job | Host | Why it is a GPU job | How to submit |
 |---|---|---|---|
-| Weak-policy error probe: do spontaneous V1 / neg-order errors appear at all when the policy is *worse*? | watson (A6000) | sampling many rollouts from a small model | submit from the laptop (Slurm), repo via git |
-| SFT/DPO at 12B with more pairs than the LoRA smoke | watson / spark GB10 122 GiB | memory-bound | same |
-| POS tagger feasibility (does a real UD tagger break the ~70% finite ceiling?) | trux CPU is enough | CPU-only experiment | run on trux next |
+| Weak-policy error probe: do spontaneous V1 / neg-order errors appear at all when the policy is *worse*? | ~~watson~~ **done on trux** (Ollama, no route to watson) | sampling many rollouts from a small model | `scripts/trux_weak_policy_probe.sh` — answered: no (evidence §25) |
+| SFT/DPO at 12B with more pairs than the LoRA smoke | watson / spark GB10 122 GiB | memory-bound | submit from the laptop (Slurm), repo via git |
+| POS tagger feasibility (does a real UD tagger break the ~70% finite ceiling?) | trux CPU | CPU-only | **done** — `scripts/pos_tagger_ceiling.py`, spacy `de_core_news_sm` in `/raid/yewei/.venvs/gm-tag`: no gain, agreement falls (evidence §24) |

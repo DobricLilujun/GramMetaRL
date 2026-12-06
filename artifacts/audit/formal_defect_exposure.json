@@ -1,0 +1,35 @@
+{
+  "pool": "techgov_lu_en",
+  "pairs": 4000,
+  "decidable_defect_cards_in_set": [
+    "LB_37643acfef1c",
+    "LB_8925c39346bf",
+    "LB_b6ca111c6511"
+  ],
+  "decidable_defect_cards_not_in_set": [],
+  "per_card": {
+    "LB_37643acfef1c": {
+      "governed": 767,
+      "violated": 725,
+      "satisfied": 42,
+      "penalty_rate_governed": 0.9452411994784876
+    },
+    "LB_8925c39346bf": {
+      "governed": 0,
+      "violated": 0,
+      "satisfied": 0,
+      "penalty_rate_governed": 0.0
+    },
+    "LB_b6ca111c6511": {
+      "governed": 1488,
+      "violated": 1321,
+      "satisfied": 167,
+      "penalty_rate_governed": 0.8877688172043011
+    }
+  },
+  "pairs_governed_by_these_cards": 1912,
+  "pairs_penalised_by_these_cards_alone": 1761,
+  "professional_penalty_rate_these_cards_only": 0.44025,
+  "professional_penalty_rate_unweighted_full_set": 0.82125,
+  "note": "reliability weighting already gives these cards weight 0.0, which is why the gated label pipeline is identical with and without the load-time filter; the exposure this file prices is the unweighted path, so the filter lives where cards are selected"
+}

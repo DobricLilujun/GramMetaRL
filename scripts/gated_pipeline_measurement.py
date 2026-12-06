@@ -62,9 +62,23 @@ def main() -> None:
                     "a coin-flip constraint still ships - which is exactly what inflated the earlier "
                     "false-penalty estimate.")
     ap.add_argument("--out", default="artifacts/audit/gated_pipeline.json")
+    ap.add_argument("--formal-quarantine", default="artifacts/audit/formal_quarantine.json",
+                    help="evidence from the formal admission filter; cards with a DECIDABLE defect "
+                         "(obligation unsatisfiable in SIGMA*) are removed from the card set before "
+                         "anything is scored. Measured: the two such cards that fire penalise 44.0% "
+                         "of professional translations by themselves.")
+    ap.add_argument("--keep-formally-defective", action="store_true",
+                    help="escape hatch: score the unfiltered card set (the filter then becomes a "
+                         "report instead of a gate)")
     args = ap.parse_args()
 
-    cards = [MBGCard.model_validate_json(l) for l in Path(args.cards).open("r", encoding="utf-8") if l.strip()]
+    from grammetarl.cards import load_cards_for_reward
+    cards, formal_dropped = load_cards_for_reward(args.cards, args.formal_quarantine,
+                                                  strict=not args.keep_formally_defective)
+    if formal_dropped:
+        why = formal_dropped[sorted(formal_dropped)[0]][0]
+        print(f"formal quarantine: kept {len(cards)} cards, removed {sorted(formal_dropped)} "
+              f"(reason: {why})")
     subset = cards
     table = ReliabilityTable.load(args.reliability)
     tq = json.loads(Path(args.trigger_quality).read_text("utf-8"))
@@ -109,6 +123,12 @@ def main() -> None:
 
     v = TranslationVerifier(require_applicability=True)
     stats = Counter()
+    # Per-rule penalty load on PROFESSIONAL references. Aggregate FP rates hide concentration: a rule
+    # can certify on three axes and still be pure penalty here (LB_POS_v1_forbidden decided 79 checks
+    # in the CC0 pool and flagged the professional translation in all 79, while producing 0 teachable
+    # violations on stored rollouts). Without this block the claim "the reward term is not dominated by
+    # one card" would be prose.
+    per_rule: dict[str, dict[str, int]] = {}
     rewards = {"unweighted": [], "weighted": []}
     labels = []
     for rec in pairs:
@@ -125,6 +145,12 @@ def main() -> None:
         rw = grammar_reward_weighted(verdicts, table.weights(rep.rule_ids()))
         stats["pairs_scored"] += 1
         stats["decided_checks"] += rep.decided
+        for r in rep.results:
+            if r.verdict in ("satisfied", "violated"):
+                pr = per_rule.setdefault(r.rule_id, {"decided": 0, "penalised_professional": 0})
+                pr["decided"] += 1
+                if r.verdict == "violated":
+                    pr["penalised_professional"] += 1
         stats["false_penalty_unweighted"] += ru < -1e-9
         stats["false_penalty_weighted"] += rw < -1e-9
         sat = sorted({r.rule_id for r in rep.results if r.verdict == "satisfied"})
@@ -158,7 +184,8 @@ def main() -> None:
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     summary = {
-        "cards_total": len(cards),
+        "cards_total": len(cards) + len(formal_dropped),
+        "cards_removed_for_decidable_formal_defect": sorted(formal_dropped),
         "cards_predicate_validated": len(ok_pred),
         "cards_reliability_positive": len(ok_rel),
         "cards_allowed": len(allowed),
@@ -169,6 +196,9 @@ def main() -> None:
         "labeled_pairs": len(by_pair),
         "distinct_rules_in_labels": len({g for row in by_pair.values() for g in row["gold_rules"]}),
         "decided_checks": stats["decided_checks"],
+        "per_rule_penalty_load": {
+            rid: {**v_, "penalty_rate": v_["penalised_professional"] / max(1, v_["decided"])}
+            for rid, v_ in sorted(per_rule.items())},
         "false_penalty_rate_unweighted": stats["false_penalty_unweighted"] / n if (n := stats["pairs_scored"] or 1) else 0.0,
         "false_penalty_rate_weighted": stats["false_penalty_weighted"] / n,
     }

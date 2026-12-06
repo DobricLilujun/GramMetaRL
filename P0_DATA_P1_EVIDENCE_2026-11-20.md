@@ -1931,3 +1931,104 @@ exits non-zero if it removes nothing while decidable defects exist, and removes 
 defects ("no machine-checkable constraint", true of most cards, removes nothing - that is the formal
 layer having nothing to say). Tests on p6: 78 passed; gates PASS=31 FAIL=7 WARN=17 with G41 FAIL by
 design (it records the defect) and G42 PASS.
+
+---
+
+## 27. The quarantine became a filter, and one CERTIFIED rule turned out to be penalty-only (2026-12-04)
+
+§26 produced a clean card set but left it as a file a human could choose to point at. This section makes
+the exclusion a property of the reward path and, in doing so, finds a second class of bad reward actor
+that no amount of sampling-based certification caught.
+
+### 27.1 The filter, at load time
+
+`grammetarl/cards.py:load_cards_for_reward(cards, quarantine, strict=True)` loads a card set and removes
+cards whose recorded reason contains a **decidable** defect (`obligation unsatisfiable in SIGMA*`,
+`pattern dead in SIGMA*`). Returns `(cards, dropped)` so the removal is printed, never silent. Missing
+evidence file + `strict=True` raises; `--keep-formally-defective` is the escape hatch. Gate **G43**
+audits the card set the reward path loads (`--reward-cards`, default
+`data/rules/mbg_cards_condv4_reward.jsonl`).
+
+### 27.2 What the filter is worth, measured (`scripts/formal_defect_exposure.py`)
+
+Pool `techgov_lu_en` (professional references), 4,000 pairs, production verifier with
+`require_applicability=True` -> `artifacts/audit/formal_defect_exposure.json`:
+
+| card | governed | penalised the professional | penalty rate |
+|---|---|---|---|
+| `LB_37643acfef1c` | 767 | 725 | **0.945** |
+| `LB_b6ca111c6511` | 1,488 | 1,321 | **0.888** |
+| `LB_8925c39346bf` | 0 | 0 | n/a (never applies in this pool) |
+
+* those two cards **alone** govern 1,912 of 4,000 pairs (47.8 %) and put a negative grammar term on
+  **1,761 pairs = 44.0 % of professional translations**;
+* the **unweighted 95-card reward penalises 82.1 %** of professional pairs.
+
+So the static proof ("no string satisfies this obligation") has exactly the sampled signature predicted:
+it flags nearly everything it looks at.
+
+### 27.3 Retest of the label pipeline: the filter changes nothing there, and that is the finding
+
+Same 8,972-pair CC0 pool, same `reliability_condv4.json`, same three-axis `--quality` artifact:
+
+| run | labeled | decided checks | FP unweighted | FP weighted |
+|---|---|---|---|---|
+| condv4, filter active | 2,555 | 3,986 | 0.2369 | 0.2547 |
+| condv4, `--keep-formally-defective` | 2,555 | 3,986 | 0.2369 | 0.2547 |
+
+Identical because `reliability_condv4.json` already assigns all three cards **weight 0.0** (agreement
+0.057/0.113/0.333 -> `clamp(2p-1,0,1)` = 0). The exposure of the unsatisfiable cards is therefore on
+paths that **forget `--reliability`** - which is every default - and that is why the removal belongs at
+card selection rather than being delegated to weighting.
+
+### 27.4 The new bad actor: a certified rule with no satisfiable branch
+
+Per-rule penalty load is now first-class in the gated artifact (`per_rule_penalty_load`), which is how
+this was seen:
+
+| rule | decided | penalised the professional | rate |
+|---|---|---|---|
+| `LB_946a24dd25d6` possessive | 1,973 | 598 | 0.303 |
+| `LB_MIN06_without` | 94 | 29 | 0.309 |
+| `LB_MIN01_comp_that` | 326 | 82 | 0.252 |
+| `LB_9789dfb15623` comparative | 310 | 75 | 0.242 |
+| `LB_MIN03_every_each` | 170 | 41 | 0.241 |
+| `LB_MIN05_than` | 172 | 41 | 0.238 |
+| `LB_MIN02_cond_if` | 281 | 50 | 0.178 |
+| `LB_MIN04_negation_not` | 581 | 47 | 0.081 |
+| **`LB_POS_v1_forbidden`** | **79** | **79** | **1.000** |
+
+`LB_POS_v1_forbidden` passed three-axis certification (§18: agreement 0.911/0.903 on the halves,
+movement-discrimination 0.537) and through the verifier reported agreement 0.993. In the production
+reward path it decides 79 checks and **every one of them penalises the professional translation**, while
+contributing **zero teachable signal** (0 violations in 707 stored policy hypotheses, §20). Mechanism:
+the §18.4 one-sided-evidence fix makes the absence branch of a positional prohibition vacuous, so the
+card has **no `satisfied` branch at all** - inside a reward it can only subtract. The §18 agreement
+figure was computed while the satisfied branch still existed.
+
+This is G36's warning ("certification is not punishability") quantified, and it is invisible to all
+three certification axes: agreement was measured on a path that could report satisfaction; the reward
+path cannot.
+
+### 27.5 Decision and re-measurement
+
+Reward card set: `data/rules/mbg_cards_condv4_reward.jsonl` = condv4 (95) − 3 decidable formal defects
+− 1 penalty-only certified rule = **91**. Labels and evaluation keep the full condv4 set (the V1 card is
+still a legitimate eval feature and the source of the 4,808 pairwise negatives, §21).
+
+| set | labeled | decided checks | FP unweighted | FP weighted |
+|---|---|---|---|---|
+| condv4 filtered (92) | 2,555 | 3,986 | 0.2369 | 0.2547 |
+| reward set (91) | 2,555 | 3,907 | **0.2229** | **0.2388** |
+
+The V1 card's 79 always-professional penalties were the **entire** condv4-vs-condv3 false-penalty delta
+(condv3 measured 0.2229 in §15.5) - i.e. the structural card added 79 penalties and no label, and the
+"certifying a 9th rule looked like a quality gain" story is again a counting artifact.
+
+`scripts/p1_reward_smoke.py` defaults moved to the current asset set (`--cards
+data/rules/mbg_cards_condv4_reward.jsonl`, `--reliability data/rules/reliability_condv4.json`,
+`--quality artifacts/audit/rule_quality_poslite_merged.json`; the old defaults pointed at the pre-mining
+`condonly` assets, a live footgun) and it applies the quarantine itself, so a stale `--cards` cannot
+smuggle an unsatisfiable card back in.
+
+Gates now **PASS=34 FAIL=3 WARN=16** (G43 PASS; FAILs remain G21, G24, G31). Tests: **66 passed**.

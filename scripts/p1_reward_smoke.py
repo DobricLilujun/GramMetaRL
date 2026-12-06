@@ -65,9 +65,17 @@ def _spread_undefined(rollouts: int) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="GRPO reward-side smoke on policy rollouts")
-    ap.add_argument("--cards", default="data/rules/mbg_cards_condonly.jsonl")
-    ap.add_argument("--reliability", default="data/rules/reliability_condonly.json")
-    ap.add_argument("--quality", default="artifacts/audit/rule_quality_conditional.json",
+    ap.add_argument("--cards", default="data/rules/mbg_cards_condv4_reward.jsonl",
+                    help="the REWARD card set: condv4 minus cards with a decidable formal defect and "
+                         "minus cards that can only penalise (a positional prohibition has no "
+                         "satisfied branch under one-sided evidence). Labels/eval keep full condv4.")
+    ap.add_argument("--reliability", default="data/rules/reliability_condv4.json")
+    ap.add_argument("--formal-quarantine", default="artifacts/audit/formal_quarantine.json",
+                    help="formal admission evidence; decidable defects are removed here too, so a "
+                         "stale --cards cannot smuggle them back into the reward")
+    ap.add_argument("--keep-formally-defective", action="store_true",
+                    help="escape hatch: score the unfiltered card set")
+    ap.add_argument("--quality", default="artifacts/audit/rule_quality_poslite_merged.json",
                     help="three-axis matrix; only usable rules may contribute reward")
     ap.add_argument("--pairs", default="data/external/pairs_en_lb.jsonl")
     ap.add_argument("--source-filter", default="techgov_lu_en")
@@ -121,6 +129,12 @@ def main() -> None:
     cards = [c for c in (MBGCard.model_validate_json(l)
                          for l in Path(args.cards).open("r", encoding="utf-8") if l.strip())
              if c.id in usable]
+    from grammetarl.cards import load_cards_for_reward
+    _, formal_dropped = load_cards_for_reward(args.cards, args.formal_quarantine,
+                                              strict=not args.keep_formally_defective)
+    cards = [c for c in cards if c.id not in formal_dropped]
+    if formal_dropped:
+        print(f"formal quarantine: {sorted(formal_dropped)} excluded from the reward path")
     drop = {x.strip() for x in args.exclude_rules.split(",") if x.strip()}
     if drop:
         before = len(cards)
@@ -298,6 +312,7 @@ def main() -> None:
     means = [g["mean"] for g in groups]
     res = {
         "cards_used": sorted(c.id for c in cards),
+        "formal_quarantine_removed": sorted(formal_dropped),
         "prompts": n,
         "prompt_selection": {
             "mode": ("cue_targeted" if args.cue_specs

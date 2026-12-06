@@ -1,0 +1,77 @@
+{
+  "cards_total": 95,
+  "cards_removed_for_decidable_formal_defect": [
+    "LB_37643acfef1c",
+    "LB_8925c39346bf",
+    "LB_b6ca111c6511"
+  ],
+  "cards_predicate_validated": 3,
+  "cards_reliability_positive": 22,
+  "cards_allowed": 9,
+  "allowed_card_ids": [
+    "LB_946a24dd25d6",
+    "LB_9789dfb15623",
+    "LB_MIN01_comp_that",
+    "LB_MIN02_cond_if",
+    "LB_MIN03_every_each",
+    "LB_MIN04_negation_not",
+    "LB_MIN05_than",
+    "LB_MIN06_without",
+    "LB_POS_v1_forbidden"
+  ],
+  "pairs_scanned": 8972,
+  "pairs_no_decision": 5646,
+  "pairs_scored": 3326,
+  "labeled_pairs": 2555,
+  "distinct_rules_in_labels": 8,
+  "decided_checks": 3986,
+  "per_rule_penalty_load": {
+    "LB_946a24dd25d6": {
+      "decided": 1973,
+      "penalised_professional": 598,
+      "penalty_rate": 0.303091738469336
+    },
+    "LB_9789dfb15623": {
+      "decided": 310,
+      "penalised_professional": 75,
+      "penalty_rate": 0.24193548387096775
+    },
+    "LB_MIN01_comp_that": {
+      "decided": 326,
+      "penalised_professional": 82,
+      "penalty_rate": 0.25153374233128833
+    },
+    "LB_MIN02_cond_if": {
+      "decided": 281,
+      "penalised_professional": 50,
+      "penalty_rate": 0.17793594306049823
+    },
+    "LB_MIN03_every_each": {
+      "decided": 170,
+      "penalised_professional": 41,
+      "penalty_rate": 0.2411764705882353
+    },
+    "LB_MIN04_negation_not": {
+      "decided": 581,
+      "penalised_professional": 47,
+      "penalty_rate": 0.08089500860585198
+    },
+    "LB_MIN05_than": {
+      "decided": 172,
+      "penalised_professional": 41,
+      "penalty_rate": 0.23837209302325582
+    },
+    "LB_MIN06_without": {
+      "decided": 94,
+      "penalised_professional": 29,
+      "penalty_rate": 0.30851063829787234
+    },
+    "LB_POS_v1_forbidden": {
+      "decided": 79,
+      "penalised_professional": 79,
+      "penalty_rate": 1.0
+    }
+  },
+  "false_penalty_rate_unweighted": 0.23692122669873722,
+  "false_penalty_rate_weighted": 0.25466025255562236
+}

@@ -205,6 +205,9 @@ def main() -> int:
     ap.add_argument("--policy-model", default=None)
     ap.add_argument("--policy-api-key-env", default=None)
     ap.add_argument("--cards", default=str(FIXTURE_CARDS), help="cards JSONL to audit")
+    ap.add_argument("--reward-cards", default="data/rules/mbg_cards_condv4.jsonl",
+                    help="the card set the reward/label path actually loads (G43 audits this one, "
+                         "not the fixture set)")
     ap.add_argument("--limit", type=int, default=3, help="train.jsonl rows for the eval replay")
     args = ap.parse_args()
 
@@ -1054,6 +1057,32 @@ def main() -> int:
              f"therefore CLOSED under this criterion for this card - measured before spending GPU "
              f"hours on training, which is why no DPO run is reported (the smoke already showed "
              f"reference pair accuracy 0.999: no headroom).")
+
+    # --- G43: is the REWARD card set free of cards with a decidable formal defect? --------------
+    # The quarantine existed as a report only; this gate checks the load-time filter that makes it a
+    # filter. Measured cost of not filtering: on 4,000 CC0 pairs the two unsatisfiable cards that fire
+    # govern 47.8 % of pairs and put a negative grammar term on 44.0 % of PROFESSIONAL translations
+    # (per-card penalty rates 0.945 and 0.888), and the unweighted 95-card reward penalises 87.3 % of
+    # professional pairs. Reliability weighting zeroes them (weight 0.0), which is why the gated label
+    # pipeline gives identical numbers filtered vs unfiltered - the exposure is on every path that
+    # forgets --reliability, so the removal happens where cards are chosen.
+    qf = Path("artifacts/audit/formal_quarantine.json")
+    rc = Path(args.reward_cards)
+    if not (qf.exists() and rc.exists()):
+        warn("G43 reward card set is free of decidable formal defects",
+             f"missing {'quarantine' if not qf.exists() else rc} - run "
+             "scripts/quarantine_unsatisfiable_cards.py on the formal branch, then re-run the gates")
+    else:
+        from grammetarl.cards import load_cards_for_reward
+        kept, dropped = load_cards_for_reward(rc, qf)
+        pub, pub_dropped = load_cards_for_reward("data/rules/mbg_cards_condv4.jsonl", qf)
+        gate("G43 reward card set is free of decidable formal defects", not dropped,
+             f"{rc.name}: {len(kept)} cards, {len(dropped)} carrying a decidable defect. For "
+             f"reference, the same filter on mbg_cards_condv4.jsonl removes "
+             f"{len(pub_dropped)} of {len(pub) + len(pub_dropped)} "
+             f"({', '.join(sorted(pub_dropped))}) - penalty rates there are "
+             "0.945/0.888 and 44.0% of professional translations are penalised by those cards alone "
+             "(artifacts/audit/formal_defect_exposure.json).")
 
     print("\n" + "=" * 78)
     print("P0 SMOKE TEST GATE TABLE")

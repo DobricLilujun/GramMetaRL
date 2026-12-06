@@ -11,13 +11,14 @@ cannot be measured are reported as undecidable and abstain instead of producing 
 
 ---
 
-## 0. Status at a glance (measured, 2026-11-28)
+## 0. Status at a glance (measured, 2026-12-04)
 
 | item | value | where it comes from |
 |---|---|---|
-| Gate table | **PASS=33 FAIL=3 WARN=16** | `scripts/smoke_test.py` |
-| Unit tests | **60 passed** | `tests/` |
+| Gate table | **PASS=34 FAIL=3 WARN=16** | `scripts/smoke_test.py` |
+| Unit tests | **66 passed** | `tests/` |
 | Cards: 87 book-extracted + 6 corpus-mined (+2 structural POS-lite) | **95** in `mbg_cards_condv4.jsonl` (93 in `mbg_cards_condv3.jsonl`) | `data/rules/mbg_cards_condv4.jsonl` |
+| **Reward** card set (what the reward path loads) | **91** = 95 − 3 provably-unsatisfiable − 1 penalty-only certified rule | `data/rules/mbg_cards_condv4_reward.jsonl`, gate **G43** |
 | Rules certified usable (3 axes + support floors, CC0 pool) | **8** (2 book + 6 mined) | `artifacts/audit/rule_quality_condv3_heldout.json` |
 | Rules certified on the CC BY-NC pool (reported separately) | **2** (a *different* pair — see §5) | `artifacts/audit/rule_quality_condonly_luxalign.json` |
 | Labeled pairs (certified rules only, 100% CC0) | **2,555** | `data/processed/labeled_condv3.jsonl` |
@@ -83,9 +84,10 @@ target-side predicate; G31 is the unestablished-alignment FAIL above. See §5, �
 PY=/raid/yewei/.venvs/gm-lite/bin/python
 cd /raid/yewei/projects_yewei/GramMetaRL
 
-$PY -m pytest tests/ -q                                   # 49 passed
-$PY scripts/smoke_test.py --cards data/rules/mbg_cards_condv3.jsonl \
-    --policy-endpoint http://127.0.0.1:11434/v1 --policy-model qwen2.5-coder:7b   # 门控表 PASS=33 FAIL=3 WARN=16
+$PY -m pytest tests/ -q                                   # 66 passed
+$PY scripts/smoke_test.py --cards data/rules/mbg_cards_condv4.jsonl \
+    --reward-cards data/rules/mbg_cards_condv4_reward.jsonl \
+    --policy-endpoint http://127.0.0.1:11434/v1 --policy-model gemma3:latest   # 门控表 PASS=34 FAIL=3 WARN=16
 ```
 
 训练/SFT 用另一个环境（`/raid/yewei/.venvs/gm-sft`：torch 2.7.1+cu128、transformers 4.53.2、peft、bnb），
@@ -428,15 +430,21 @@ applicable and discriminating but violates nobody on this corpus.
 ## 6. Labels and the training dataset
 
 ```bash
-# labels: only matrix-certified rules, reliability-weighted, applicability required
+# labels: only matrix-certified rules, reliability-weighted, applicability required.
+# The card set here is the REWARD set (91): condv4 minus 3 provably-unsatisfiable cards minus the
+# penalty-only certified structural card. Labels/eval may use full condv4; the numbers below are the
+# reward-set run, which is what the reward path sees.
 $PY scripts/gated_pipeline_measurement.py \
-    --cards data/rules/mbg_cards_condv3.jsonl \
-    --reliability data/rules/reliability_condv3_fit.json \
-    --quality artifacts/audit/rule_quality_condv3_heldout.json --min-agreement 0.65 \
+    --cards data/rules/mbg_cards_condv4_reward.jsonl \
+    --reliability data/rules/reliability_condv4.json \
+    --quality artifacts/audit/rule_quality_poslite_merged.json --min-agreement 0.65 \
     --rows 0 --source-filter techgov_lu_en \
-    --labeled-out data/processed/labeled_condv3.jsonl \
-    --out artifacts/audit/gated_condv3_techgov.json
+    --labeled-out data/processed/labeled_condv4_rewardset.jsonl \
+    --out artifacts/audit/gated_condv4_rewardset.json
 # -> pairs_scored 3,270 / labeled_pairs 2,555 / decided_checks 3,907 / false_penalty 22.3% (weighted 23.9%)
+#    + per_rule_penalty_load: the eight rewarded rules sit between 0.081 and 0.309, i.e. no single rule
+#      dominates the grammar term. With full condv4 the same run reads 23.7% / 25.5% and 3,986 checks,
+#      the difference being the 79 always-professional penalties of LB_POS_v1_forbidden (evidence §27).
 
 # dataset: pair-level splits + rule-level held-out
 PYTHONPATH=. $PY grammetarl/training/build_dataset.py \
@@ -475,6 +483,31 @@ $PY scripts/reward_sanity_check.py --cards data/rules/mbg_cards_condonly.jsonl \
 
 Measured effect of weighting on professional translations: false penalties drop **52.9% → 25.1%**
 (recompiled cards) and **33.3% → 6.1%** (triaged cards).
+
+### 7.1 The reward card set is filtered at load time (measured 2026-12-04, evidence §27)
+
+The reward path does **not** load `mbg_cards_condv4.jsonl`; it loads
+`data/rules/mbg_cards_condv4_reward.jsonl` (91 cards). `grammetarl/cards.py::load_cards_for_reward`
+removes any card whose formal-admission reason is a **decidable** defect, prints what it removed, and
+raises if the evidence file is missing (`--keep-formally-defective` is the escape hatch). Gate **G43**
+audits the set.
+
+Why filter when weighting already zeroes those cards (`weight 0.0`): measured on 4,000 CC0 pairs
+(`artifacts/audit/formal_defect_exposure.json`), the two unsatisfiable cards that fire govern 47.8 % of
+pairs and put a negative grammar term on **44.0 % of professional translations** by themselves (penalty
+rates 0.945 and 0.888), and the **unweighted** 95-card reward penalises **82.1 %** of professional
+pairs. Weighting protects only callers that pass `--reliability`; card selection protects everyone.
+
+And one card was removed that **passed all three certification axes**: `LB_POS_v1_forbidden` decides 79
+checks in the CC0 pool and penalises the professional reference in **79/79**, while producing **0**
+teachable violations on 707 stored policy hypotheses. A positional prohibition has no `satisfied`
+branch under one-sided evidence, so inside a reward it can only subtract. Removing it takes the honest
+false-penalty rate **23.7% → 22.3%** (weighted 25.5% → 23.9%) with the label count unchanged at 2,555 —
+which also shows the structural card's contribution to condv4's apparent FP rise was pure penalty.
+
+Per-rule penalty load is now printed by the gated pipeline (`per_rule_penalty_load` in
+`artifacts/audit/gated_condv4_rewardset.json`) because an aggregate FP rate hides concentration: eight
+rewarded rules sit between **0.081 and 0.309**, so no single rule dominates the term.
 
 ---
 
@@ -817,13 +850,14 @@ differences rank rollouts like the reference does (free offline once rollouts ar
 ## 9. Gates
 
 ```bash
-$PY scripts/smoke_test.py --cards data/rules/mbg_cards_condv3.jsonl \
-    --policy-endpoint http://127.0.0.1:11434/v1 --policy-model qwen2.5-coder:7b
+$PY scripts/smoke_test.py --cards data/rules/mbg_cards_condv4.jsonl \
+    --reward-cards data/rules/mbg_cards_condv4_reward.jsonl \
+    --policy-endpoint http://127.0.0.1:11434/v1 --policy-model gemma3:latest
 ```
 
-Current: **PASS=33 FAIL=3 WARN=16.** `P0 gate is GREEN only when every FAIL is cleared (WARN = measured
+Current: **PASS=34 FAIL=3 WARN=16.** `P0 gate is GREEN only when every FAIL is cleared (WARN = measured
 risk, report it).` Pass `--policy-endpoint`/`--policy-model`: without them the policy-dependent gates
-change state and the tally reads PASS=27 FAIL=4 for the same card set.
+change state and the tally shifts (measured 27/4 for an older card set).
 
 Gate families:
 
@@ -855,6 +889,11 @@ Gate families:
 - G36 structural (POS-lite) rules admitted through the same three-axis gate (**WARN**: 1 of 2 certified —
   `LB_POS_v1_forbidden`, provisional because its movement-discrimination CI straddles 0.5 — and the gate
   prints its **punitive** rate next to applicability: 0 violations in 166 policy hypotheses)
+- **G43 PASS** the card set the **reward** path loads (`--reward-cards`, default
+  `data/rules/mbg_cards_condv4_reward.jsonl`) carries no card with a **decidable** formal defect. The
+  filter is `grammetarl/cards.py::load_cards_for_reward`, driven by `artifacts/audit/formal_quarantine.json`;
+  `scripts/formal_defect_exposure.py` prices what skipping it costs (44.0 % of professional translations
+  penalised by two unsatisfiable cards alone; 82.1 % for the unweighted 95-card set)
 - **G40 WARN** pairwise negatives must beat a word-order placebo: they do not (delta −108 nats), so
   the pairwise route is closed under this criterion and no DPO run is reported for it
 - **G39 PASS** grammar-defined pairwise negatives exist and are verified on both sides; the artifact
@@ -905,11 +944,14 @@ in-run**; the table is only a weight source. Compare fit vs held-out before call
 
 Tracked: code, `tests/`, card sets `data/rules/mbg_cards*.jsonl` (all generations, including
 `mbg_cards_mined.jsonl`, the merged `mbg_cards_condv3.jsonl` and `mbg_cards_condv4.jsonl` / the two
-structural cards `mbg_cards_poslite.jsonl`), rule specs
+structural cards `mbg_cards_poslite.jsonl`, the formally-clean export
+`mbg_cards_condv4_formal_clean.jsonl` (92) and what the reward path actually loads
+`mbg_cards_condv4_reward.jsonl` (91)), rule specs
 (`data/rules/{source_conditionals*,screened_conditionals,policy_gap_candidates,manual_triggers,reliability*,poslite_card_map}.json`),
 CC0 labels `data/processed/labeled_*.jsonl` (verified: 100% of rows in every one of them are CC0-1.0), and
 the evidence JSON: `artifacts/audit/{precision_*,rule_quality_*,condonly*,condv*_fit,screen_*,
-gated_cond*,violations_*,trigger_quality*,p3_lite_probe,poslite_cards_verification}.json` plus
+gated_cond*,violations_*,trigger_quality*,p3_lite_probe,poslite_cards_verification,
+formal_quarantine,formal_defect_exposure}.json` plus
 `artifacts/p1/*.json` (every smoke, alignment, mining, **cross-stack replication** and structural-rule
 re-scoring report, including the negative ones and the retracted 21.2% coverage artifact from evidence §18.4)
 and `artifacts/sft/*_metrics.json` (the warmup run: hyperparameters, loss curve, valid NLL, sample
@@ -1075,6 +1117,21 @@ Deeper documents:
     policy; a hand-moved negative is not such a sample, so it belongs in a pairwise/DPO objective or a
     supervised warmup. Injecting them into a group and reporting the coverage rise would reproduce exactly
     the artifact retracted in §18.4 with a different label.
+30. **Certified does not mean punishable, and a certified rule can be pure penalty.**
+    `LB_POS_v1_forbidden` clears agreement, movement-discrimination and non-tautology, yet in the
+    production path it decided 79 checks and penalised the professional reference in **79/79** while
+    teaching nothing (0 violations in 707 policy hypotheses). The mechanism is the one-sided-evidence
+    fix (§5.3): a positional prohibition has no `satisfied` branch, so inside a reward it can only
+    subtract — and the certification measured agreement on a path that could still report satisfaction.
+    No sampled axis catches this; the per-rule penalty load in the gated artifact does, which is why it
+    is now printed (evidence §27.4).
+31. **A quarantine that is only a report is not a quarantine.** The formal layer's unsatisfiability
+    certificates sat in a JSON list nothing imported. Weighting happened to zero those cards, but the
+    unweighted default path paid: two such cards alone penalise **44.0 %** of professional translations
+    (penalty rates 0.945 / 0.888) and the unweighted 95-card reward penalises **82.1 %** of them. A
+    negative certificate has to be applied where cards are selected, and the filter must distinguish
+    *decidable* defects from "the formal layer has nothing to say" — otherwise it silently deletes most
+    of the card set (evidence §26, §27.1–27.3, gate **G43**).
 
 ---
 
@@ -1094,7 +1151,7 @@ Deeper documents:
 | a background run's log file "does not exist" for the first minute | `/raid` NFS visibility lag (~30–60 s) for files created by a detached process. `ps` shows the process immediately — do **not** relaunch because `ls`/`grep` found no log, that is how a job runs twice. Start with `setsid … < /dev/null & disown` and poll in a separate exec |
 | a smoke metric "drops" after changing the rule set | probably prompt selection, not the rules (§12 item 12); re-score the stored rollout log with `scripts/p1_signal_by_rule.py` before believing it |
 | `nonzero_spread_rate` jumps between runs of the same config | n is small: read `nonzero_spread_rate_ci95`, and use `--prompts-per-rule` so each rule gets its own groups |
-| the gate tally differs from the README (PASS=27 FAIL=4 instead of 29/3) | the policy-dependent gates need the endpoint: run `scripts/smoke_test.py --cards … --policy-endpoint http://127.0.0.1:11434/v1 --policy-model qwen2.5-coder:7b` |
+| the gate tally differs from the README (e.g. PASS=27 FAIL=4 instead of 34/3) | the policy-dependent gates need the endpoint: run `scripts/smoke_test.py --cards … --reward-cards … --policy-endpoint http://127.0.0.1:11434/v1 --policy-model gemma3:latest` |
 | a mined candidate looks great at stage B | check *which* sample estimated what: stage A (obligatoriness, lift) must be pool statistics on the fit half only, otherwise the held-out certification is measuring candidates that were selected on it. Mining from the ~100-pair rollout corpus alone gives lift≈1 junk (`has → den`) |
 
 ---
