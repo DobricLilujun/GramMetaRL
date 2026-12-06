@@ -1,0 +1,26 @@
+{
+  "cards_in": 95,
+  "cards_out": 92,
+  "removed_for_decidable_defect": [
+    "LB_37643acfef1c",
+    "LB_8925c39346bf",
+    "LB_b6ca111c6511"
+  ],
+  "removal_reasons": {
+    "LB_8925c39346bf": [
+      "obligation unsatisfiable in SIGMA*"
+    ],
+    "LB_37643acfef1c": [
+      "obligation unsatisfiable in SIGMA*"
+    ],
+    "LB_b6ca111c6511": [
+      "obligation unsatisfiable in SIGMA*"
+    ]
+  },
+  "admission_counts": {
+    "reward_active": 28,
+    "quarantined": 67
+  },
+  "filter_scope": "only decidable formal defects remove a card; 'no machine-checkable constraint' is a normal state, not a defect, and removes nothing",
+  "note": "the quarantine list itself is advisory; this file is the executable form of it, so a reward run can be pointed at --cards <clean> and the exclusion is reviewable"
+}

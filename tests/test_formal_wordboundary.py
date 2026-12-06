@@ -1,3 +1,4 @@
+import json
 """Word-boundary support in the formal regex fragment.
 
 `\b` is what every source_conditional guard in the current card set is written with, so the whole
@@ -138,3 +139,29 @@ def test_plus_is_not_star():
     # and the two languages really differ
     assert plus.accepts("x") == star.accepts("x")
     assert plus.accepts("") != star.accepts("")
+
+
+def test_formal_clean_card_set_carries_no_decidable_defect():
+    """The quarantine is only real if there is a file to point a reward run at, and a filter that
+    silently no-ops must fail loudly (this repo has been bitten by exactly that)."""
+    from pathlib import Path
+
+    from grammetarl.cards import load_cards
+    from grammetarl.formal.admission import reward_active
+    from grammetarl.formal.card_analysis import build_alphabet
+
+    root = Path(__file__).resolve().parents[1]
+    clean = root / "data" / "rules" / "mbg_cards_condv4_formal_clean.jsonl"
+    ev = root / "artifacts" / "audit" / "formal_quarantine.json"
+    assert clean.exists() and ev.exists(), "run scripts/quarantine_unsatisfiable_cards.py"
+    d = json.loads(ev.read_text("utf-8"))
+    assert d["cards_out"] == d["cards_in"] - len(d["removed_for_decidable_defect"])
+    assert set(d["removed_for_decidable_defect"]) == {
+        "LB_8925c39346bf", "LB_37643acfef1c", "LB_b6ca111c6511"}
+    cards = load_cards(str(clean))
+    assert len(cards) == d["cards_out"]
+    alpha = build_alphabet([root / "data" / "external" / "pairs_en_lb.jsonl"], max_chars=90)
+    _active, q = reward_active(cards, alpha)
+    hard = [x for x in q
+            if any("unsatisfiable in SIGMA*" in r or "pattern dead" in r for r in x["reasons"])]
+    assert not hard, [x["card_id"] for x in hard]
