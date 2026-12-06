@@ -156,11 +156,16 @@ def analyze_applicability(cards: list, alpha_src: Alphabet,
                 continue
             try:
                 core, infix = normalize_anchor(guard)
-                dfa = compile_pattern(core, alpha_src.with_sentinels, search=infix)
+                # DFA, not the NFA: emptiness/universality/witness queries are subset-construction
+                # queries. This line used to be unreachable because every guard was refused for \b,
+                # so the branch was never executed - implementing an assertion exposes dead code,
+                # which is why the differential run below is part of the change.
+                nfa = compile_pattern(core, alpha_src.with_sentinels, search=infix)
             except UnsupportedRegex as exc:
                 rows.append({"card_id": card.id, "index": i, "guard": guard,
                              "status": "out_of_fragment", "reason": exc.reason})
                 continue
+            dfa = DFA(nfa, alpha_src.with_sentinels)
             if dfa.is_empty():
                 rows.append({"card_id": card.id, "index": i, "guard": guard,
                              "status": "guard_unsatisfiable",

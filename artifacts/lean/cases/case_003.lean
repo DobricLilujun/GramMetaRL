@@ -17,25 +17,53 @@ def runWith (step : Nat -> Nat -> Nat) (init : Nat) (fin : Nat -> Bool)
     (w : List Nat) : Bool := fin (w.foldl step init)
 
 
--- card LB_fb5d91622d69 constraint #0 kind=must_exclude_regex status=ok pattern='s.*'
-def step_LB_fb5d91622d69_0 : Nat -> Nat -> Nat
-  | 0, 67 => 2
-  | 1, 10 => 1
-  | 1, 67 => 1
-  | 2, 10 => 1
-  | 2, 67 => 1
-  | _, _ => 3
-def fin_LB_fb5d91622d69_0 : Nat -> Bool
-  | 1 => true
-  | 2 => true
+-- card LB_0009 constraint #0 kind=must_exclude_regex status=ok pattern='[a-z]n\\s+[bcfjklmpqrsuvwxyz]'
+def step_LB_0009_0 : Nat -> Nat -> Nat
+  | 0, 9 => 0
+  | 0, 49 => 3
+  | 0, 50 => 3
+  | 0, 51 => 3
+  | 0, 54 => 3
+  | 0, 58 => 3
+  | 0, 59 => 3
+  | 0, 60 => 3
+  | 0, 61 => 3
+  | 0, 62 => 3
+  | 0, 64 => 3
+  | 0, 65 => 3
+  | 2, 9 => 0
+  | 2, 49 => 3
+  | 2, 50 => 3
+  | 2, 51 => 3
+  | 2, 54 => 3
+  | 2, 58 => 3
+  | 2, 59 => 3
+  | 2, 60 => 3
+  | 2, 61 => 3
+  | 2, 62 => 2
+  | 2, 64 => 3
+  | 2, 65 => 3
+  | 3, 9 => 0
+  | 3, 49 => 3
+  | 3, 50 => 3
+  | 3, 51 => 3
+  | 3, 54 => 3
+  | 3, 58 => 3
+  | 3, 59 => 3
+  | 3, 60 => 3
+  | 3, 61 => 3
+  | 3, 62 => 2
+  | 3, 64 => 3
+  | 3, 65 => 3
+  | _, _ => 4
+def fin_LB_0009_0 : Nat -> Bool
   | _ => false
-def run_LB_fb5d91622d69_0 : List Nat -> Bool := runWith step_LB_fb5d91622d69_0 0 fin_LB_fb5d91622d69_0
-def SIGMA_LB_fb5d91622d69_0 : List Nat := [10, 67]
-def strs_LB_fb5d91622d69_0 : Nat -> List (List Nat)
+def run_LB_0009_0 : List Nat -> Bool := runWith step_LB_0009_0 0 fin_LB_0009_0
+def SIGMA_LB_0009_0 : List Nat := [9, 49, 50, 51, 54, 58, 59, 60, 61, 62, 64, 65]
+def strs_LB_0009_0 : Nat -> List (List Nat)
   | 0 => [[]]
-  | n + 1 => (SIGMA_LB_fb5d91622d69_0.flatMap fun a => (strs_LB_fb5d91622d69_0 n).map fun w => a :: w)
-theorem witness_LB_fb5d91622d69_0 : run_LB_fb5d91622d69_0 [67] = true := by decide
-theorem minimal_LB_fb5d91622d69_0 :
-  (strs_LB_fb5d91622d69_0 0).all (fun w => run_LB_fb5d91622d69_0 w = false) := by decide
+  | n + 1 => (SIGMA_LB_0009_0.flatMap fun a => (strs_LB_0009_0 n).map fun w => a :: w)
+theorem dead_bounded_LB_0009_0 :
+  (strs_LB_0009_0 3).all (fun w => run_LB_0009_0 w = false) := by decide
 
 end GramMetaRL

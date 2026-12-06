@@ -1,81 +1,91 @@
 {
   "alphabet_size": 94,
   "alphabet": "<^> !\"%'(),-./0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWZabcdefghijklmnopqrstuvwxyzÄÉËàäçèéêëôöü–‘’“„<$>",
-  "constraints": 97,
+  "constraints": 136,
   "by_status": {
-    "out_of_fragment": 29,
-    "ok": 63,
-    "dead": 4,
-    "universal": 1
+    "out_of_fragment": 67,
+    "ok": 57,
+    "dead": 1,
+    "missing_value": 11
   },
   "out_of_fragment_reasons": {
-    "not a regex constraint": 27,
-    "construct (?!": 2
+    "not a regex constraint": 58,
+    "construct (?!": 2,
+    "construct (?=": 5,
+    "alphabet is word/TAG pairs, not characters": 2
   },
   "cards_dead": [
-    "LB_28068bea6d91",
-    "LB_55952182c95e",
-    "LB_7bd0259578eb",
     "LB_8925c39346bf"
   ],
   "cards_vacuous": [],
-  "cards_universal": [
-    "LB_d43476c38b5b"
-  ],
+  "cards_universal": [],
   "cards_out_of_fragment": [
     "LB_0001",
     "LB_0002",
     "LB_0003",
     "LB_0005",
     "LB_0006",
+    "LB_0007",
     "LB_0008",
-    "LB_0009",
+    "LB_043df73a4d65",
     "LB_06bee872a4b3",
+    "LB_0a25767e516e",
+    "LB_0c9c0e28da81",
+    "LB_15af0fc3dca0",
     "LB_220fd2c27201",
+    "LB_26d36eb1e29b",
+    "LB_27c64c1f7e4b",
+    "LB_2e47463db059",
     "LB_2ebda66afe75",
+    "LB_34e781490e7b",
+    "LB_374581869ba8",
+    "LB_37643acfef1c",
+    "LB_44a8fa6bbb3a",
+    "LB_473d56626cdb",
     "LB_4748b3f93481",
     "LB_542b90c61528",
     "LB_55471d5dc4b4",
+    "LB_55952182c95e",
     "LB_5fbe2620aac1",
     "LB_60a8ad9a179d",
     "LB_6939ba4e39e5",
     "LB_6aaecaa94cb6",
+    "LB_7541967ff8cf",
     "LB_78659ea08757",
+    "LB_7ba71aa6e282",
+    "LB_7bd0259578eb",
     "LB_7eec267b5068",
+    "LB_89efbbfdabf2",
+    "LB_8e8c0ac9bf52",
+    "LB_9d86392ccf45",
+    "LB_POS_negation_after_finite",
+    "LB_POS_v1_forbidden",
     "LB_a70c1bba0046",
+    "LB_ab00cf7fe49b",
+    "LB_ae5008a66d74",
     "LB_af4c109319bd",
     "LB_be2322834efb",
     "LB_bf1449011785",
     "LB_c04479eff1f1",
     "LB_c2fe39013bb2",
+    "LB_c6523b2803ed",
     "LB_c8bc55f974a6",
+    "LB_ce9b853ce4ee",
+    "LB_d43476c38b5b",
+    "LB_d843e59857e4",
+    "LB_e201de9bd278",
+    "LB_e24e4b54cb59",
+    "LB_e51077fe7961",
+    "LB_eba5f250d9ce",
     "LB_f1609124fa06",
-    "LB_f23b55b3415f"
+    "LB_f23b55b3415f",
+    "LB_f73c08e1e60c",
+    "LB_fb5d91622d69"
   ],
-  "cards_with_obligation": 59,
+  "cards_with_obligation": 31,
   "unsatisfiable_cards": [
     {
-      "card_id": "LB_55952182c95e",
-      "why": "positives /\\ not(exclusions) = empty in SIGMA*"
-    },
-    {
-      "card_id": "LB_7bd0259578eb",
-      "why": "positives /\\ not(exclusions) = empty in SIGMA*"
-    },
-    {
       "card_id": "LB_8925c39346bf",
-      "why": "positives /\\ not(exclusions) = empty in SIGMA*"
-    },
-    {
-      "card_id": "LB_28068bea6d91",
-      "why": "positives /\\ not(exclusions) = empty in SIGMA*"
-    },
-    {
-      "card_id": "LB_473d56626cdb",
-      "why": "positives /\\ not(exclusions) = empty in SIGMA*"
-    },
-    {
-      "card_id": "LB_9d86392ccf45",
       "why": "positives /\\ not(exclusions) = empty in SIGMA*"
     },
     {
@@ -85,937 +95,43 @@
     {
       "card_id": "LB_b6ca111c6511",
       "why": "positives /\\ not(exclusions) = empty in SIGMA*"
-    },
-    {
-      "card_id": "LB_363a21684c8f",
-      "why": "positives /\\ not(exclusions) = empty in SIGMA*"
     }
   ],
   "satisfiable_witnesses": {
     "LB_0004": "",
     "LB_0007": "",
     "LB_094bd032b36c": "",
-    "LB_fb5d91622d69": "",
+    "LB_0009": "",
     "LB_430c8fe9970a": "en",
     "LB_d121073f582e": "en",
     "LB_3ed3f92988a1": "er",
     "LB_6b1343e99ac4": "er",
-    "LB_ce9b853ce4ee": "null",
-    "LB_d843e59857e4": "null",
-    "LB_9789dfb15623": "méiadjective",
-    "LB_2e47463db059": "besser",
-    "LB_0c9c0e28da81": "d'",
+    "LB_28068bea6d91": "0t",
+    "LB_9789dfb15623": "méi a",
     "LB_20ad587cbb47": "",
-    "LB_34e781490e7b": "dat",
-    "LB_ab00cf7fe49b": "d'A",
-    "LB_e934783fef93": "d'A",
+    "LB_34e781490e7b": "",
+    "LB_e934783fef93": "d' A0",
     "LB_b8a95b630126": "dee",
-    "LB_ae5008a66d74": "eng",
-    "LB_d24d2597cb78": "eng",
+    "LB_363a21684c8f": "een",
     "LB_dbe36dff4e9f": "keen",
-    "LB_e51077fe7961": "de",
-    "LB_27c64c1f7e4b": "der",
-    "LB_0a25767e516e": "et",
-    "LB_eba5f250d9ce": "si",
-    "LB_e201de9bd278": "him",
-    "LB_946a24dd25d6": "är",
+    "LB_946a24dd25d6": "eis",
     "LB_baf7cca40aa2": "säin",
-    "LB_44a8fa6bbb3a": "eist",
-    "LB_8e8c0ac9bf52": "datpossnounde",
+    "LB_8e8c0ac9bf52": "\u0000dem ! a ",
     "LB_57f18e8973cc": "däers",
     "LB_478dad078661": "där",
-    "LB_c6523b2803ed": "der",
-    "LB_e24e4b54cb59": "es",
-    "LB_7541967ff8cf": "accusative",
-    "LB_26d36eb1e29b": "dative",
-    "LB_7ba71aa6e282": "um",
-    "LB_89efbbfdabf2": "iwwerenb",
-    "LB_15af0fc3dca0": "iwwera",
     "LB_374581869ba8": "en",
     "LB_7af453fdf249": "",
     "LB_3432e8148f68": "f",
-    "LB_d43476c38b5b": "",
     "LB_12f8711db9e4": "t",
-    "LB_f73c08e1e60c": "hunnge",
-    "LB_9a1ce174385f": "haten",
+    "LB_9a1ce174385f": "wär'àaaaéééééiert",
     "LB_73a7f3d6dede": "géif",
-    "LB_353e50a17df4": "datts",
-    "LB_3c542bb77f7d": "éieren",
-    "LB_043df73a4d65": "A"
+    "LB_3c542bb77f7d": "éieren"
   },
   "pair_conflicts": [
     {
       "cards": [
-        "LB_0004",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0004",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0007",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0007",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_043df73a4d65",
-        "LB_0a25767e516e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_043df73a4d65",
-        "LB_0c9c0e28da81"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_043df73a4d65",
-        "LB_20ad587cbb47"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_043df73a4d65",
-        "LB_27c64c1f7e4b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_043df73a4d65",
-        "LB_d43476c38b5b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_043df73a4d65",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_043df73a4d65",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_043df73a4d65",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_043df73a4d65",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_0c9c0e28da81"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_15af0fc3dca0"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_20ad587cbb47"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_26d36eb1e29b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_27c64c1f7e4b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_2e47463db059"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_353e50a17df4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_374581869ba8"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_3c542bb77f7d"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_3ed3f92988a1"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_44a8fa6bbb3a"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_478dad078661"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_57f18e8973cc"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_6b1343e99ac4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_73a7f3d6dede"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_7541967ff8cf"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_7ba71aa6e282"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_89efbbfdabf2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_8e8c0ac9bf52"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_946a24dd25d6"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_9789dfb15623"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_9a1ce174385f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_ab00cf7fe49b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_b8a95b630126"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_c6523b2803ed"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_d121073f582e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_e934783fef93"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_f73c08e1e60c"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0a25767e516e",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_12f8711db9e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_15af0fc3dca0"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_20ad587cbb47"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_26d36eb1e29b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_2e47463db059"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_3432e8148f68"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_34e781490e7b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_353e50a17df4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_3c542bb77f7d"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_44a8fa6bbb3a"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_478dad078661"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_57f18e8973cc"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_73a7f3d6dede"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_7541967ff8cf"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_7ba71aa6e282"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_89efbbfdabf2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_8e8c0ac9bf52"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_946a24dd25d6"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_9789dfb15623"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_9a1ce174385f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_ab00cf7fe49b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_ae5008a66d74"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_b8a95b630126"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_d24d2597cb78"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_e934783fef93"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_f73c08e1e60c"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_0c9c0e28da81",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_12f8711db9e4",
-        "LB_20ad587cbb47"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_12f8711db9e4",
-        "LB_27c64c1f7e4b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_12f8711db9e4",
-        "LB_374581869ba8"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_12f8711db9e4",
-        "LB_3c542bb77f7d"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_12f8711db9e4",
-        "LB_3ed3f92988a1"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_12f8711db9e4",
-        "LB_6b1343e99ac4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_12f8711db9e4",
-        "LB_ae5008a66d74"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_12f8711db9e4",
-        "LB_d121073f582e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_12f8711db9e4",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_12f8711db9e4",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_12f8711db9e4",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_20ad587cbb47"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_26d36eb1e29b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_27c64c1f7e4b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_2e47463db059"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_353e50a17df4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_3c542bb77f7d"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_44a8fa6bbb3a"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_478dad078661"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_57f18e8973cc"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_7541967ff8cf"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_89efbbfdabf2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_8e8c0ac9bf52"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_9789dfb15623"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_ae5008a66d74"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_b8a95b630126"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_c6523b2803ed"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_15af0fc3dca0",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
         "LB_20ad587cbb47",
-        "LB_26d36eb1e29b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_27c64c1f7e4b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_2e47463db059"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_3432e8148f68"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_34e781490e7b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_353e50a17df4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_374581869ba8"
+        "LB_363a21684c8f"
       ],
       "why": "obligations cannot hold together in SIGMA*"
     },
@@ -1023,27 +139,6 @@
       "cards": [
         "LB_20ad587cbb47",
         "LB_3c542bb77f7d"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_3ed3f92988a1"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_430c8fe9970a"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_44a8fa6bbb3a"
       ],
       "why": "obligations cannot hold together in SIGMA*"
     },
@@ -1058,13 +153,6 @@
       "cards": [
         "LB_20ad587cbb47",
         "LB_57f18e8973cc"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_6b1343e99ac4"
       ],
       "why": "obligations cannot hold together in SIGMA*"
     },
@@ -1078,35 +166,7 @@
     {
       "cards": [
         "LB_20ad587cbb47",
-        "LB_7541967ff8cf"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_7ba71aa6e282"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_89efbbfdabf2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
         "LB_8e8c0ac9bf52"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_946a24dd25d6"
       ],
       "why": "obligations cannot hold together in SIGMA*"
     },
@@ -1120,91 +180,7 @@
     {
       "cards": [
         "LB_20ad587cbb47",
-        "LB_9a1ce174385f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_ab00cf7fe49b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_ae5008a66d74"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_b8a95b630126"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
         "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_c6523b2803ed"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_d121073f582e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_d24d2597cb78"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_e24e4b54cb59"
       ],
       "why": "obligations cannot hold together in SIGMA*"
     },
@@ -1217,1679 +193,27 @@
     },
     {
       "cards": [
-        "LB_20ad587cbb47",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_f73c08e1e60c"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
-        "LB_27c64c1f7e4b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
-        "LB_2e47463db059"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
-        "LB_353e50a17df4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
-        "LB_3c542bb77f7d"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
-        "LB_44a8fa6bbb3a"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
-        "LB_478dad078661"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
-        "LB_57f18e8973cc"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
-        "LB_7541967ff8cf"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
-        "LB_7ba71aa6e282"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
-        "LB_89efbbfdabf2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
+        "LB_478dad078661",
         "LB_8e8c0ac9bf52"
       ],
       "why": "obligations cannot hold together in SIGMA*"
     },
     {
       "cards": [
-        "LB_26d36eb1e29b",
-        "LB_946a24dd25d6"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
+        "LB_478dad078661",
         "LB_9789dfb15623"
       ],
       "why": "obligations cannot hold together in SIGMA*"
     },
     {
       "cards": [
-        "LB_26d36eb1e29b",
-        "LB_ae5008a66d74"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
-        "LB_b8a95b630126"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
-        "LB_c6523b2803ed"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_26d36eb1e29b",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_2e47463db059"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_3432e8148f68"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_34e781490e7b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_353e50a17df4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_374581869ba8"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_3c542bb77f7d"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_430c8fe9970a"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_44a8fa6bbb3a"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_478dad078661"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_57f18e8973cc"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_73a7f3d6dede"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_7541967ff8cf"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_7ba71aa6e282"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_89efbbfdabf2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_8e8c0ac9bf52"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_946a24dd25d6"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_9789dfb15623"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_9a1ce174385f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_ab00cf7fe49b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_ae5008a66d74"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_b8a95b630126"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_d121073f582e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_d24d2597cb78"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
+        "LB_478dad078661",
         "LB_e934783fef93"
       ],
       "why": "obligations cannot hold together in SIGMA*"
     },
     {
       "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_f73c08e1e60c"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_27c64c1f7e4b",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_353e50a17df4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_374581869ba8"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_3c542bb77f7d"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_430c8fe9970a"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_44a8fa6bbb3a"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_478dad078661"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_57f18e8973cc"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_7541967ff8cf"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_7ba71aa6e282"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_89efbbfdabf2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_8e8c0ac9bf52"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_946a24dd25d6"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_9789dfb15623"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_ae5008a66d74"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_b8a95b630126"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_c6523b2803ed"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_d121073f582e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_2e47463db059",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3432e8148f68",
-        "LB_374581869ba8"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3432e8148f68",
-        "LB_3c542bb77f7d"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3432e8148f68",
-        "LB_3ed3f92988a1"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3432e8148f68",
-        "LB_6b1343e99ac4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3432e8148f68",
-        "LB_ae5008a66d74"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3432e8148f68",
-        "LB_d121073f582e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3432e8148f68",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3432e8148f68",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_34e781490e7b",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_34e781490e7b",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_34e781490e7b",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_374581869ba8"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_3c542bb77f7d"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_3ed3f92988a1"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_430c8fe9970a"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_44a8fa6bbb3a"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_478dad078661"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_57f18e8973cc"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_6b1343e99ac4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_7541967ff8cf"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_7ba71aa6e282"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_89efbbfdabf2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_8e8c0ac9bf52"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_946a24dd25d6"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_9789dfb15623"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_ae5008a66d74"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_b8a95b630126"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_c6523b2803ed"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_d121073f582e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_353e50a17df4",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_374581869ba8",
-        "LB_3ed3f92988a1"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_374581869ba8",
-        "LB_44a8fa6bbb3a"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_374581869ba8",
-        "LB_478dad078661"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_374581869ba8",
-        "LB_57f18e8973cc"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_374581869ba8",
-        "LB_6b1343e99ac4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_374581869ba8",
-        "LB_7ba71aa6e282"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_374581869ba8",
-        "LB_89efbbfdabf2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_374581869ba8",
-        "LB_946a24dd25d6"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_374581869ba8",
-        "LB_ae5008a66d74"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_374581869ba8",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_374581869ba8",
-        "LB_c6523b2803ed"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_374581869ba8",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_374581869ba8",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_374581869ba8",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_374581869ba8",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_374581869ba8",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_374581869ba8",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_3ed3f92988a1"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_44a8fa6bbb3a"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_478dad078661"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_57f18e8973cc"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_6b1343e99ac4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_7541967ff8cf"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_7ba71aa6e282"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_89efbbfdabf2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_8e8c0ac9bf52"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_946a24dd25d6"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_9789dfb15623"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_ae5008a66d74"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_b8a95b630126"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_c6523b2803ed"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_d43476c38b5b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3c542bb77f7d",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3ed3f92988a1",
-        "LB_430c8fe9970a"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3ed3f92988a1",
-        "LB_44a8fa6bbb3a"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3ed3f92988a1",
-        "LB_478dad078661"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3ed3f92988a1",
-        "LB_57f18e8973cc"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3ed3f92988a1",
-        "LB_7ba71aa6e282"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3ed3f92988a1",
-        "LB_89efbbfdabf2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3ed3f92988a1",
-        "LB_946a24dd25d6"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3ed3f92988a1",
-        "LB_ae5008a66d74"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3ed3f92988a1",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3ed3f92988a1",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3ed3f92988a1",
-        "LB_d121073f582e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3ed3f92988a1",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3ed3f92988a1",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3ed3f92988a1",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3ed3f92988a1",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3ed3f92988a1",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3ed3f92988a1",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_430c8fe9970a",
-        "LB_44a8fa6bbb3a"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_430c8fe9970a",
-        "LB_478dad078661"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_430c8fe9970a",
-        "LB_57f18e8973cc"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_430c8fe9970a",
-        "LB_6b1343e99ac4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_430c8fe9970a",
-        "LB_7ba71aa6e282"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_430c8fe9970a",
-        "LB_946a24dd25d6"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_430c8fe9970a",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_430c8fe9970a",
-        "LB_c6523b2803ed"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_430c8fe9970a",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_430c8fe9970a",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_430c8fe9970a",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_430c8fe9970a",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_430c8fe9970a",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_430c8fe9970a",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_44a8fa6bbb3a",
-        "LB_478dad078661"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_44a8fa6bbb3a",
-        "LB_57f18e8973cc"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_44a8fa6bbb3a",
-        "LB_6b1343e99ac4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_44a8fa6bbb3a",
-        "LB_7541967ff8cf"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_44a8fa6bbb3a",
-        "LB_7ba71aa6e282"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_44a8fa6bbb3a",
-        "LB_89efbbfdabf2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_44a8fa6bbb3a",
-        "LB_8e8c0ac9bf52"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_44a8fa6bbb3a",
-        "LB_9789dfb15623"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_44a8fa6bbb3a",
-        "LB_ae5008a66d74"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_44a8fa6bbb3a",
-        "LB_b8a95b630126"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_44a8fa6bbb3a",
-        "LB_c6523b2803ed"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_44a8fa6bbb3a",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_44a8fa6bbb3a",
-        "LB_d121073f582e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_44a8fa6bbb3a",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_44a8fa6bbb3a",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_44a8fa6bbb3a",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_44a8fa6bbb3a",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_44a8fa6bbb3a",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_44a8fa6bbb3a",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_44a8fa6bbb3a",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_57f18e8973cc"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_6b1343e99ac4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_7541967ff8cf"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_7ba71aa6e282"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_89efbbfdabf2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_8e8c0ac9bf52"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_9789dfb15623"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_ae5008a66d74"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_b8a95b630126"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_d121073f582e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_d43476c38b5b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_57f18e8973cc",
-        "LB_6b1343e99ac4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_57f18e8973cc",
-        "LB_7541967ff8cf"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_57f18e8973cc",
-        "LB_7ba71aa6e282"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_57f18e8973cc",
-        "LB_89efbbfdabf2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
         "LB_57f18e8973cc",
         "LB_8e8c0ac9bf52"
       ],
@@ -2898,13 +222,6 @@
     {
       "cards": [
         "LB_57f18e8973cc",
-        "LB_946a24dd25d6"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_57f18e8973cc",
         "LB_9789dfb15623"
       ],
       "why": "obligations cannot hold together in SIGMA*"
@@ -2912,1412 +229,12 @@
     {
       "cards": [
         "LB_57f18e8973cc",
-        "LB_ae5008a66d74"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_57f18e8973cc",
-        "LB_b8a95b630126"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_57f18e8973cc",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_57f18e8973cc",
-        "LB_c6523b2803ed"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_57f18e8973cc",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_57f18e8973cc",
-        "LB_d121073f582e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_57f18e8973cc",
-        "LB_d43476c38b5b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_57f18e8973cc",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_57f18e8973cc",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_57f18e8973cc",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_57f18e8973cc",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_57f18e8973cc",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_57f18e8973cc",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_6b1343e99ac4",
-        "LB_7ba71aa6e282"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_6b1343e99ac4",
-        "LB_89efbbfdabf2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_6b1343e99ac4",
-        "LB_946a24dd25d6"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_6b1343e99ac4",
-        "LB_ae5008a66d74"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_6b1343e99ac4",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_6b1343e99ac4",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_6b1343e99ac4",
-        "LB_d121073f582e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_6b1343e99ac4",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_6b1343e99ac4",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_6b1343e99ac4",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_6b1343e99ac4",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_6b1343e99ac4",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_6b1343e99ac4",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_73a7f3d6dede",
-        "LB_d43476c38b5b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_73a7f3d6dede",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_73a7f3d6dede",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_73a7f3d6dede",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_73a7f3d6dede",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7541967ff8cf",
-        "LB_7ba71aa6e282"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7541967ff8cf",
-        "LB_89efbbfdabf2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7541967ff8cf",
-        "LB_8e8c0ac9bf52"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7541967ff8cf",
-        "LB_946a24dd25d6"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7541967ff8cf",
-        "LB_9789dfb15623"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7541967ff8cf",
-        "LB_ae5008a66d74"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7541967ff8cf",
-        "LB_b8a95b630126"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7541967ff8cf",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7541967ff8cf",
-        "LB_c6523b2803ed"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7541967ff8cf",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7541967ff8cf",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7541967ff8cf",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7541967ff8cf",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7541967ff8cf",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7541967ff8cf",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7541967ff8cf",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7ba71aa6e282",
-        "LB_89efbbfdabf2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7ba71aa6e282",
-        "LB_8e8c0ac9bf52"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7ba71aa6e282",
-        "LB_946a24dd25d6"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7ba71aa6e282",
-        "LB_9789dfb15623"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7ba71aa6e282",
-        "LB_ae5008a66d74"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7ba71aa6e282",
-        "LB_b8a95b630126"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7ba71aa6e282",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7ba71aa6e282",
-        "LB_c6523b2803ed"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7ba71aa6e282",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7ba71aa6e282",
-        "LB_d121073f582e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7ba71aa6e282",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7ba71aa6e282",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7ba71aa6e282",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7ba71aa6e282",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7ba71aa6e282",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7ba71aa6e282",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_7ba71aa6e282",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_89efbbfdabf2",
-        "LB_946a24dd25d6"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_89efbbfdabf2",
-        "LB_9789dfb15623"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_89efbbfdabf2",
-        "LB_b8a95b630126"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_89efbbfdabf2",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_89efbbfdabf2",
-        "LB_c6523b2803ed"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_89efbbfdabf2",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_89efbbfdabf2",
-        "LB_d121073f582e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_89efbbfdabf2",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_89efbbfdabf2",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_89efbbfdabf2",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_89efbbfdabf2",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_89efbbfdabf2",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_89efbbfdabf2",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_89efbbfdabf2",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_8e8c0ac9bf52",
-        "LB_946a24dd25d6"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_8e8c0ac9bf52",
-        "LB_9789dfb15623"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_8e8c0ac9bf52",
-        "LB_ae5008a66d74"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_8e8c0ac9bf52",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_8e8c0ac9bf52",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_8e8c0ac9bf52",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_8e8c0ac9bf52",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_8e8c0ac9bf52",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_8e8c0ac9bf52",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_8e8c0ac9bf52",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_8e8c0ac9bf52",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_946a24dd25d6",
-        "LB_9789dfb15623"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_946a24dd25d6",
-        "LB_ae5008a66d74"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_946a24dd25d6",
-        "LB_b8a95b630126"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_946a24dd25d6",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_946a24dd25d6",
-        "LB_d121073f582e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_946a24dd25d6",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_946a24dd25d6",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_946a24dd25d6",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_946a24dd25d6",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_9789dfb15623",
-        "LB_ae5008a66d74"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_9789dfb15623",
-        "LB_b8a95b630126"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_9789dfb15623",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_9789dfb15623",
-        "LB_c6523b2803ed"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_9789dfb15623",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_9789dfb15623",
-        "LB_d43476c38b5b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_9789dfb15623",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_9789dfb15623",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_9789dfb15623",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_9789dfb15623",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_9789dfb15623",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_9789dfb15623",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_9a1ce174385f",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_9a1ce174385f",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_9a1ce174385f",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_9a1ce174385f",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ab00cf7fe49b",
-        "LB_d43476c38b5b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ab00cf7fe49b",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ab00cf7fe49b",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ab00cf7fe49b",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ab00cf7fe49b",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ae5008a66d74",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ae5008a66d74",
-        "LB_c6523b2803ed"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ae5008a66d74",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ae5008a66d74",
-        "LB_d121073f582e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ae5008a66d74",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ae5008a66d74",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ae5008a66d74",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ae5008a66d74",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ae5008a66d74",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ae5008a66d74",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_b8a95b630126",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_b8a95b630126",
-        "LB_c6523b2803ed"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_b8a95b630126",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_b8a95b630126",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_b8a95b630126",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_b8a95b630126",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_b8a95b630126",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_b8a95b630126",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_baf7cca40aa2",
-        "LB_c6523b2803ed"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_baf7cca40aa2",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_baf7cca40aa2",
-        "LB_d121073f582e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_baf7cca40aa2",
-        "LB_d43476c38b5b"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_baf7cca40aa2",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_baf7cca40aa2",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_baf7cca40aa2",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_baf7cca40aa2",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_baf7cca40aa2",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_baf7cca40aa2",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_baf7cca40aa2",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_c6523b2803ed",
-        "LB_ce9b853ce4ee"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_c6523b2803ed",
-        "LB_d121073f582e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_c6523b2803ed",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_c6523b2803ed",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_c6523b2803ed",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_c6523b2803ed",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_c6523b2803ed",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_c6523b2803ed",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ce9b853ce4ee",
-        "LB_d121073f582e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ce9b853ce4ee",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ce9b853ce4ee",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ce9b853ce4ee",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ce9b853ce4ee",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ce9b853ce4ee",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_ce9b853ce4ee",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_d121073f582e",
-        "LB_d843e59857e4"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_d121073f582e",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_d121073f582e",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_d121073f582e",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_d121073f582e",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_d24d2597cb78",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_d24d2597cb78",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_d24d2597cb78",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_d24d2597cb78",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_d43476c38b5b",
         "LB_e934783fef93"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_d843e59857e4",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_d843e59857e4",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_d843e59857e4",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_d843e59857e4",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_d843e59857e4",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_d843e59857e4",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_dbe36dff4e9f",
-        "LB_e201de9bd278"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_dbe36dff4e9f",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_dbe36dff4e9f",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_dbe36dff4e9f",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_dbe36dff4e9f",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_e201de9bd278",
-        "LB_e24e4b54cb59"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_e201de9bd278",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_e201de9bd278",
-        "LB_e934783fef93"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_e201de9bd278",
-        "LB_f73c08e1e60c"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_e201de9bd278",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_e24e4b54cb59",
-        "LB_e51077fe7961"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_e24e4b54cb59",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_e24e4b54cb59",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_e51077fe7961",
-        "LB_e934783fef93"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_e51077fe7961",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_e51077fe7961",
-        "LB_f73c08e1e60c"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_e51077fe7961",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_e934783fef93",
-        "LB_eba5f250d9ce"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_e934783fef93",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_eba5f250d9ce",
-        "LB_f73c08e1e60c"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_eba5f250d9ce",
-        "LB_fb5d91622d69"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_f73c08e1e60c",
-        "LB_fb5d91622d69"
       ],
       "why": "obligations cannot hold together in SIGMA*"
     }
   ],
-  "pair_budget_used": 1711,
+  "pair_budget_used": 465,
   "notes": [],
   "facts": [
     {
@@ -4334,9 +251,9 @@
     {
       "card_id": "LB_0002",
       "index": 0,
-      "kind": "llm_check",
-      "level": "sentence",
-      "pattern": "ˈ.*ə",
+      "kind": "optionality",
+      "level": "token",
+      "pattern": null,
       "status": "out_of_fragment",
       "reason": "not a regex constraint",
       "witness": null,
@@ -4345,9 +262,9 @@
     {
       "card_id": "LB_0003",
       "index": 0,
-      "kind": "llm_check",
-      "level": "sentence",
-      "pattern": "null",
+      "kind": "equivalence",
+      "level": "token",
+      "pattern": null,
       "status": "out_of_fragment",
       "reason": "not a regex constraint",
       "witness": null,
@@ -4362,13 +279,13 @@
       "status": "ok",
       "reason": "",
       "witness": "null",
-      "n_states": 7
+      "n_states": 11
     },
     {
       "card_id": "LB_0005",
       "index": 0,
       "kind": "llm_check",
-      "level": "sentence",
+      "level": "token",
       "pattern": "(ɑ|ɔ)ŋ",
       "status": "out_of_fragment",
       "reason": "not a regex constraint",
@@ -4379,7 +296,7 @@
       "card_id": "LB_0006",
       "index": 0,
       "kind": "llm_check",
-      "level": "sentence",
+      "level": "token",
       "pattern": "(p|t|k)ʰ",
       "status": "out_of_fragment",
       "reason": "not a regex constraint",
@@ -4390,18 +307,29 @@
       "card_id": "LB_0007",
       "index": 0,
       "kind": "must_exclude_regex",
-      "level": "sentence",
-      "pattern": "null",
+      "level": "token",
+      "pattern": "(^|[^a-z])g([^a-z]|$)",
       "status": "ok",
       "reason": "",
-      "witness": "null",
-      "n_states": 7
+      "witness": "\u0000g ",
+      "n_states": 34
+    },
+    {
+      "card_id": "LB_0007",
+      "index": 1000,
+      "kind": "applicability_regex",
+      "level": "sentence",
+      "pattern": "(?:^|(?<=\\s))(?!g)[^\\s]*g",
+      "status": "out_of_fragment",
+      "reason": "construct (?!",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_0008",
       "index": 0,
       "kind": "llm_check",
-      "level": "sentence",
+      "level": "token",
       "pattern": "(ɑ|ɔ|u|o)ɣ",
       "status": "out_of_fragment",
       "reason": "not a regex constraint",
@@ -4411,8 +339,8 @@
     {
       "card_id": "LB_06bee872a4b3",
       "index": 0,
-      "kind": "token_count_range",
-      "level": "sentence",
+      "kind": "llm_check",
+      "level": "token",
       "pattern": null,
       "status": "out_of_fragment",
       "reason": "not a regex constraint",
@@ -4422,8 +350,8 @@
     {
       "card_id": "LB_06bee872a4b3",
       "index": 1,
-      "kind": "token_count_range",
-      "level": "sentence",
+      "kind": "llm_check",
+      "level": "token",
       "pattern": null,
       "status": "out_of_fragment",
       "reason": "not a regex constraint",
@@ -4434,18 +362,29 @@
       "card_id": "LB_094bd032b36c",
       "index": 0,
       "kind": "must_exclude_regex",
-      "level": "sentence",
-      "pattern": "(lf|ʀm|ʀn)$",
+      "level": "token",
+      "pattern": "(?:^|\\s)(?:lf|rm|rn)(?:\\s|$)",
       "status": "ok",
       "reason": "",
-      "witness": "lf",
-      "n_states": 4
+      "witness": "\u0000lf ",
+      "n_states": 50
+    },
+    {
+      "card_id": "LB_094bd032b36c",
+      "index": 1000,
+      "kind": "applicability_regex",
+      "level": "sentence",
+      "pattern": "(?:lf|ʀm|ʀn)(?:[\\s\\]\\)]|$)",
+      "status": "ok",
+      "reason": "",
+      "witness": "lf ",
+      "n_states": 12
     },
     {
       "card_id": "LB_f23b55b3415f",
       "index": 0,
-      "kind": "llm_check",
-      "level": "sentence",
+      "kind": "optionality",
+      "level": "token",
       "pattern": null,
       "status": "out_of_fragment",
       "reason": "not a regex constraint",
@@ -4456,7 +395,7 @@
       "card_id": "LB_a70c1bba0046",
       "index": 0,
       "kind": "llm_check",
-      "level": "sentence",
+      "level": "token",
       "pattern": null,
       "status": "out_of_fragment",
       "reason": "not a regex constraint",
@@ -4466,19 +405,30 @@
     {
       "card_id": "LB_fb5d91622d69",
       "index": 0,
-      "kind": "must_exclude_regex",
-      "level": "sentence",
+      "kind": "llm_check",
+      "level": "token",
       "pattern": "^s",
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_fb5d91622d69",
+      "index": 1001,
+      "kind": "applicability_regex",
+      "level": "sentence",
+      "pattern": "(?:^|\\s)s\\w*",
       "status": "ok",
       "reason": "",
-      "witness": "s",
-      "n_states": 3
+      "witness": "\u0000s",
+      "n_states": 13
     },
     {
       "card_id": "LB_6aaecaa94cb6",
       "index": 0,
       "kind": "llm_check",
-      "level": "sentence",
+      "level": "token",
       "pattern": null,
       "status": "out_of_fragment",
       "reason": "not a regex constraint",
@@ -4497,10 +447,21 @@
       "n_states": 0
     },
     {
+      "card_id": "LB_7eec267b5068",
+      "index": 1001,
+      "kind": "applicability_regex",
+      "level": "sentence",
+      "pattern": "\\b\\w*(?:[pbtdkgfvzš]|sch|ch)\\s+[aeiou]",
+      "status": "ok",
+      "reason": "",
+      "witness": "b a",
+      "n_states": 19
+    },
+    {
       "card_id": "LB_af4c109319bd",
       "index": 0,
-      "kind": "llm_check",
-      "level": "sentence",
+      "kind": "must_include_any_regex",
+      "level": "token",
       "pattern": null,
       "status": "out_of_fragment",
       "reason": "not a regex constraint",
@@ -4510,13 +471,24 @@
     {
       "card_id": "LB_0009",
       "index": 0,
-      "kind": "llm_check",
+      "kind": "must_exclude_regex",
+      "level": "phrase",
+      "pattern": "[a-z]n\\s+[bcfjklmpqrsuvwxyz]",
+      "status": "ok",
+      "reason": "",
+      "witness": "an b",
+      "n_states": 11
+    },
+    {
+      "card_id": "LB_0009",
+      "index": 1000,
+      "kind": "applicability_regex",
       "level": "sentence",
-      "pattern": "n\\s+[a-z]*",
-      "status": "out_of_fragment",
-      "reason": "not a regex constraint",
-      "witness": null,
-      "n_states": 0
+      "pattern": "\\b\\w*n\\b",
+      "status": "ok",
+      "reason": "",
+      "witness": "n",
+      "n_states": 6
     },
     {
       "card_id": "LB_430c8fe9970a",
@@ -4527,14 +499,14 @@
       "status": "ok",
       "reason": "",
       "witness": "en",
-      "n_states": 9
+      "n_states": 12
     },
     {
       "card_id": "LB_c8bc55f974a6",
       "index": 0,
-      "kind": "llm_check",
+      "kind": "optionality",
       "level": "sentence",
-      "pattern": "(den|en|d'|d')",
+      "pattern": null,
       "status": "out_of_fragment",
       "reason": "not a regex constraint",
       "witness": null,
@@ -4543,11 +515,11 @@
     {
       "card_id": "LB_be2322834efb",
       "index": 0,
-      "kind": "must_exclude_regex",
-      "level": "sentence",
+      "kind": "llm_check",
+      "level": "token",
       "pattern": "^(?!joer).*",
       "status": "out_of_fragment",
-      "reason": "construct (?!",
+      "reason": "not a regex constraint",
       "witness": null,
       "n_states": 0
     },
@@ -4555,63 +527,85 @@
       "card_id": "LB_d121073f582e",
       "index": 0,
       "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": ".*en$",
+      "level": "token",
+      "pattern": "^.*en$",
       "status": "ok",
       "reason": "",
       "witness": "en",
-      "n_states": 4
+      "n_states": 16
+    },
+    {
+      "card_id": "LB_d121073f582e",
+      "index": 1001,
+      "kind": "applicability_regex",
+      "level": "sentence",
+      "pattern": "\\b(de|den|déi|der)\\b[^,;.]{0,30}\\b[a-zäéëiöûüàâç]{3,}en\\b",
+      "status": "ok",
+      "reason": "",
+      "witness": "déi déien",
+      "n_states": 60000
     },
     {
       "card_id": "LB_3ed3f92988a1",
       "index": 0,
       "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": ".*er$",
+      "level": "token",
+      "pattern": "^.*er$",
       "status": "ok",
       "reason": "",
       "witness": "er",
-      "n_states": 4
+      "n_states": 16
     },
     {
       "card_id": "LB_6b1343e99ac4",
       "index": 0,
       "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": ".*er$",
+      "level": "token",
+      "pattern": "^.*er$",
       "status": "ok",
       "reason": "",
       "witness": "er",
-      "n_states": 4
+      "n_states": 16
     },
     {
       "card_id": "LB_ce9b853ce4ee",
       "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
+      "kind": "llm_check",
+      "level": "token",
       "pattern": "null",
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_ce9b853ce4ee",
+      "index": 1000,
+      "kind": "applicability_regex",
+      "level": "phrase",
+      "pattern": "\\b\\w+er\\b",
       "status": "ok",
       "reason": "",
-      "witness": "null",
-      "n_states": 7
+      "witness": "0er",
+      "n_states": 8
     },
     {
       "card_id": "LB_d843e59857e4",
       "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "null",
-      "status": "ok",
-      "reason": "",
-      "witness": "null",
-      "n_states": 7
+      "kind": "equivalence",
+      "level": "phrase",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_60a8ad9a179d",
       "index": 0,
-      "kind": "llm_check",
-      "level": "sentence",
-      "pattern": "(s|en)$",
+      "kind": "must_include_any_regex",
+      "level": "token",
+      "pattern": null,
       "status": "out_of_fragment",
       "reason": "not a regex constraint",
       "witness": null,
@@ -4631,24 +625,24 @@
     {
       "card_id": "LB_55952182c95e",
       "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "same_suffix_for_definite_and_indefinite",
-      "status": "dead",
-      "reason": "obligation unsatisfiable in SIGMA*",
+      "kind": "must_include_any_regex",
+      "level": "token",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
       "witness": null,
-      "n_states": 5
+      "n_states": 0
     },
     {
       "card_id": "LB_7bd0259578eb",
       "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "nom_form == acc_form",
-      "status": "dead",
-      "reason": "obligation unsatisfiable in SIGMA*",
+      "kind": "equivalence",
+      "level": "phrase",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
       "witness": null,
-      "n_states": 4
+      "n_states": 0
     },
     {
       "card_id": "LB_8925c39346bf",
@@ -4659,25 +653,25 @@
       "status": "dead",
       "reason": "obligation unsatisfiable in SIGMA*",
       "witness": null,
-      "n_states": 10
+      "n_states": 11
     },
     {
       "card_id": "LB_28068bea6d91",
       "index": 0,
       "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "adjective_suffix == '-t'",
-      "status": "dead",
-      "reason": "obligation unsatisfiable in SIGMA*",
-      "witness": null,
-      "n_states": 10
+      "level": "phrase",
+      "pattern": "\\b\\w+t\\b",
+      "status": "ok",
+      "reason": "",
+      "witness": "0t",
+      "n_states": 6
     },
     {
       "card_id": "LB_c04479eff1f1",
       "index": 0,
-      "kind": "llm_check",
-      "level": "sentence",
-      "pattern": "stem(-en)?suffix",
+      "kind": "optionality",
+      "level": "token",
+      "pattern": null,
       "status": "out_of_fragment",
       "reason": "not a regex constraint",
       "witness": null,
@@ -4687,34 +681,56 @@
       "card_id": "LB_9789dfb15623",
       "index": 0,
       "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "méi\\s+adjective",
+      "level": "phrase",
+      "pattern": "\\bméi\\s+[a-zà-ÿ]+\\b",
       "status": "ok",
       "reason": "",
-      "witness": "méiadjective",
-      "n_states": 16
+      "witness": "méi a",
+      "n_states": 20
+    },
+    {
+      "card_id": "LB_9789dfb15623",
+      "index": 1000,
+      "kind": "applicability_regex",
+      "level": "phrase",
+      "pattern": "\\bméi\\b",
+      "status": "ok",
+      "reason": "",
+      "witness": "méi",
+      "n_states": 10
     },
     {
       "card_id": "LB_2e47463db059",
       "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "besser|manner|léiwer",
+      "kind": "must_include_any_regex",
+      "level": "token",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_2e47463db059",
+      "index": 1000,
+      "kind": "applicability_regex",
+      "level": "token",
+      "pattern": "^(?:gutt|wéineg|gär|besser|manner|méi gär|wéi gär)$",
       "status": "ok",
       "reason": "",
-      "witness": "besser",
-      "n_states": 23
+      "witness": "gär",
+      "n_states": 61
     },
     {
       "card_id": "LB_0c9c0e28da81",
       "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "^(den|d'|dem|der)$",
-      "status": "ok",
-      "reason": "",
-      "witness": "d'",
-      "n_states": 7
+      "kind": "must_include_any_regex",
+      "level": "token",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_20ad587cbb47",
@@ -4724,52 +740,74 @@
       "pattern": "^(den|d'|dem|der)\\s+[a-z]+\\s+[a-z]+$",
       "status": "ok",
       "reason": "",
-      "witness": "d'",
+      "witness": "d' a a",
       "n_states": 11
     },
     {
       "card_id": "LB_473d56626cdb",
       "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "^(deen|den)$",
-      "status": "ok",
-      "reason": "",
-      "witness": "den",
-      "n_states": 6
+      "kind": "must_include_any_regex",
+      "level": "token",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_473d56626cdb",
       "index": 1,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "^(deem|dem)$",
+      "kind": "must_include_any_regex",
+      "level": "token",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_473d56626cdb",
+      "index": 1000,
+      "kind": "applicability_regex",
+      "level": "token",
+      "pattern": "^(deen|den|deem|dem)$",
       "status": "ok",
       "reason": "",
       "witness": "dem",
-      "n_states": 6
+      "n_states": 14
     },
     {
       "card_id": "LB_9d86392ccf45",
       "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "^(déi|d')$",
-      "status": "ok",
-      "reason": "",
-      "witness": "d'",
-      "n_states": 5
+      "kind": "must_include_any_regex",
+      "level": "token",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_9d86392ccf45",
       "index": 1,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "^(där|der)$",
-      "status": "ok",
-      "reason": "",
-      "witness": "der",
-      "n_states": 6
+      "kind": "must_include_any_regex",
+      "level": "token",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_9d86392ccf45",
+      "index": 1000,
+      "kind": "applicability_regex",
+      "level": "phrase",
+      "pattern": "(?:^|\\s)(déi|d'|där|der)(?=(?:$|\\s|[']))",
+      "status": "out_of_fragment",
+      "reason": "construct (?=",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_37643acfef1c",
@@ -4794,6 +832,17 @@
       "n_states": 6
     },
     {
+      "card_id": "LB_37643acfef1c",
+      "index": 1000,
+      "kind": "applicability_regex",
+      "level": "phrase",
+      "pattern": "(?:^|\\s)(dat|d'|deem|dem)(?=(?:$|\\s|[']))",
+      "status": "out_of_fragment",
+      "reason": "construct (?=",
+      "witness": null,
+      "n_states": 0
+    },
+    {
       "card_id": "LB_b6ca111c6511",
       "index": 0,
       "kind": "must_include_regex",
@@ -4816,37 +865,59 @@
       "n_states": 8
     },
     {
-      "card_id": "LB_34e781490e7b",
-      "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "(dat|déi|dësen|deen)\\s+\\w+\\s+\\w+",
+      "card_id": "LB_b6ca111c6511",
+      "index": 1000,
+      "kind": "applicability_regex",
+      "level": "token",
+      "pattern": "^(déi|d'|deenen|den)$",
       "status": "ok",
       "reason": "",
-      "witness": "dat",
-      "n_states": 34
+      "witness": "d'",
+      "n_states": 20
+    },
+    {
+      "card_id": "LB_34e781490e7b",
+      "index": 0,
+      "kind": "must_include_any_regex",
+      "level": "token",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_34e781490e7b",
       "index": 1,
       "kind": "must_exclude_regex",
       "level": "sentence",
-      "pattern": "d'\\w+\\s+\\w+",
+      "pattern": "(^|\\s)(d|den|de)\\s+\\w+\\s+\\w+(\\s|$)",
       "status": "ok",
       "reason": "",
-      "witness": "d'",
-      "n_states": 9
+      "witness": "\u0000d 0 0 ",
+      "n_states": 58
+    },
+    {
+      "card_id": "LB_34e781490e7b",
+      "index": 1000,
+      "kind": "applicability_regex",
+      "level": "phrase",
+      "pattern": "(?:^|\\s)(deen|den|déi|d'|där|der|dat|deem|dem|deenen)(?=(?:$|\\s|[']))",
+      "status": "out_of_fragment",
+      "reason": "construct (?=",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_ab00cf7fe49b",
       "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "(den|d'|de|d')\\s+[A-Z]\\w+",
-      "status": "ok",
-      "reason": "",
-      "witness": "d'A",
-      "n_states": 14
+      "kind": "must_include_any_regex",
+      "level": "phrase",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_e934783fef93",
@@ -4856,8 +927,8 @@
       "pattern": "d'\\s+[A-Z]\\w+|dat\\s+\\w+\\s+[A-Z]\\w+",
       "status": "ok",
       "reason": "",
-      "witness": "d'A",
-      "n_states": 37
+      "witness": "d' A0",
+      "n_states": 46
     },
     {
       "card_id": "LB_b8a95b630126",
@@ -4868,62 +939,62 @@
       "status": "ok",
       "reason": "",
       "witness": "dee",
-      "n_states": 13
+      "n_states": 18
     },
     {
       "card_id": "LB_ae5008a66d74",
       "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "eng(em|er)?",
-      "status": "ok",
-      "reason": "",
-      "witness": "eng",
-      "n_states": 9
+      "kind": "optionality",
+      "level": "token",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_ae5008a66d74",
       "index": 1,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "een|en",
-      "status": "ok",
-      "reason": "",
-      "witness": "en",
-      "n_states": 7
+      "kind": "optionality",
+      "level": "token",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_d24d2597cb78",
       "index": 0,
       "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "eng\\s+\\d+\\s+\\w+",
+      "level": "phrase",
+      "pattern": null,
+      "status": "missing_value",
+      "reason": "",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_d24d2597cb78",
+      "index": 1001,
+      "kind": "applicability_regex",
+      "level": "phrase",
+      "pattern": "(?:^|\\s)(\\d+|ee?n|zwee|dräi|fënnech|sechsech|siwen|aacht|néng|zéng|eelef)(?:\\s|$)",
       "status": "ok",
       "reason": "",
-      "witness": "eng",
-      "n_states": 11
+      "witness": "\u00000 ",
+      "n_states": 150
     },
     {
       "card_id": "LB_363a21684c8f",
       "index": 0,
       "kind": "must_exclude_regex",
-      "level": "sentence",
-      "pattern": "^Ee(n)?\\s",
-      "status": "ok",
-      "reason": "",
-      "witness": "Ee ",
-      "n_states": 6
-    },
-    {
-      "card_id": "LB_363a21684c8f",
-      "index": 1,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "\\w+\\s+een",
+      "level": "phrase",
+      "pattern": "^\\s*\\*?\\s*(een|ee\\(n\\)|e\\(n\\))\\b",
       "status": "ok",
       "reason": "",
       "witness": "een",
-      "n_states": 6
+      "n_states": 13
     },
     {
       "card_id": "LB_dbe36dff4e9f",
@@ -4934,58 +1005,80 @@
       "status": "ok",
       "reason": "",
       "witness": "keen",
-      "n_states": 7
+      "n_states": 11
     },
     {
       "card_id": "LB_e51077fe7961",
       "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "^(ech|mech|mir|mer|du|de|dech|dir|der|mir|mer|eis|dir|der|iech)$",
+      "kind": "must_include_any_regex",
+      "level": "token",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_e51077fe7961",
+      "index": 1000,
+      "kind": "applicability_regex",
+      "level": "token",
+      "pattern": "^(?:i|me|we|us|you)$",
       "status": "ok",
       "reason": "",
-      "witness": "de",
-      "n_states": 25
+      "witness": "i",
+      "n_states": 19
     },
     {
       "card_id": "LB_27c64c1f7e4b",
       "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "^(dir|der|iech)$",
+      "kind": "must_include_any_regex",
+      "level": "token",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_27c64c1f7e4b",
+      "index": 1001,
+      "kind": "applicability_regex",
+      "level": "token",
+      "pattern": "^(?:dir|der|iech)$",
       "status": "ok",
       "reason": "",
       "witness": "der",
-      "n_states": 10
+      "n_states": 19
     },
     {
       "card_id": "LB_0a25767e516e",
       "index": 0,
-      "kind": "must_include_regex",
+      "kind": "llm_check",
       "level": "sentence",
       "pattern": "^(dat|hatt|et|seng)$",
-      "status": "ok",
-      "reason": "",
-      "witness": "et",
-      "n_states": 14
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_eba5f250d9ce",
       "index": 0,
-      "kind": "must_include_regex",
+      "kind": "llm_check",
       "level": "sentence",
       "pattern": "^(déi|si|hir)$",
-      "status": "ok",
-      "reason": "",
-      "witness": "si",
-      "n_states": 9
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_5fbe2620aac1",
       "index": 0,
-      "kind": "llm_check",
-      "level": "sentence",
-      "pattern": "^(si|hir|hatt|seng)$",
+      "kind": "must_include_any_regex",
+      "level": "token",
+      "pattern": null,
       "status": "out_of_fragment",
       "reason": "not a regex constraint",
       "witness": null,
@@ -4994,24 +1087,57 @@
     {
       "card_id": "LB_e201de9bd278",
       "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "^(hien|hatt|him|hir|hinnen)$",
-      "status": "ok",
-      "reason": "",
-      "witness": "him",
-      "n_states": 14
+      "kind": "optionality",
+      "level": "token",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_946a24dd25d6",
       "index": 0,
       "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "(mäin|däin|säin|hir|eis|är)",
+      "level": "token",
+      "pattern": null,
+      "status": "missing_value",
+      "reason": "",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_946a24dd25d6",
+      "index": 1,
+      "kind": "must_include_regex",
+      "level": "token",
+      "pattern": "\\beis(e|en|em|er)?\\b",
+      "status": "ok",
+      "reason": "",
+      "witness": "eis",
+      "n_states": 38
+    },
+    {
+      "card_id": "LB_946a24dd25d6",
+      "index": 2,
+      "kind": "must_include_regex",
+      "level": "token",
+      "pattern": null,
+      "status": "missing_value",
+      "reason": "",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_946a24dd25d6",
+      "index": 1001,
+      "kind": "applicability_regex",
+      "level": "token",
+      "pattern": "\\b(mäi|meng|däi|däin|dein|sen|seng|säin|hir|hiren|eise|eiser|äer|är)\\w*\\b",
       "status": "ok",
       "reason": "",
       "witness": "är",
-      "n_states": 29
+      "n_states": 150
     },
     {
       "card_id": "LB_baf7cca40aa2",
@@ -5022,7 +1148,7 @@
       "status": "ok",
       "reason": "",
       "witness": "säin",
-      "n_states": 7
+      "n_states": 11
     },
     {
       "card_id": "LB_baf7cca40aa2",
@@ -5033,117 +1159,128 @@
       "status": "ok",
       "reason": "",
       "witness": "hir",
-      "n_states": 6
+      "n_states": 9
     },
     {
       "card_id": "LB_44a8fa6bbb3a",
       "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
+      "kind": "must_include_any_regex",
+      "level": "token",
       "pattern": "(mäint|däint|säint|hiert|eist|äert)",
-      "status": "ok",
-      "reason": "",
-      "witness": "eist",
-      "n_states": 36
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_8e8c0ac9bf52",
       "index": 0,
       "kind": "must_include_regex",
       "level": "sentence",
-      "pattern": ".*dat.*poss.*noun.*",
+      "pattern": "(^|\\s)(dem|der)(\\s+[^\\s]+){1,3}\\s+([a-zäéëüîôâöä]+)\\s",
       "status": "ok",
       "reason": "",
-      "witness": "datpossnoun",
-      "n_states": 33
+      "witness": "\u0000dem ! a ",
+      "n_states": 165
     },
     {
       "card_id": "LB_8e8c0ac9bf52",
       "index": 1,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "dem|der|de",
-      "status": "ok",
-      "reason": "",
-      "witness": "de",
-      "n_states": 7
+      "kind": "must_include_any_regex",
+      "level": "token",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_57f18e8973cc",
       "index": 0,
       "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "däers",
+      "level": "token",
+      "pattern": "^däers$",
       "status": "ok",
       "reason": "",
       "witness": "däers",
-      "n_states": 8
+      "n_states": 13
     },
     {
       "card_id": "LB_478dad078661",
       "index": 0,
       "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "där",
+      "level": "token",
+      "pattern": "^där$",
       "status": "ok",
       "reason": "",
       "witness": "där",
-      "n_states": 6
+      "n_states": 9
     },
     {
       "card_id": "LB_c6523b2803ed",
       "index": 0,
-      "kind": "must_include_regex",
+      "kind": "must_include_any_regex",
       "level": "sentence",
-      "pattern": "(där|der)",
-      "status": "ok",
-      "reason": "",
-      "witness": "der",
-      "n_states": 8
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_e24e4b54cb59",
       "index": 0,
-      "kind": "must_include_regex",
+      "kind": "must_include_any_regex",
       "level": "sentence",
-      "pattern": "(däers|es)",
-      "status": "ok",
-      "reason": "",
-      "witness": "es",
-      "n_states": 11
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_7541967ff8cf",
       "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "accusative",
-      "status": "ok",
-      "reason": "",
-      "witness": "accusative",
-      "n_states": 13
+      "kind": "must_include_any_regex",
+      "level": "phrase",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_26d36eb1e29b",
       "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "dative",
-      "status": "ok",
-      "reason": "",
-      "witness": "dative",
-      "n_states": 9
+      "kind": "must_include_any_regex",
+      "level": "phrase",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_7ba71aa6e282",
       "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "(mam|beim|um|ënnerem|zum)",
+      "kind": "must_include_any_regex",
+      "level": "token",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_7ba71aa6e282",
+      "index": 1000,
+      "kind": "applicability_regex",
+      "level": "phrase",
+      "pattern": "\\b(mam|beim|am|zum|vum|um)\\b",
       "status": "ok",
       "reason": "",
-      "witness": "um",
-      "n_states": 27
+      "witness": "am",
+      "n_states": 38
     },
     {
       "card_id": "LB_4748b3f93481",
@@ -5157,43 +1294,87 @@
       "n_states": 0
     },
     {
-      "card_id": "LB_89efbbfdabf2",
-      "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "(ënner|iwwer|hanner|tësch)ent?\\s+[bcdfghjklmnpqrstvwxyz]",
+      "card_id": "LB_4748b3f93481",
+      "index": 1000,
+      "kind": "applicability_regex",
+      "level": "phrase",
+      "pattern": "\\b(mat|bei|an|op|zu|vun|un|fir)\\s+der\\b",
       "status": "ok",
       "reason": "",
-      "witness": "iwwerenb",
-      "n_states": 37
+      "witness": "an der",
+      "n_states": 52
+    },
+    {
+      "card_id": "LB_89efbbfdabf2",
+      "index": 0,
+      "kind": "must_include_any_regex",
+      "level": "token",
+      "pattern": "(ënner|iwwer|hanner|tësch)ent?\\s+[bcdfghjklmnpqrstvwxyz]",
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_89efbbfdabf2",
+      "index": 1000,
+      "kind": "applicability_regex",
+      "level": "phrase",
+      "pattern": "(?:^|\\s)(?:ënner|iwwer|hanner|tëschen)(?:t)?\\s+[bcdfghjklmnpqrstvwxyzàäâéèêëîïöôûü]",
+      "status": "ok",
+      "reason": "",
+      "witness": "\u0000iwwer b",
+      "n_states": 89
     },
     {
       "card_id": "LB_15af0fc3dca0",
       "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
+      "kind": "must_include_any_regex",
+      "level": "token",
       "pattern": "(ënner|iwwer|hanner|tëschen)\\s+[aeiouäéëiïoöuü]",
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_15af0fc3dca0",
+      "index": 1000,
+      "kind": "applicability_regex",
+      "level": "phrase",
+      "pattern": "(?:^|\\s)(?:ënner|iwwer|hanner|tëschen)\\s+[aeiouàâäéèêëîïöôûü]",
       "status": "ok",
       "reason": "",
-      "witness": "iwwera",
-      "n_states": 35
+      "witness": "\u0000iwwer a",
+      "n_states": 85
     },
     {
       "card_id": "LB_374581869ba8",
       "index": 0,
       "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": ".*en$",
+      "level": "token",
+      "pattern": "^.*en$",
       "status": "ok",
       "reason": "",
       "witness": "en",
-      "n_states": 4
+      "n_states": 16
+    },
+    {
+      "card_id": "LB_374581869ba8",
+      "index": 1001,
+      "kind": "applicability_regex",
+      "level": "sentence",
+      "pattern": "(?=.*\\b(ech|mäer)\\b)(?=.*\\b[a-zäéëiöûüàâçøåæ]+en\\b)",
+      "status": "out_of_fragment",
+      "reason": "construct (?=",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_c2fe39013bb2",
       "index": 0,
       "kind": "llm_check",
-      "level": "sentence",
+      "level": "token",
       "pattern": ".*[ə]n$",
       "status": "out_of_fragment",
       "reason": "not a regex constraint",
@@ -5204,96 +1385,118 @@
       "card_id": "LB_7af453fdf249",
       "index": 0,
       "kind": "must_exclude_regex",
-      "level": "sentence",
-      "pattern": ".*(tt|dd|ss|zz)$",
+      "level": "token",
+      "pattern": "^(?:.*(?:tt|dd|ss|zz))$",
       "status": "ok",
       "reason": "",
       "witness": "dd",
-      "n_states": 10
+      "n_states": 34
     },
     {
       "card_id": "LB_3432e8148f68",
       "index": 0,
       "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": ".*[ptkfs]$",
+      "level": "token",
+      "pattern": "^.*(?:[ptkfs])$",
       "status": "ok",
       "reason": "",
       "witness": "f",
-      "n_states": 3
+      "n_states": 12
     },
     {
       "card_id": "LB_d43476c38b5b",
       "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
+      "kind": "llm_check",
+      "level": "token",
       "pattern": "^[a-z]+$",
-      "status": "universal",
-      "reason": "matches every string in SIGMA*; carries no signal",
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
       "witness": null,
-      "n_states": 2
+      "n_states": 0
     },
     {
       "card_id": "LB_12f8711db9e4",
       "index": 0,
       "kind": "must_include_regex",
-      "level": "sentence",
+      "level": "token",
       "pattern": ".*t$",
       "status": "ok",
       "reason": "",
       "witness": "t",
-      "n_states": 3
+      "n_states": 12
     },
     {
       "card_id": "LB_f73c08e1e60c",
       "index": 0,
       "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": ".*hunn.*ge.*|.*sinn.*ge.*",
-      "status": "ok",
+      "level": "phrase",
+      "pattern": null,
+      "status": "missing_value",
       "reason": "",
-      "witness": "hunnge",
-      "n_states": 86
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_f73c08e1e60c",
+      "index": 1001,
+      "kind": "applicability_regex",
+      "level": "sentence",
+      "pattern": "(?=.*\\b(hu[a-z()]*|huet|hunn|sinn|sin|ass)\\b)(?=.*\\bge[a-zäéëiöûüàâç']+\\b)",
+      "status": "out_of_fragment",
+      "reason": "construct (?=",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_9a1ce174385f",
       "index": 0,
       "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": ".*haten.*|.*waren.*",
+      "level": "phrase",
+      "pattern": "\\b(hat[a-z()']*|hatten|haten|hueten|hueren|hätt|w[aä]r[a-z()']*|waren|wiren)\\b[^.]{0,120}\\b(ge[a-zà-ÿ']+|[a-zà-ÿ]{4,}(éiert|iert)|gaangen|hat)\\b",
       "status": "ok",
       "reason": "",
-      "witness": "haten",
-      "n_states": 40
+      "witness": "wär'àaaaéééééiert",
+      "n_states": 60000
     },
     {
       "card_id": "LB_73a7f3d6dede",
       "index": 0,
       "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": ".*géif.*|.*géifen.*",
+      "level": "token",
+      "pattern": "\\bgéif\\w*\\b",
       "status": "ok",
       "reason": "",
       "witness": "géif",
-      "n_states": 17
+      "n_states": 30
     },
     {
       "card_id": "LB_353e50a17df4",
       "index": 0,
       "kind": "must_include_regex",
       "level": "sentence",
-      "pattern": "datts|wéinis",
+      "pattern": null,
+      "status": "missing_value",
+      "reason": "",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_353e50a17df4",
+      "index": 1001,
+      "kind": "applicability_regex",
+      "level": "sentence",
+      "pattern": "\\b(datt|dass|well|wéini|wann|ob|wat|fir datt|esou datt)\\b",
       "status": "ok",
       "reason": "",
-      "witness": "datts",
-      "n_states": 15
+      "witness": "ob",
+      "n_states": 78
     },
     {
       "card_id": "LB_78659ea08757",
       "index": 0,
-      "kind": "llm_check",
-      "level": "sentence",
-      "pattern": "(ka|kann|géift) .* (vergleichen|verstoen) | (vergleichen|verstoen) .* (ka|kann|géift)",
+      "kind": "optionality",
+      "level": "phrase",
+      "pattern": null,
       "status": "out_of_fragment",
       "reason": "not a regex constraint",
       "witness": null,
@@ -5303,18 +1506,29 @@
       "card_id": "LB_3c542bb77f7d",
       "index": 0,
       "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": ".*éieren$",
+      "level": "token",
+      "pattern": "\\w*éieren\\b",
       "status": "ok",
       "reason": "",
       "witness": "éieren",
-      "n_states": 8
+      "n_states": 34
+    },
+    {
+      "card_id": "LB_3c542bb77f7d",
+      "index": 1000,
+      "kind": "applicability_regex",
+      "level": "token",
+      "pattern": "^[\\p{L}]+(?:éieren|eieren)$",
+      "status": "ok",
+      "reason": "",
+      "witness": "Leieren",
+      "n_states": 28
     },
     {
       "card_id": "LB_f1609124fa06",
       "index": 0,
       "kind": "llm_check",
-      "level": "sentence",
+      "level": "token",
       "pattern": null,
       "status": "out_of_fragment",
       "reason": "not a regex constraint",
@@ -5333,20 +1547,53 @@
       "n_states": 0
     },
     {
-      "card_id": "LB_043df73a4d65",
-      "index": 0,
-      "kind": "must_include_regex",
-      "level": "sentence",
-      "pattern": "^[A-Z].*",
+      "card_id": "LB_542b90c61528",
+      "index": 1001,
+      "kind": "applicability_regex",
+      "level": "token",
+      "pattern": "^[\\p{L}]+(?:abel|ass|e)?$",
       "status": "ok",
       "reason": "",
-      "witness": "A",
-      "n_states": 3
+      "witness": "L",
+      "n_states": 12
+    },
+    {
+      "card_id": "LB_043df73a4d65",
+      "index": 0,
+      "kind": "llm_check",
+      "level": "token",
+      "pattern": "^[A-Z].*",
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
     },
     {
       "card_id": "LB_55471d5dc4b4",
       "index": 0,
-      "kind": "llm_check",
+      "kind": "must_include_any_regex",
+      "level": "token",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "not a regex constraint",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_55471d5dc4b4",
+      "index": 1001,
+      "kind": "applicability_regex",
+      "level": "token",
+      "pattern": "^(bonjour|voilà|Bonjour|Voilà)$",
+      "status": "ok",
+      "reason": "",
+      "witness": "Voilà",
+      "n_states": 48
+    },
+    {
+      "card_id": "LB_2ebda66afe75",
+      "index": 0,
+      "kind": "must_include_any_regex",
       "level": "sentence",
       "pattern": null,
       "status": "out_of_fragment",
@@ -5356,8 +1603,19 @@
     },
     {
       "card_id": "LB_2ebda66afe75",
+      "index": 1000,
+      "kind": "applicability_regex",
+      "level": "token",
+      "pattern": "^(?:tatta|monni|cousin|cousine|niess|neveu|fils)$",
+      "status": "ok",
+      "reason": "",
+      "witness": "fils",
+      "n_states": 57
+    },
+    {
+      "card_id": "LB_bf1449011785",
       "index": 0,
-      "kind": "llm_check",
+      "kind": "must_include_any_regex",
       "level": "sentence",
       "pattern": null,
       "status": "out_of_fragment",
@@ -5367,8 +1625,19 @@
     },
     {
       "card_id": "LB_bf1449011785",
+      "index": 1000,
+      "kind": "applicability_regex",
+      "level": "token",
+      "pattern": "^(?:mof|beige|orange|saumon)$",
+      "status": "ok",
+      "reason": "",
+      "witness": "mof",
+      "n_states": 40
+    },
+    {
+      "card_id": "LB_6939ba4e39e5",
       "index": 0,
-      "kind": "llm_check",
+      "kind": "must_include_any_regex",
       "level": "sentence",
       "pattern": null,
       "status": "out_of_fragment",
@@ -5377,15 +1646,229 @@
       "n_states": 0
     },
     {
-      "card_id": "LB_6939ba4e39e5",
+      "card_id": "LB_MIN01_comp_that",
       "index": 0,
-      "kind": "llm_check",
+      "kind": "must_include_regex",
       "level": "sentence",
       "pattern": null,
+      "status": "missing_value",
+      "reason": "",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_MIN02_cond_if",
+      "index": 0,
+      "kind": "must_include_regex",
+      "level": "sentence",
+      "pattern": null,
+      "status": "missing_value",
+      "reason": "",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_MIN03_every_each",
+      "index": 0,
+      "kind": "must_include_regex",
+      "level": "sentence",
+      "pattern": null,
+      "status": "missing_value",
+      "reason": "",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_MIN04_negation_not",
+      "index": 0,
+      "kind": "must_include_regex",
+      "level": "sentence",
+      "pattern": null,
+      "status": "missing_value",
+      "reason": "",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_MIN05_than",
+      "index": 0,
+      "kind": "must_include_regex",
+      "level": "sentence",
+      "pattern": null,
+      "status": "missing_value",
+      "reason": "",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_MIN06_without",
+      "index": 0,
+      "kind": "must_include_regex",
+      "level": "sentence",
+      "pattern": null,
+      "status": "missing_value",
+      "reason": "",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_POS_v1_forbidden",
+      "index": 0,
+      "kind": "pos_conditional",
+      "level": "any",
+      "pattern": null,
       "status": "out_of_fragment",
-      "reason": "not a regex constraint",
+      "reason": "alphabet is word/TAG pairs, not characters",
+      "witness": null,
+      "n_states": 0
+    },
+    {
+      "card_id": "LB_POS_negation_after_finite",
+      "index": 0,
+      "kind": "pos_conditional",
+      "level": "any",
+      "pattern": null,
+      "status": "out_of_fragment",
+      "reason": "alphabet is word/TAG pairs, not characters",
       "witness": null,
       "n_states": 0
     }
-  ]
+  ],
+  "applicability": {
+    "guards": 16,
+    "by_status": {
+      "out_of_fragment": 1,
+      "ok": 15
+    },
+    "rows": [
+      {
+        "card_id": "LB_9789dfb15623",
+        "index": 0,
+        "guard": "(?:\\bmore\\s+(?!than\\b|or\\b|less\\b|enough\\b|merely\\b|simply\\b)[a-zà-ÿ]{2,}\\b|\\b[a-zà-ÿ]{2,}er than\\b)",
+        "status": "out_of_fragment",
+        "reason": "construct (?!"
+      },
+      {
+        "card_id": "LB_d24d2597cb78",
+        "index": 0,
+        "guard": "\\b(?:approximately|around|about)?\\s*\\b\\d{1,4}\\s+[a-zà-ÿ]{3,}\\b",
+        "status": "ok",
+        "witness": "0 aaa",
+        "n_states": 106
+      },
+      {
+        "card_id": "LB_363a21684c8f",
+        "index": 0,
+        "guard": "^\\s*(one|someone|somebody)\\b",
+        "status": "ok",
+        "witness": "one",
+        "n_states": 18
+      },
+      {
+        "card_id": "LB_946a24dd25d6",
+        "index": 0,
+        "guard": "\\b(my|his|her|its)\\b",
+        "status": "ok",
+        "witness": "my",
+        "n_states": 24
+      },
+      {
+        "card_id": "LB_946a24dd25d6",
+        "index": 1,
+        "guard": "\\b(our|ours)\\b",
+        "status": "ok",
+        "witness": "our",
+        "n_states": 12
+      },
+      {
+        "card_id": "LB_946a24dd25d6",
+        "index": 2,
+        "guard": "\\b(their|theirs)\\b",
+        "status": "ok",
+        "witness": "their",
+        "n_states": 16
+      },
+      {
+        "card_id": "LB_f73c08e1e60c",
+        "index": 0,
+        "guard": "\\b(has|have|had)\\s+(?:[a-zà-ÿ']+ed|been|built|gone|done|made|seen|known|given|taken|found|kept|left|told|said|worn|drawn|grown|thrown|eaten|written|spoken|chosen|broken|beaten|fallen|forgotten|hidden|ridden|risen|shaken|stolen|run)\\b",
+        "status": "ok",
+        "witness": "had 'ed",
+        "n_states": 324
+      },
+      {
+        "card_id": "LB_9a1ce174385f",
+        "index": 0,
+        "guard": "\\bhad\\s+(?:[a-zà-ÿ']+ed|been|built|gone|done|made|seen|known|given|taken|found|kept|left|told|said|proposed|allowed|refused|agreed|decided|announced|reported|wanted|tried|ordered)\\b",
+        "status": "ok",
+        "witness": "had 'ed",
+        "n_states": 266
+      },
+      {
+        "card_id": "LB_73a7f3d6dede",
+        "index": 0,
+        "guard": "\\b(would|wouldn't|would've)\\b",
+        "status": "ok",
+        "witness": "would",
+        "n_states": 23
+      },
+      {
+        "card_id": "LB_353e50a17df4",
+        "index": 0,
+        "guard": "\\b(that|when|if|because|although|while)\\s+you\\b",
+        "status": "ok",
+        "witness": "if you",
+        "n_states": 68
+      },
+      {
+        "card_id": "LB_MIN01_comp_that",
+        "index": 0,
+        "guard": "\\bthat\\s+(he|she|it|they|we|i|you|the|a|un|een|d)\\b",
+        "status": "ok",
+        "witness": "that a",
+        "n_states": 60
+      },
+      {
+        "card_id": "LB_MIN02_cond_if",
+        "index": 0,
+        "guard": "\\bif\\b",
+        "status": "ok",
+        "witness": "if",
+        "n_states": 8
+      },
+      {
+        "card_id": "LB_MIN03_every_each",
+        "index": 0,
+        "guard": "\\b(every|each)\\b",
+        "status": "ok",
+        "witness": "each",
+        "n_states": 20
+      },
+      {
+        "card_id": "LB_MIN04_negation_not",
+        "index": 0,
+        "guard": "\\b(not|n't)\\b",
+        "status": "ok",
+        "witness": "n't",
+        "n_states": 14
+      },
+      {
+        "card_id": "LB_MIN05_than",
+        "index": 0,
+        "guard": "\\bthan\\b",
+        "status": "ok",
+        "witness": "than",
+        "n_states": 12
+      },
+      {
+        "card_id": "LB_MIN06_without",
+        "index": 0,
+        "guard": "\\bwithout\\b",
+        "status": "ok",
+        "witness": "without",
+        "n_states": 18
+      }
+    ],
+    "source_alphabet_size": 91
+  }
 }

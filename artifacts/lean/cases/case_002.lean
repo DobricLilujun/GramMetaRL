@@ -17,47 +17,37 @@ def runWith (step : Nat -> Nat -> Nat) (init : Nat) (fin : Nat -> Bool)
     (w : List Nat) : Bool := fin (w.foldl step init)
 
 
--- card LB_094bd032b36c constraint #0 kind=must_exclude_regex status=ok pattern='.*(lf|ʀm|ʀn)'
+-- card LB_094bd032b36c constraint #0 kind=must_exclude_regex status=ok pattern='(?:^|\\s)(?:lf|rm|rn)(?:\\s|$)'
 def step_LB_094bd032b36c_0 : Nat -> Nat -> Nat
-  | 0, 6 => 1
-  | 0, 7 => 1
-  | 0, 10 => 1
-  | 0, 54 => 1
-  | 0, 60 => 3
-  | 0, 61 => 1
-  | 0, 62 => 1
-  | 1, 6 => 1
-  | 1, 7 => 1
-  | 1, 10 => 1
-  | 1, 54 => 1
-  | 1, 60 => 3
-  | 1, 61 => 1
-  | 1, 62 => 1
-  | 3, 6 => 1
-  | 3, 7 => 1
-  | 3, 10 => 1
-  | 3, 54 => 4
-  | 3, 60 => 3
-  | 3, 61 => 1
-  | 3, 62 => 1
-  | 4, 6 => 1
-  | 4, 7 => 1
-  | 4, 10 => 1
-  | 4, 54 => 1
-  | 4, 60 => 3
-  | 4, 61 => 1
-  | 4, 62 => 1
-  | _, _ => 5
+  | 0, 6 => 0
+  | 0, 7 => 0
+  | 0, 22 => 0
+  | 0, 24 => 0
+  | 0, 54 => 2
+  | 0, 60 => 2
+  | 0, 61 => 2
+  | 0, 62 => 2
+  | 0, 66 => 2
+  | 0, 67 => 2
+  | 2, 6 => 0
+  | 2, 7 => 0
+  | 2, 22 => 0
+  | 2, 24 => 0
+  | 2, 54 => 2
+  | 2, 60 => 2
+  | 2, 61 => 2
+  | 2, 62 => 2
+  | 2, 66 => 2
+  | 2, 67 => 2
+  | _, _ => 3
 def fin_LB_094bd032b36c_0 : Nat -> Bool
-  | 4 => true
   | _ => false
 def run_LB_094bd032b36c_0 : List Nat -> Bool := runWith step_LB_094bd032b36c_0 0 fin_LB_094bd032b36c_0
-def SIGMA_LB_094bd032b36c_0 : List Nat := [6, 7, 10, 54, 60, 61, 62]
+def SIGMA_LB_094bd032b36c_0 : List Nat := [6, 7, 22, 24, 54, 60, 61, 62, 66, 67]
 def strs_LB_094bd032b36c_0 : Nat -> List (List Nat)
   | 0 => [[]]
   | n + 1 => (SIGMA_LB_094bd032b36c_0.flatMap fun a => (strs_LB_094bd032b36c_0 n).map fun w => a :: w)
-theorem witness_LB_094bd032b36c_0 : run_LB_094bd032b36c_0 [60, 54] = true := by decide
-theorem minimal_LB_094bd032b36c_0 :
-  (strs_LB_094bd032b36c_0 1).all (fun w => run_LB_094bd032b36c_0 w = false) := by decide
+theorem dead_bounded_LB_094bd032b36c_0 :
+  (strs_LB_094bd032b36c_0 3).all (fun w => run_LB_094bd032b36c_0 w = false) := by decide
 
 end GramMetaRL

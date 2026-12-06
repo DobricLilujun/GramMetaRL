@@ -17,42 +17,70 @@ def runWith (step : Nat -> Nat -> Nat) (init : Nat) (fin : Nat -> Bool)
     (w : List Nat) : Bool := fin (w.foldl step init)
 
 
--- card LB_0007 constraint #0 kind=must_exclude_regex status=ok pattern='null'
+-- card LB_0007 constraint #0 kind=must_exclude_regex status=ok pattern='(^|[^a-z])g([^a-z]|$)'
 def step_LB_0007_0 : Nat -> Nat -> Nat
-  | 0, 60 => 0
-  | 0, 62 => 4
-  | 0, 69 => 0
-  | 1, 60 => 0
-  | 1, 62 => 4
-  | 1, 69 => 0
-  | 2, 60 => 0
-  | 2, 62 => 4
-  | 2, 69 => 6
-  | 3, 60 => 1
-  | 3, 62 => 2
-  | 3, 69 => 1
-  | 4, 60 => 0
-  | 4, 62 => 4
-  | 4, 69 => 6
-  | 6, 60 => 7
-  | 6, 62 => 4
-  | 6, 69 => 0
-  | 7, 60 => 3
-  | 7, 62 => 4
-  | 7, 69 => 0
-  | _, _ => 8
+  | 0, 6 => 4
+  | 0, 7 => 4
+  | 0, 9 => 4
+  | 0, 49 => 7
+  | 0, 55 => 7
+  | 0, 74 => 7
+  | 2, 6 => 6
+  | 2, 7 => 6
+  | 2, 9 => 6
+  | 2, 49 => 3
+  | 2, 55 => 3
+  | 2, 74 => 3
+  | 3, 6 => 5
+  | 3, 7 => 5
+  | 3, 9 => 5
+  | 3, 49 => 3
+  | 3, 55 => 3
+  | 3, 74 => 3
+  | 4, 6 => 4
+  | 4, 7 => 4
+  | 4, 9 => 4
+  | 4, 49 => 7
+  | 4, 55 => 8
+  | 4, 74 => 7
+  | 5, 6 => 5
+  | 5, 7 => 5
+  | 5, 9 => 5
+  | 5, 49 => 3
+  | 5, 55 => 2
+  | 5, 74 => 3
+  | 6, 6 => 5
+  | 6, 7 => 5
+  | 6, 9 => 5
+  | 6, 49 => 3
+  | 6, 55 => 2
+  | 6, 74 => 3
+  | 7, 6 => 4
+  | 7, 7 => 4
+  | 7, 9 => 4
+  | 7, 49 => 7
+  | 7, 55 => 7
+  | 7, 74 => 7
+  | 8, 6 => 6
+  | 8, 7 => 6
+  | 8, 9 => 6
+  | 8, 49 => 7
+  | 8, 55 => 7
+  | 8, 74 => 7
+  | _, _ => 9
 def fin_LB_0007_0 : Nat -> Bool
-  | 1 => true
   | 2 => true
   | 3 => true
+  | 5 => true
+  | 6 => true
   | _ => false
 def run_LB_0007_0 : List Nat -> Bool := runWith step_LB_0007_0 0 fin_LB_0007_0
-def SIGMA_LB_0007_0 : List Nat := [60, 62, 69]
+def SIGMA_LB_0007_0 : List Nat := [6, 7, 9, 49, 55, 74]
 def strs_LB_0007_0 : Nat -> List (List Nat)
   | 0 => [[]]
   | n + 1 => (SIGMA_LB_0007_0.flatMap fun a => (strs_LB_0007_0 n).map fun w => a :: w)
-theorem witness_LB_0007_0 : run_LB_0007_0 [62, 69, 60, 60] = true := by decide
+theorem witness_LB_0007_0 : run_LB_0007_0 [6, 55, 6] = true := by decide
 theorem minimal_LB_0007_0 :
-  (strs_LB_0007_0 3).all (fun w => run_LB_0007_0 w = false) := by decide
+  (strs_LB_0007_0 2).all (fun w => run_LB_0007_0 w = false) := by decide
 
 end GramMetaRL

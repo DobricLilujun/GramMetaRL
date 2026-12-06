@@ -16,4 +16,344 @@ def stringsUpTo : Nat -> List (List Nat)
 def runWith (step : Nat -> Nat -> Nat) (init : Nat) (fin : Nat -> Bool)
     (w : List Nat) : Bool := fin (w.foldl step init)
 
+-- card LB_0004 constraint #0 kind=must_exclude_regex status=ok pattern='null'
+def step_LB_0004_0 : Nat -> Nat -> Nat
+  | 0, 60 => 2
+  | 0, 62 => 1
+  | 0, 69 => 2
+  | 1, 60 => 2
+  | 1, 62 => 1
+  | 1, 69 => 5
+  | 2, 60 => 2
+  | 2, 62 => 1
+  | 2, 69 => 2
+  | 3, 60 => 10
+  | 3, 62 => 3
+  | 3, 69 => 7
+  | 5, 60 => 8
+  | 5, 62 => 1
+  | 5, 69 => 2
+  | 6, 60 => 9
+  | 6, 62 => 3
+  | 6, 69 => 10
+  | 7, 60 => 6
+  | 7, 62 => 3
+  | 7, 69 => 10
+  | 8, 60 => 9
+  | 8, 62 => 1
+  | 8, 69 => 2
+  | 9, 60 => 10
+  | 9, 62 => 3
+  | 9, 69 => 10
+  | 10, 60 => 10
+  | 10, 62 => 3
+  | 10, 69 => 10
+  | _, _ => 11
+def fin_LB_0004_0 : Nat -> Bool
+  | 3 => true
+  | 6 => true
+  | 7 => true
+  | 9 => true
+  | 10 => true
+  | _ => false
+def run_LB_0004_0 : List Nat -> Bool := runWith step_LB_0004_0 0 fin_LB_0004_0
+def SIGMA_LB_0004_0 : List Nat := [60, 62, 69]
+def strs_LB_0004_0 : Nat -> List (List Nat)
+  | 0 => [[]]
+  | n + 1 => (SIGMA_LB_0004_0.flatMap fun a => (strs_LB_0004_0 n).map fun w => a :: w)
+theorem witness_LB_0004_0 : run_LB_0004_0 [62, 69, 60, 60] = true := by decide
+theorem minimal_LB_0004_0 :
+  (strs_LB_0004_0 3).all (fun w => run_LB_0004_0 w = false) := by decide
+
+-- card LB_0007 constraint #0 kind=must_exclude_regex status=ok pattern='(^|[^a-z])g([^a-z]|$)'
+def step_LB_0007_0 : Nat -> Nat -> Nat
+  | 0, 6 => 4
+  | 0, 7 => 4
+  | 0, 9 => 4
+  | 0, 49 => 7
+  | 0, 55 => 7
+  | 0, 74 => 7
+  | 2, 6 => 6
+  | 2, 7 => 6
+  | 2, 9 => 6
+  | 2, 49 => 3
+  | 2, 55 => 3
+  | 2, 74 => 3
+  | 3, 6 => 5
+  | 3, 7 => 5
+  | 3, 9 => 5
+  | 3, 49 => 3
+  | 3, 55 => 3
+  | 3, 74 => 3
+  | 4, 6 => 4
+  | 4, 7 => 4
+  | 4, 9 => 4
+  | 4, 49 => 7
+  | 4, 55 => 8
+  | 4, 74 => 7
+  | 5, 6 => 5
+  | 5, 7 => 5
+  | 5, 9 => 5
+  | 5, 49 => 3
+  | 5, 55 => 2
+  | 5, 74 => 3
+  | 6, 6 => 5
+  | 6, 7 => 5
+  | 6, 9 => 5
+  | 6, 49 => 3
+  | 6, 55 => 2
+  | 6, 74 => 3
+  | 7, 6 => 4
+  | 7, 7 => 4
+  | 7, 9 => 4
+  | 7, 49 => 7
+  | 7, 55 => 7
+  | 7, 74 => 7
+  | 8, 6 => 6
+  | 8, 7 => 6
+  | 8, 9 => 6
+  | 8, 49 => 7
+  | 8, 55 => 7
+  | 8, 74 => 7
+  | _, _ => 9
+def fin_LB_0007_0 : Nat -> Bool
+  | 2 => true
+  | 3 => true
+  | 5 => true
+  | 6 => true
+  | _ => false
+def run_LB_0007_0 : List Nat -> Bool := runWith step_LB_0007_0 0 fin_LB_0007_0
+def SIGMA_LB_0007_0 : List Nat := [6, 7, 9, 49, 55, 74]
+def strs_LB_0007_0 : Nat -> List (List Nat)
+  | 0 => [[]]
+  | n + 1 => (SIGMA_LB_0007_0.flatMap fun a => (strs_LB_0007_0 n).map fun w => a :: w)
+theorem witness_LB_0007_0 : run_LB_0007_0 [6, 55, 6] = true := by decide
+theorem minimal_LB_0007_0 :
+  (strs_LB_0007_0 2).all (fun w => run_LB_0007_0 w = false) := by decide
+
+-- card LB_094bd032b36c constraint #0 kind=must_exclude_regex status=ok pattern='(?:^|\\s)(?:lf|rm|rn)(?:\\s|$)'
+def step_LB_094bd032b36c_0 : Nat -> Nat -> Nat
+  | 0, 6 => 0
+  | 0, 7 => 0
+  | 0, 22 => 0
+  | 0, 24 => 0
+  | 0, 54 => 2
+  | 0, 60 => 2
+  | 0, 61 => 2
+  | 0, 62 => 2
+  | 0, 66 => 2
+  | 0, 67 => 2
+  | 2, 6 => 0
+  | 2, 7 => 0
+  | 2, 22 => 0
+  | 2, 24 => 0
+  | 2, 54 => 2
+  | 2, 60 => 2
+  | 2, 61 => 2
+  | 2, 62 => 2
+  | 2, 66 => 2
+  | 2, 67 => 2
+  | _, _ => 3
+def fin_LB_094bd032b36c_0 : Nat -> Bool
+  | _ => false
+def run_LB_094bd032b36c_0 : List Nat -> Bool := runWith step_LB_094bd032b36c_0 0 fin_LB_094bd032b36c_0
+def SIGMA_LB_094bd032b36c_0 : List Nat := [6, 7, 22, 24, 54, 60, 61, 62, 66, 67]
+def strs_LB_094bd032b36c_0 : Nat -> List (List Nat)
+  | 0 => [[]]
+  | n + 1 => (SIGMA_LB_094bd032b36c_0.flatMap fun a => (strs_LB_094bd032b36c_0 n).map fun w => a :: w)
+theorem dead_bounded_LB_094bd032b36c_0 :
+  (strs_LB_094bd032b36c_0 3).all (fun w => run_LB_094bd032b36c_0 w = false) := by decide
+
+-- card LB_0009 constraint #0 kind=must_exclude_regex status=ok pattern='[a-z]n\\s+[bcfjklmpqrsuvwxyz]'
+def step_LB_0009_0 : Nat -> Nat -> Nat
+  | 0, 9 => 0
+  | 0, 49 => 3
+  | 0, 50 => 3
+  | 0, 51 => 3
+  | 0, 54 => 3
+  | 0, 58 => 3
+  | 0, 59 => 3
+  | 0, 60 => 3
+  | 0, 61 => 3
+  | 0, 62 => 3
+  | 0, 64 => 3
+  | 0, 65 => 3
+  | 2, 9 => 0
+  | 2, 49 => 3
+  | 2, 50 => 3
+  | 2, 51 => 3
+  | 2, 54 => 3
+  | 2, 58 => 3
+  | 2, 59 => 3
+  | 2, 60 => 3
+  | 2, 61 => 3
+  | 2, 62 => 2
+  | 2, 64 => 3
+  | 2, 65 => 3
+  | 3, 9 => 0
+  | 3, 49 => 3
+  | 3, 50 => 3
+  | 3, 51 => 3
+  | 3, 54 => 3
+  | 3, 58 => 3
+  | 3, 59 => 3
+  | 3, 60 => 3
+  | 3, 61 => 3
+  | 3, 62 => 2
+  | 3, 64 => 3
+  | 3, 65 => 3
+  | _, _ => 4
+def fin_LB_0009_0 : Nat -> Bool
+  | _ => false
+def run_LB_0009_0 : List Nat -> Bool := runWith step_LB_0009_0 0 fin_LB_0009_0
+def SIGMA_LB_0009_0 : List Nat := [9, 49, 50, 51, 54, 58, 59, 60, 61, 62, 64, 65]
+def strs_LB_0009_0 : Nat -> List (List Nat)
+  | 0 => [[]]
+  | n + 1 => (SIGMA_LB_0009_0.flatMap fun a => (strs_LB_0009_0 n).map fun w => a :: w)
+theorem dead_bounded_LB_0009_0 :
+  (strs_LB_0009_0 3).all (fun w => run_LB_0009_0 w = false) := by decide
+
+-- card LB_430c8fe9970a constraint #0 kind=must_include_regex status=ok pattern='den|en'
+def step_LB_430c8fe9970a_0 : Nat -> Nat -> Nat
+  | 0, 52 => 6
+  | 0, 53 => 9
+  | 0, 62 => 4
+  | 1, 52 => 10
+  | 1, 53 => 1
+  | 1, 62 => 8
+  | 2, 52 => 10
+  | 2, 53 => 1
+  | 2, 62 => 2
+  | 3, 52 => 10
+  | 3, 53 => 1
+  | 3, 62 => 2
+  | 4, 52 => 6
+  | 4, 53 => 9
+  | 4, 62 => 4
+  | 6, 52 => 6
+  | 6, 53 => 11
+  | 6, 62 => 4
+  | 7, 52 => 10
+  | 7, 53 => 1
+  | 7, 62 => 3
+  | 8, 52 => 10
+  | 8, 53 => 1
+  | 8, 62 => 2
+  | 9, 52 => 6
+  | 9, 53 => 9
+  | 9, 62 => 8
+  | 10, 52 => 10
+  | 10, 53 => 7
+  | 10, 62 => 2
+  | 11, 52 => 6
+  | 11, 53 => 9
+  | 11, 62 => 3
+  | _, _ => 12
+def fin_LB_430c8fe9970a_0 : Nat -> Bool
+  | 1 => true
+  | 2 => true
+  | 3 => true
+  | 7 => true
+  | 8 => true
+  | 10 => true
+  | _ => false
+def run_LB_430c8fe9970a_0 : List Nat -> Bool := runWith step_LB_430c8fe9970a_0 0 fin_LB_430c8fe9970a_0
+def SIGMA_LB_430c8fe9970a_0 : List Nat := [52, 53, 62]
+def strs_LB_430c8fe9970a_0 : Nat -> List (List Nat)
+  | 0 => [[]]
+  | n + 1 => (SIGMA_LB_430c8fe9970a_0.flatMap fun a => (strs_LB_430c8fe9970a_0 n).map fun w => a :: w)
+theorem witness_LB_430c8fe9970a_0 : run_LB_430c8fe9970a_0 [53, 62] = true := by decide
+theorem minimal_LB_430c8fe9970a_0 :
+  (strs_LB_430c8fe9970a_0 1).all (fun w => run_LB_430c8fe9970a_0 w = false) := by decide
+
+-- card LB_d121073f582e constraint #0 kind=must_include_regex status=ok pattern='.*en'
+def step_LB_d121073f582e_0 : Nat -> Nat -> Nat
+  | 0, 10 => 1
+  | 0, 53 => 3
+  | 0, 62 => 4
+  | 1, 10 => 1
+  | 1, 53 => 3
+  | 1, 62 => 4
+  | 3, 10 => 1
+  | 3, 53 => 3
+  | 3, 62 => 5
+  | 4, 10 => 1
+  | 4, 53 => 3
+  | 4, 62 => 4
+  | 5, 10 => 1
+  | 5, 53 => 3
+  | 5, 62 => 4
+  | _, _ => 6
+def fin_LB_d121073f582e_0 : Nat -> Bool
+  | 5 => true
+  | _ => false
+def run_LB_d121073f582e_0 : List Nat -> Bool := runWith step_LB_d121073f582e_0 0 fin_LB_d121073f582e_0
+def SIGMA_LB_d121073f582e_0 : List Nat := [10, 53, 62]
+def strs_LB_d121073f582e_0 : Nat -> List (List Nat)
+  | 0 => [[]]
+  | n + 1 => (SIGMA_LB_d121073f582e_0.flatMap fun a => (strs_LB_d121073f582e_0 n).map fun w => a :: w)
+theorem witness_LB_d121073f582e_0 : run_LB_d121073f582e_0 [53, 62] = true := by decide
+theorem minimal_LB_d121073f582e_0 :
+  (strs_LB_d121073f582e_0 1).all (fun w => run_LB_d121073f582e_0 w = false) := by decide
+
+-- card LB_3ed3f92988a1 constraint #0 kind=must_include_regex status=ok pattern='.*er'
+def step_LB_3ed3f92988a1_0 : Nat -> Nat -> Nat
+  | 0, 10 => 1
+  | 0, 53 => 3
+  | 0, 66 => 4
+  | 1, 10 => 1
+  | 1, 53 => 3
+  | 1, 66 => 4
+  | 3, 10 => 1
+  | 3, 53 => 3
+  | 3, 66 => 5
+  | 4, 10 => 1
+  | 4, 53 => 3
+  | 4, 66 => 4
+  | 5, 10 => 1
+  | 5, 53 => 3
+  | 5, 66 => 4
+  | _, _ => 6
+def fin_LB_3ed3f92988a1_0 : Nat -> Bool
+  | 5 => true
+  | _ => false
+def run_LB_3ed3f92988a1_0 : List Nat -> Bool := runWith step_LB_3ed3f92988a1_0 0 fin_LB_3ed3f92988a1_0
+def SIGMA_LB_3ed3f92988a1_0 : List Nat := [10, 53, 66]
+def strs_LB_3ed3f92988a1_0 : Nat -> List (List Nat)
+  | 0 => [[]]
+  | n + 1 => (SIGMA_LB_3ed3f92988a1_0.flatMap fun a => (strs_LB_3ed3f92988a1_0 n).map fun w => a :: w)
+theorem witness_LB_3ed3f92988a1_0 : run_LB_3ed3f92988a1_0 [53, 66] = true := by decide
+theorem minimal_LB_3ed3f92988a1_0 :
+  (strs_LB_3ed3f92988a1_0 1).all (fun w => run_LB_3ed3f92988a1_0 w = false) := by decide
+
+-- card LB_6b1343e99ac4 constraint #0 kind=must_include_regex status=ok pattern='.*er'
+def step_LB_6b1343e99ac4_0 : Nat -> Nat -> Nat
+  | 0, 10 => 1
+  | 0, 53 => 3
+  | 0, 66 => 4
+  | 1, 10 => 1
+  | 1, 53 => 3
+  | 1, 66 => 4
+  | 3, 10 => 1
+  | 3, 53 => 3
+  | 3, 66 => 5
+  | 4, 10 => 1
+  | 4, 53 => 3
+  | 4, 66 => 4
+  | 5, 10 => 1
+  | 5, 53 => 3
+  | 5, 66 => 4
+  | _, _ => 6
+def fin_LB_6b1343e99ac4_0 : Nat -> Bool
+  | 5 => true
+  | _ => false
+def run_LB_6b1343e99ac4_0 : List Nat -> Bool := runWith step_LB_6b1343e99ac4_0 0 fin_LB_6b1343e99ac4_0
+def SIGMA_LB_6b1343e99ac4_0 : List Nat := [10, 53, 66]
+def strs_LB_6b1343e99ac4_0 : Nat -> List (List Nat)
+  | 0 => [[]]
+  | n + 1 => (SIGMA_LB_6b1343e99ac4_0.flatMap fun a => (strs_LB_6b1343e99ac4_0 n).map fun w => a :: w)
+theorem witness_LB_6b1343e99ac4_0 : run_LB_6b1343e99ac4_0 [53, 66] = true := by decide
+theorem minimal_LB_6b1343e99ac4_0 :
+  (strs_LB_6b1343e99ac4_0 1).all (fun w => run_LB_6b1343e99ac4_0 w = false) := by decide
+
 end GramMetaRL

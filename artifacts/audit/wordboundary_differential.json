@@ -1,0 +1,400 @@
+{
+  "alphabet": "src side of data/external/pairs_en_lb.jsonl, 103 chars",
+  "patterns_tested": 30,
+  "guard_patterns": 16,
+  "strings_per_pattern": 3000,
+  "rows": [
+    {
+      "pattern": "\\bmore\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "\\bmore",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "more\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "\\bx",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "x\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "\\b\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "a\\bb",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": true,
+      "guard_universal": false
+    },
+    {
+      "pattern": "\\b.",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": ".\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "\\bm\\w*",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "\\b(more|most)\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "\\bthe\\b.*\\bbig\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "if\\b.*\\bthen\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "\\bwéi\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "(?:\\bmore\\s+(?!than\\b|or\\b|less\\b|enough\\b|merely\\b|simply\\b)[a-zà-ÿ]{2,}\\b|\\b[a-zà-ÿ]{2,}er than\\b)",
+      "status": "out_of_fragment",
+      "reason": "construct (?!"
+    },
+    {
+      "pattern": "\\b(?:approximately|around|about)?\\s*\\b\\d{1,4}\\s+[a-zà-ÿ]{3,}\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "\\b(every|each)\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "\\b(has|have|had)\\s+(?:[a-zà-ÿ']+ed|been|built|gone|done|made|seen|known|given|taken|found|kept|left|told|said|worn|drawn|grown|thrown|eaten|written|spoken|chosen|broken|beaten|fallen|forgotten|hidden|ridden|risen|shaken|stolen|run)\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "\\b(my|his|her|its)\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "\\b(not|n't)\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "\\b(our|ours)\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "\\b(that|when|if|because|although|while)\\s+you\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "\\b(their|theirs)\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "\\b(would|wouldn't|would've)\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "\\bhad\\s+(?:[a-zà-ÿ']+ed|been|built|gone|done|made|seen|known|given|taken|found|kept|left|told|said|proposed|allowed|refused|agreed|decided|announced|reported|wanted|tried|ordered)\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "\\bif\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "\\bthan\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "\\bthat\\s+(he|she|it|they|we|i|you|the|a|un|een|d)\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "\\bwithout\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "^\\s*(one|someone|somebody)\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    }
+  ],
+  "applicability_statuses": {
+    "out_of_fragment": 1,
+    "ok": 15
+  },
+  "applicability_sample": [
+    {
+      "card_id": "LB_9789dfb15623",
+      "index": 0,
+      "guard": "(?:\\bmore\\s+(?!than\\b|or\\b|less\\b|enough\\b|merely\\b|simply\\b)[a-zà-ÿ]{2,}\\b|\\b[a-zà-ÿ]{2,}er than\\b)",
+      "status": "out_of_fragment",
+      "reason": "construct (?!"
+    },
+    {
+      "card_id": "LB_d24d2597cb78",
+      "index": 0,
+      "guard": "\\b(?:approximately|around|about)?\\s*\\b\\d{1,4}\\s+[a-zà-ÿ]{3,}\\b",
+      "status": "ok",
+      "witness": "0 aaa",
+      "n_states": 106
+    },
+    {
+      "card_id": "LB_363a21684c8f",
+      "index": 0,
+      "guard": "^\\s*(one|someone|somebody)\\b",
+      "status": "ok",
+      "witness": "one",
+      "n_states": 18
+    },
+    {
+      "card_id": "LB_946a24dd25d6",
+      "index": 0,
+      "guard": "\\b(my|his|her|its)\\b",
+      "status": "ok",
+      "witness": "my",
+      "n_states": 24
+    },
+    {
+      "card_id": "LB_946a24dd25d6",
+      "index": 1,
+      "guard": "\\b(our|ours)\\b",
+      "status": "ok",
+      "witness": "our",
+      "n_states": 12
+    },
+    {
+      "card_id": "LB_946a24dd25d6",
+      "index": 2,
+      "guard": "\\b(their|theirs)\\b",
+      "status": "ok",
+      "witness": "their",
+      "n_states": 16
+    },
+    {
+      "card_id": "LB_f73c08e1e60c",
+      "index": 0,
+      "guard": "\\b(has|have|had)\\s+(?:[a-zà-ÿ']+ed|been|built|gone|done|made|seen|known|given|taken|found|kept|left|told|said|worn|drawn|grown|thrown|eaten|written|spoken|chosen|broken|beaten|fallen|forgotten|hidden|ridden|risen|shaken|stolen|run)\\b",
+      "status": "ok",
+      "witness": "had 'ed",
+      "n_states": 324
+    },
+    {
+      "card_id": "LB_9a1ce174385f",
+      "index": 0,
+      "guard": "\\bhad\\s+(?:[a-zà-ÿ']+ed|been|built|gone|done|made|seen|known|given|taken|found|kept|left|told|said|proposed|allowed|refused|agreed|decided|announced|reported|wanted|tried|ordered)\\b",
+      "status": "ok",
+      "witness": "had 'ed",
+      "n_states": 266
+    },
+    {
+      "card_id": "LB_73a7f3d6dede",
+      "index": 0,
+      "guard": "\\b(would|wouldn't|would've)\\b",
+      "status": "ok",
+      "witness": "would",
+      "n_states": 23
+    },
+    {
+      "card_id": "LB_353e50a17df4",
+      "index": 0,
+      "guard": "\\b(that|when|if|because|although|while)\\s+you\\b",
+      "status": "ok",
+      "witness": "if you",
+      "n_states": 68
+    },
+    {
+      "card_id": "LB_MIN01_comp_that",
+      "index": 0,
+      "guard": "\\bthat\\s+(he|she|it|they|we|i|you|the|a|un|een|d)\\b",
+      "status": "ok",
+      "witness": "that a",
+      "n_states": 60
+    },
+    {
+      "card_id": "LB_MIN02_cond_if",
+      "index": 0,
+      "guard": "\\bif\\b",
+      "status": "ok",
+      "witness": "if",
+      "n_states": 8
+    },
+    {
+      "card_id": "LB_MIN03_every_each",
+      "index": 0,
+      "guard": "\\b(every|each)\\b",
+      "status": "ok",
+      "witness": "each",
+      "n_states": 20
+    },
+    {
+      "card_id": "LB_MIN04_negation_not",
+      "index": 0,
+      "guard": "\\b(not|n't)\\b",
+      "status": "ok",
+      "witness": "n't",
+      "n_states": 14
+    }
+  ],
+  "disagreements_with_re": [],
+  "guards_still_undecidable": [
+    {
+      "pattern": "(?:\\bmore\\s+(?!than\\b|or\\b|less\\b|enough\\b|merely\\b|simply\\b)[a-zà-ÿ]{2,}\\b|\\b[a-zà-ÿ]{2,}er than\\b)",
+      "kind": "guard_still_undecidable",
+      "reason": "construct (?!"
+    }
+  ],
+  "verdict": "sound_on_this_alphabet"
+}

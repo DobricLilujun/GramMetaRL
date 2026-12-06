@@ -17,23 +17,26 @@ def runWith (step : Nat -> Nat -> Nat) (init : Nat) (fin : Nat -> Bool)
     (w : List Nat) : Bool := fin (w.foldl step init)
 
 
--- card LB_d121073f582e constraint #0 kind=must_include_regex status=ok pattern='.*.*en'
+-- card LB_d121073f582e constraint #0 kind=must_include_regex status=ok pattern='.*en'
 def step_LB_d121073f582e_0 : Nat -> Nat -> Nat
   | 0, 10 => 1
-  | 0, 53 => 4
-  | 0, 62 => 1
+  | 0, 53 => 3
+  | 0, 62 => 4
   | 1, 10 => 1
-  | 1, 53 => 4
-  | 1, 62 => 1
+  | 1, 53 => 3
+  | 1, 62 => 4
   | 3, 10 => 1
-  | 3, 53 => 4
-  | 3, 62 => 1
+  | 3, 53 => 3
+  | 3, 62 => 5
   | 4, 10 => 1
-  | 4, 53 => 4
-  | 4, 62 => 3
-  | _, _ => 5
+  | 4, 53 => 3
+  | 4, 62 => 4
+  | 5, 10 => 1
+  | 5, 53 => 3
+  | 5, 62 => 4
+  | _, _ => 6
 def fin_LB_d121073f582e_0 : Nat -> Bool
-  | 3 => true
+  | 5 => true
   | _ => false
 def run_LB_d121073f582e_0 : List Nat -> Bool := runWith step_LB_d121073f582e_0 0 fin_LB_d121073f582e_0
 def SIGMA_LB_d121073f582e_0 : List Nat := [10, 53, 62]

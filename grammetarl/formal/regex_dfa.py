@@ -16,6 +16,11 @@ Guarantee directions are stated explicitly:
 Supported fragment (everything else is reported by construct name and demoted, never silently
 formalized): literals, escapes, [.], [^], ( ), (?: ), |, *, +, ?, {n}, {n,m}, ^, $, \d \w \s.
 Unsupported: (?= (?! (?<= (?<! backreferences \B.
+
+\b IS supported and is resolved in the automaton, not by approximation: a boundary edge may be
+crossed only when the adjacency on its two sides really differs in word-ness, using the same
+word-character definition \w uses over the finite alphabet. An approximation here would make an
+unsatisfiability verdict wrong, which is the only thing this layer exists to deliver.
 """
 from __future__ import annotations
 
@@ -26,10 +31,18 @@ from dataclasses import dataclass, field
 
 START = "\x00"   # boundary sentinel standing for re's ^
 END = "\x01"     # boundary sentinel standing for re's $
+BOUNDARY = "\x02"  # not an input symbol: a zero-width word-boundary edge in the NFA
 
 UNSUPPORTED_MARKERS = ("(?=", "(?!", "(?<=", "(?<!", r"\B", r"\g<", r"\1", r"\2", r"\3")
 DIGITS = "0123456789"
 WS = " \t\n"
+
+
+def is_word_sym(c: str) -> bool:
+    """Word character, defined exactly as \\w is defined below (alnum plus underscore over the
+    finite alphabet). START/END are control sentinels, hence non-word, which matches re: a word
+    char adjacent to the string edge IS a boundary because the edge itself is not a word char."""
+    return c.isalnum() or c == "_"
 
 
 class UnsupportedRegex(Exception):
@@ -54,28 +67,48 @@ class NFA:
         self.states.append(NFAState(final=final))
         return len(self.states) - 1
 
-    def closure(self, states: set[int]) -> set[int]:
+    def closure(self, states: set[int], prev_word: bool | None = None,
+                next_word: bool | None = None) -> set[int]:
+        """Epsilon closure. A BOUNDARY edge is crossed only when the adjacency either side of it
+        differs in word-ness; when either side is unknown the edge is NOT crossed, which is what
+        makes a trailing \b fail exactly as re's does."""
+        cross = prev_word is not None and next_word is not None and prev_word != next_word
         out, stack = set(states), list(states)
         while stack:
-            for t in self.states[stack.pop()].eps:
+            st = self.states[stack.pop()]
+            for t in st.eps | (st.edges.get(BOUNDARY, set()) if cross else set()):
                 if t not in out:
                     out.add(t)
                     stack.append(t)
         return out
 
-    def step(self, states: set[int], c: str) -> set[int]:
+    def raw_step(self, states: set[int], c: str) -> set[int]:
         nxt: set[int] = set()
         for s in states:
             nxt |= self.states[s].edges.get(c, set())
-        return self.closure(nxt)
+        return nxt
+
+    def step(self, states: set[int], c: str, prev_word: bool = False) -> set[int]:
+        """Consume one symbol. A boundary that sits between the previous symbol and this one is
+        resolved BEFORE the symbol is consumed (its condition is that adjacency), and any boundary
+        left pending afterwards waits for the next symbol."""
+        opened = self.closure(states, prev_word, is_word_sym(c))
+        return self.closure(self.raw_step(opened, c))
+
+    def final_states(self, states: set[int], prev_word: bool) -> bool:
+        """Finality at END of word: END is a non-word right context, exactly like re's $ adjacency,
+        which is what lets a trailing \b close."""
+        return any(self.states[s].final for s in self.closure(states, prev_word, False))
 
     def accepts(self, word: str) -> bool:
         cur = self.closure({0})
+        prev = False                      # the START sentinel is non-word
         for c in word:
-            cur = self.step(cur, c)
+            cur = self.step(cur, c, prev)
             if not cur:
                 return False
-        return any(self.states[s].final for s in cur)
+            prev = is_word_sym(c)
+        return self.final_states(cur, prev)
 
     def is_empty(self) -> bool:
         seen, stack = set(), [0]
@@ -102,6 +135,8 @@ class NFA:
                 continue
             for s in cur:
                 for c, nxt in self.states[s].edges.items():
+                    if c == BOUNDARY:
+                        continue          # zero-width: never part of the witness word
                     got = self.closure(nxt)
                     key = frozenset(got)
                     if got and key not in seen:
@@ -111,7 +146,14 @@ class NFA:
 
 
 class DFA:
-    """Subset construction over a fixed finite alphabet; a dead state is implicit."""
+    """Subset construction over a fixed finite alphabet; a dead state is implicit.
+
+    A DFA state is a pair (frozenset of NFA states, word-ness of the symbol just consumed), because a
+    word boundary is a property of an ADJACENCY: the same NFA-state set reached after a word character
+    and after a non-word character can take different boundary edges. Forgetting that bit would make
+    the automaton accept strings the pattern does not match, and an unsatisfiability verdict built on
+    it would be wrong in the direction that matters.
+    """
 
     def __init__(self, nfa: NFA, alphabet: tuple[str, ...], cap: int = 60000):
         self.alphabet = alphabet
@@ -120,35 +162,37 @@ class DFA:
         self.states: set[frozenset[int]] = set()
         self.finals: set[frozenset[int]] = set()
         self.overflow = False
-        DEAD = frozenset()
+        DEAD = (frozenset(), False)
         start = frozenset(nfa.closure({0}))
-        self.start = start if start else DEAD
+        self.start = (start, False) if start else DEAD     # START sentinel is non-word
         self.states.add(self.start)
-        if any(nfa.states[s].final for s in start):
+        if nfa.final_states(start, False):
             self.finals.add(self.start)
         q = [self.start]
         while q:
             cur = q.pop()
-            if not cur:
+            if not cur[0]:
                 continue
             for c in alphabet:
-                nxt = frozenset(nfa.step(set(cur), c))
-                self.trans[(cur, c)] = nxt
-                if nxt and nxt not in self.states:
+                opened = frozenset(nfa.closure(set(cur[0]), cur[1], is_word_sym(c)))
+                nxt = frozenset(nfa.closure(nfa.raw_step(opened, c)))
+                got = (nxt, is_word_sym(c))
+                self.trans[(cur, c)] = got
+                if nxt and got not in self.states:
                     if len(self.states) >= cap:
                         self.overflow = True
                         return
-                    self.states.add(nxt)
-                    if any(nfa.states[s].final for s in nxt):
-                        self.finals.add(nxt)
-                    q.append(nxt)
+                    self.states.add(got)
+                    if nfa.final_states(nxt, is_word_sym(c)):
+                        self.finals.add(got)
+                    q.append(got)
 
     # --- queries ---------------------------------------------------------------
     def accepts(self, word: str) -> bool:
         cur = self.start
         for c in word:
-            cur = self.trans.get((cur, c), frozenset())
-            if not cur:
+            cur = self.trans.get((cur, c), (frozenset(), False))
+            if not cur[0]:
                 return False
         return cur in self.finals
 
@@ -159,8 +203,8 @@ class DFA:
             if cur in self.finals:
                 return False
             for c in self.alphabet:
-                nxt = self.trans.get((cur, c), frozenset())
-                if nxt and nxt not in seen:
+                nxt = self.trans.get((cur, c), (frozenset(), False))
+                if nxt[0] and nxt not in seen:
                     seen.add(nxt)
                     q.append(nxt)
         return True
@@ -174,8 +218,8 @@ class DFA:
             if len(w) >= cap:
                 continue
             for c in self.alphabet:
-                nxt = self.trans.get((cur, c), frozenset())
-                if nxt and nxt not in seen:
+                nxt = self.trans.get((cur, c), (frozenset(), False))
+                if nxt[0] and nxt not in seen:
                     seen.add(nxt)
                     q.append((nxt, w + c))
         return None
@@ -185,12 +229,12 @@ class DFA:
         out = DFA.__new__(DFA)
         out.alphabet, out.cap, out.overflow = self.alphabet, self.cap, self.overflow
         out.trans = dict(self.trans)
-        out.states = set(self.states) | {frozenset()}
+        out.states = set(self.states) | {(frozenset(), False)}
         out.start = self.start
         out.finals = {s for s in out.states if s not in self.finals}
         for s in out.states:
             for c in self.alphabet:
-                out.trans.setdefault((s, c), frozenset())
+                out.trans.setdefault((s, c), (frozenset(), False))
         return out
 
     def intersect(self, other: "DFA") -> "DFA":
@@ -208,9 +252,9 @@ class DFA:
             cur = q.pop()
             a, b = cur
             for c in self.alphabet:
-                na = self.trans.get((a, c), frozenset())
-                nb = other.trans.get((b, c), frozenset())
-                if not (na and nb):
+                na = self.trans.get((a, c), (frozenset(), False))
+                nb = other.trans.get((b, c), (frozenset(), False))
+                if not (na[0] and nb[0]):
                     continue
                 nxt = (na, nb)
                 out.trans[(cur, c)] = nxt
@@ -259,8 +303,13 @@ class RegexCompiler:
                 if c in (START, END):
                     continue
                 nfa.states[s0].edges.setdefault(c, set()).add(s0)
-                nfa.states[e0].eps.add(e0)
+                # the suffix loop must be a loop: the accepting state has to consume every remaining
+                # symbol, not just one. It used to carry only an eps self-loop, which made every
+                # search-mode language too small (measured: "more" rejected "morexx" while re.search
+                # accepts), and a too-small language turns a satisfiable constraint into a false
+                # "unsatisfiable" certificate.
                 nfa.states[e].edges.setdefault(c, set()).add(e0)
+                nfa.states[e0].edges.setdefault(c, set()).add(e0)
             nfa.states[s0].final = False
             return self._reroot(nfa, s0, e0)
         # Non-search (fullmatch) path: mark the terminal accepting, then re-root. Both steps are
@@ -340,8 +389,10 @@ class RegexCompiler:
                 nfa.states[e].eps.add(e2)
                 s, e = s2, e2
             elif op == "+":
+                # One-way loop back. The reverse eps (s -> e) that the star branch needs would make
+                # the atom optional, and `+` was in fact implemented as `*`: measured, x+ accepted the
+                # empty word under fullmatch while re.fullmatch("x+", "") does not match.
                 nfa.states[e].eps.add(s)
-                nfa.states[s].eps.add(e)
         return nfa, s, e
 
     def _bounded(self, nfa: NFA, s: int, e: int, lo: int, hi: int,
@@ -382,10 +433,14 @@ class RegexCompiler:
         c = self._peek()
         if c == "(":
             self.i += 1
-            if self.pat.startswith("?") and self.pat[self.i : self.i + 1] == ":":
-                self.i += 1
-            elif self.pat[self.i : self.i + 1] == "?":
-                raise UnsupportedRegex("(?...) group", self.pat)
+            # Non-capturing group. The test must look at the character AT the cursor: the previous
+            # version asked `self.pat.startswith("?")`, i.e. whether the WHOLE pattern begins with
+            # ?, so `(?:` was refused on essentially every real pattern (measured: 3 of the 16 source
+            # guards in condv4) and the cursor left ":" to be parsed as a literal.
+            if self.pat[self.i : self.i + 1] == "?":
+                if self.pat[self.i + 1 : self.i + 2] != ":":
+                    raise UnsupportedRegex("(?...) group", self.pat)
+                self.i += 2
             n, s, e = self._alt(nfa)
             if self._peek() != ")":
                 raise UnsupportedRegex("unbalanced (", self.pat)
@@ -428,6 +483,13 @@ class RegexCompiler:
         if c is None:
             raise UnsupportedRegex("trailing backslash", self.pat)
         self.i += 1
+        if c == "b":
+            # zero-width assertion: an edge the automaton may cross only when the adjacency on its two
+            # sides differs in word-ness (NFA.closure / DFA state pair). Dropping the assertion, or
+            # replacing it with a literal, would make an unsatisfiability verdict wrong.
+            s0, e0 = nfa.new(), nfa.new()
+            nfa.states[s0].edges.setdefault(BOUNDARY, set()).add(e0)
+            return nfa, s0, e0
         if c == "d":
             return self._set(nfa, set(DIGITS))
         if c == "w":
@@ -472,6 +534,10 @@ class RegexCompiler:
                 self.i += 1
                 e = self._peek()
                 self.i += 1
+                if e == "b":
+                    # inside a class Python's re means backspace (\x08), not a boundary. Our finite
+                    # alphabet has no backspace, so guessing here would silently change the pattern.
+                    raise UnsupportedRegex("word-boundary inside a character class", self.pat)
                 if e == "d":
                     chars |= set(DIGITS)
                 elif e == "w":
