@@ -1127,6 +1127,20 @@ def test_bite_artifact_records_sensitivity_and_false_penalty_floor():
     assert v1["bite_rate"] >= 0.8 and v1["false_bite_rate"] <= 0.1
 
 
+def _load_teachability_module():
+    """Import scripts/rule_teachability_table.py as a module so its helpers are unit-testable."""
+    import importlib.util
+    import sys as _sys
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("rule_teachability_table",
+                                                 root / "scripts" / "rule_teachability_table.py")
+    mod = importlib.util.module_from_spec(spec)
+    _sys.modules["rule_teachability_table"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def test_fisher_two_sided_matches_known_exact_values():
     import importlib.util
     import sys as _sys
@@ -1168,6 +1182,80 @@ def test_teachability_table_never_pools_prompt_regimes_into_the_headline():
                "verifier-only", "no differential")
     for cid, rec in d["rules"].items():
         assert rec["headline"]["verdict"].startswith(allowed), (cid, rec["headline"]["verdict"])
+
+
+def test_capability_floor_is_first_class_in_the_teachability_artifact():
+    """A policy too weak to produce Luxembourgish makes a zero violation rate meaningless: the
+    verifier abstains on non-target text. Every zero in the table must therefore be readable next
+    to a measured capability floor, per corpus, not only in prose."""
+    art = Path(__file__).resolve().parents[1] / "artifacts" / "audit" / "rule_teachability_table.json"
+    assert art.exists(), "run scripts/rule_teachability_table.py"
+    d = json.loads(art.read_text("utf-8"))
+    markers = d["capability_markers"]
+    assert markers and "datt" in markers and "net" in markers
+    # a marker that is also a French/English word would measure language presence, not Luxembourgish
+    for stolen in ("de", "le", "la", "et", "que", "dans", "or", "no", "not", "so"):
+        assert stolen not in markers, stolen
+    assert d["capability_floor_by_log"], "every corpus needs a floor"
+    for cid, rec in d["rules"].items():
+        for log, cell in rec["per_log"].items():
+            rate = cell["capability_floor_rate"]
+            assert isinstance(rate, float) and 0.0 <= rate <= 1.0, (cid, log)
+            assert isinstance(cell["capability_limited"], bool), (cid, log)
+            assert cell["capability_limited"] == (rate < 0.5), (cid, log)
+            assert rate == d["capability_floor_by_log"][log], (cid, log)
+
+
+def test_capability_floor_marker_test_is_deterministic(tmp_path):
+    mod = _load_teachability_module()
+    mk = mod.capability_markers()
+    assert mod.capability_floor(["Hien huet datt Buch vum Mann gelies."], mk) == 1.0
+    # two English closed-class words must not count as Luxembourgish
+    assert mod.capability_floor(["the book of the man"], mk) == 0.0
+    # one marker is not enough: a lone article is not evidence of the target language
+    assert mod.capability_floor(["the book net man"], mk) == 0.0
+    assert mod.capability_floor([], mk) == 0.0
+    # usable_rows: a log whose last line has no newline is still being written -> skip it whole;
+    # a corrupt line is NOT skipped silently, because scoring half a corpus looks like a result.
+    good = tmp_path / "good.jsonl"
+    good.write_text('{"prompt_id": "a", "src": "s", "hyp": "h"}\n', "utf-8")
+    assert len(mod.usable_rows(good)) == 1
+    partial = tmp_path / "partial.jsonl"
+    partial.write_text('{"prompt_id": "a", "src": "s", "hyp": "h"}\n{"prompt_id": "b", "sr', "utf-8")
+    assert mod.usable_rows(partial) == []
+    broken = tmp_path / "broken.jsonl"
+    broken.write_text('not json at all\n', "utf-8")
+    import json as _json
+
+    import pytest as _pytest
+
+    with _pytest.raises(_json.JSONDecodeError):
+        mod.usable_rows(broken)
+
+
+def test_external_tagger_ceiling_reports_coverage_next_to_the_agreement_it_costs():
+    """The independent-instrument probe: coverage must never be quoted without the held-out
+    agreement that the extra 'finite' recognitions buy, because a proxy tagger inflates coverage by
+    mislabelling target-language forms."""
+    art = Path(__file__).resolve().parents[1] / "artifacts" / "audit" / "pos_tagger_ceiling.json"
+    assert art.exists(), "run scripts/pos_tagger_ceiling.py"
+    d = json.loads(art.read_text("utf-8"))
+    assert d["coverage_all"]["n"] == d["coverage_fit"]["n"] + d["coverage_heldout"]["n"]
+    structural = ("S2_subord_verb_final", "S3_neg_after_finite", "S4_v1_only_if_question")
+    for c in structural:
+        b, af = d["heldout_before"][c], d["heldout_after"][c]
+        assert b["n"] > 0 and af["n"] > 0, c
+        assert d["agreement_delta"][c] == round(af["agree"] - b["agree"], 4), c
+    # coverage WAS bought (blind 0.296 -> 0.007) and the verdict is only honest because the
+    # simultaneous agreement collapse is reported next to it
+    assert d["blind_rate_after"] < d["blind_rate_before"]
+    assert min(d["agreement_delta"].values()) < -0.05
+    assert d["verdict"] == "no_gain_ceiling_is_not_a_lexicon_artifact"
+    # an independent strict-finite reading on the closest proxy sees ~ the same coverage as POS-lite
+    assert abs(d["coverage_heldout"]["tagger_strict_finite"] - d["coverage_heldout"]["poslite_finite"]) < 0.05
+    audit = d["disagreement_audit"]["classes"]
+    assert audit["tagger_called_a_closed_class_word_a_verb"] > 0, "proxy error must be counted"
+    assert d["instrument_identity"].startswith("poslite_verb_lexicon.json")
 
 
 def test_movement_operator_leaves_punctuation_and_words_intact():

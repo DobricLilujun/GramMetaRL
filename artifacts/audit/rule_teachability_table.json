@@ -7,18 +7,22 @@
     "artifacts/p1/rollouts_gemma3_12b_cue6.jsonl",
     "artifacts/p1/rollouts_gemma3_12b_shortlist.jsonl",
     "artifacts/p1/rollouts_gemma3_12b_strat.jsonl",
+    "artifacts/p1/rollouts_gemma3_latest_breadth80.jsonl",
     "artifacts/p1/rollouts_localbase_breadth80.jsonl",
-    "artifacts/p1/rollouts_localsft_breadth80.jsonl"
+    "artifacts/p1/rollouts_localsft_breadth80.jsonl",
+    "artifacts/p1/rollouts_qwen2.5-3b-16k_latest_breadth80.jsonl"
   ],
-  "n_logs": 9,
+  "n_logs": 11,
   "logs_by_stratum": {
     "card_independent": [
       "rollouts_gemma3_12b.jsonl",
       "rollouts_gemma3_12b_breadth.jsonl",
       "rollouts_gemma3_12b_breadth3.jsonl",
       "rollouts_gemma3_12b_condv3.jsonl",
+      "rollouts_gemma3_latest_breadth80.jsonl",
       "rollouts_localbase_breadth80.jsonl",
-      "rollouts_localsft_breadth80.jsonl"
+      "rollouts_localsft_breadth80.jsonl",
+      "rollouts_qwen2.5-3b-16k_latest_breadth80.jsonl"
     ],
     "cue_targeted": [
       "rollouts_gemma3_12b_cue6.jsonl",
@@ -27,36 +31,182 @@
     ]
   },
   "lexicon": "poslite_verb_lexicon.json:D_negbacked:32",
+  "capability_markers": [
+    "all",
+    "allen",
+    "alles",
+    "ass",
+    "att",
+    "bannescht",
+    "baussen",
+    "bescht",
+    "besser",
+    "dat",
+    "datt",
+    "dech",
+    "deinen",
+    "deng",
+    "dengem",
+    "denger",
+    "dich",
+    "dir",
+    "duerch",
+    "däi",
+    "däin",
+    "déi",
+    "ech",
+    "een",
+    "eenem",
+    "eenen",
+    "eis",
+    "eisem",
+    "eisen",
+    "eiser",
+    "eit",
+    "ench",
+    "eng",
+    "engem",
+    "engen",
+    "enger",
+    "enguer",
+    "eppes",
+    "etch",
+    "falls",
+    "fir",
+    "fir datt",
+    "ganz",
+    "ganzen",
+    "gouf",
+    "géint",
+    "gëtt",
+    "hanner",
+    "hat",
+    "hie",
+    "hien",
+    "him",
+    "hir",
+    "hirem",
+    "hiren",
+    "hirer",
+    "huet",
+    "hunn",
+    "här",
+    "hären",
+    "isen",
+    "iwwer",
+    "keen",
+    "keng",
+    "keyen",
+    "laanscht",
+    "langet",
+    "laut",
+    "mankt",
+    "manner",
+    "mat",
+    "mech",
+    "meinen",
+    "meng",
+    "mengem",
+    "menger",
+    "minst",
+    "mäi",
+    "mäin",
+    "méi",
+    "méischt",
+    "méiste",
+    "méng",
+    "nam",
+    "neemol",
+    "net",
+    "nia",
+    "niumol",
+    "nodeems",
+    "nodem",
+    "näischt",
+    "obschonn",
+    "ons",
+    "onsch",
+    "onser",
+    "sech",
+    "sen",
+    "seng",
+    "sengem",
+    "senger",
+    "sinn",
+    "soulaang",
+    "säi",
+    "säin",
+    "tëscht",
+    "unsem",
+    "unsen",
+    "virun",
+    "vun",
+    "war",
+    "waren",
+    "wat",
+    "well",
+    "wellt",
+    "wien",
+    "wieren",
+    "wou",
+    "wäert",
+    "wärend",
+    "wéi",
+    "wéini",
+    "äre",
+    "ärem",
+    "ären",
+    "ärer",
+    "éier",
+    "éierem",
+    "éieren",
+    "éierer",
+    "ënner"
+  ],
+  "capability_floor_definition": "share of hypotheses with >=2 Luxembourgish closed-class markers (DET/POSS/ADP/CONJ_SUB/NEG minus French-English homographs); capability_limited means rate < 0.5, i.e. the corpus cannot ground any zero rate",
+  "capability_floor_by_log": {
+    "rollouts_gemma3_12b.jsonl": 0.9028,
+    "rollouts_gemma3_12b_breadth.jsonl": 0.7643,
+    "rollouts_gemma3_12b_breadth3.jsonl": 0.6917,
+    "rollouts_gemma3_12b_condv3.jsonl": 0.9583,
+    "rollouts_gemma3_12b_cue6.jsonl": 0.882,
+    "rollouts_gemma3_12b_shortlist.jsonl": 0.906,
+    "rollouts_gemma3_12b_strat.jsonl": 0.9365,
+    "rollouts_gemma3_latest_breadth80.jsonl": 0.6917,
+    "rollouts_localbase_breadth80.jsonl": 0.7458,
+    "rollouts_localsft_breadth80.jsonl": 0.7375,
+    "rollouts_qwen2.5-3b-16k_latest_breadth80.jsonl": 0.1042
+  },
   "rules": {
     "LB_9789dfb15623": {
       "per_stratum": {
         "card_independent": {
           "policy": {
-            "violated": 8,
-            "governed": 56,
-            "rate": 0.1429,
+            "violated": 17,
+            "governed": 68,
+            "rate": 0.25,
             "ci95": [
-              0.0742,
-              0.2574
+              0.1623,
+              0.3644
             ]
           },
           "reference": {
-            "violated": 5,
-            "governed": 22,
-            "rate": 0.2273,
+            "violated": 7,
+            "governed": 26,
+            "rate": 0.2692,
             "ci95": [
-              0.1012,
-              0.4344
+              0.137,
+              0.4608
             ]
           },
-          "gap": -0.0844,
-          "fisher_p_prompt_level": 0.6817,
+          "gap": -0.0192,
+          "fisher_p_prompt_level": 0.427,
           "prompts_with_violation": {
-            "policy": 5,
+            "policy": 6,
             "reference": 3,
             "total": 15
           },
-          "verdict": "weak anti-differential"
+          "verdict": "no differential (nothing to teach)"
         },
         "cue_targeted": {
           "policy": {
@@ -89,27 +239,27 @@
       },
       "combined": {
         "policy": {
-          "violated": 48,
-          "governed": 197,
-          "rate": 0.2437,
+          "violated": 57,
+          "governed": 209,
+          "rate": 0.2727,
           "ci95": [
-            0.189,
-            0.3081
+            0.2169,
+            0.3368
           ]
         },
         "reference": {
-          "violated": 9,
-          "governed": 49,
-          "rate": 0.1837,
+          "violated": 11,
+          "governed": 53,
+          "rate": 0.2075,
           "ci95": [
-            0.0998,
-            0.3136
+            0.12,
+            0.3346
           ]
         },
-        "gap": 0.06,
-        "fisher_p_prompt_level": 0.0288,
+        "gap": 0.0652,
+        "fisher_p_prompt_level": 0.0143,
         "prompts_with_violation": {
-          "policy": 16,
+          "policy": 17,
           "reference": 7,
           "total": 28
         },
@@ -117,35 +267,37 @@
       },
       "headline": {
         "policy": {
-          "violated": 8,
-          "governed": 56,
-          "rate": 0.1429,
+          "violated": 17,
+          "governed": 68,
+          "rate": 0.25,
           "ci95": [
-            0.0742,
-            0.2574
+            0.1623,
+            0.3644
           ]
         },
         "reference": {
-          "violated": 5,
-          "governed": 22,
-          "rate": 0.2273,
+          "violated": 7,
+          "governed": 26,
+          "rate": 0.2692,
           "ci95": [
-            0.1012,
-            0.4344
+            0.137,
+            0.4608
           ]
         },
-        "gap": -0.0844,
-        "fisher_p_prompt_level": 0.6817,
+        "gap": -0.0192,
+        "fisher_p_prompt_level": 0.427,
         "prompts_with_violation": {
-          "policy": 5,
+          "policy": 6,
           "reference": 3,
           "total": 15
         },
-        "verdict": "weak anti-differential"
+        "verdict": "no differential (nothing to teach)"
       },
       "per_log": {
         "rollouts_gemma3_12b.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.9028,
+          "capability_limited": false,
           "policy": [
             3,
             24
@@ -157,6 +309,8 @@
         },
         "rollouts_gemma3_12b_breadth.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7643,
+          "capability_limited": false,
           "policy": [
             2,
             5
@@ -168,6 +322,8 @@
         },
         "rollouts_gemma3_12b_breadth3.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.6917,
+          "capability_limited": false,
           "policy": [
             2,
             6
@@ -179,6 +335,8 @@
         },
         "rollouts_gemma3_12b_condv3.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.9583,
+          "capability_limited": false,
           "policy": [
             0,
             9
@@ -190,6 +348,8 @@
         },
         "rollouts_gemma3_12b_cue6.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.882,
+          "capability_limited": false,
           "policy": [
             15,
             48
@@ -201,6 +361,8 @@
         },
         "rollouts_gemma3_12b_shortlist.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.906,
+          "capability_limited": false,
           "policy": [
             25,
             72
@@ -212,6 +374,8 @@
         },
         "rollouts_gemma3_12b_strat.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.9365,
+          "capability_limited": false,
           "policy": [
             0,
             21
@@ -221,8 +385,23 @@
             7
           ]
         },
+        "rollouts_gemma3_latest_breadth80.jsonl": {
+          "stratum": "card_independent",
+          "capability_floor_rate": 0.6917,
+          "capability_limited": false,
+          "policy": [
+            3,
+            6
+          ],
+          "reference": [
+            1,
+            2
+          ]
+        },
         "rollouts_localbase_breadth80.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7458,
+          "capability_limited": false,
           "policy": [
             1,
             6
@@ -234,8 +413,23 @@
         },
         "rollouts_localsft_breadth80.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7375,
+          "capability_limited": false,
           "policy": [
             0,
+            6
+          ],
+          "reference": [
+            1,
+            2
+          ]
+        },
+        "rollouts_qwen2.5-3b-16k_latest_breadth80.jsonl": {
+          "stratum": "card_independent",
+          "capability_floor_rate": 0.1042,
+          "capability_limited": true,
+          "policy": [
+            6,
             6
           ],
           "reference": [
@@ -249,31 +443,31 @@
       "per_stratum": {
         "card_independent": {
           "policy": {
-            "violated": 87,
-            "governed": 290,
-            "rate": 0.3,
+            "violated": 174,
+            "governed": 398,
+            "rate": 0.4372,
             "ci95": [
-              0.2502,
-              0.3551
+              0.3893,
+              0.4863
             ]
           },
           "reference": {
-            "violated": 38,
-            "governed": 126,
-            "rate": 0.3016,
+            "violated": 52,
+            "governed": 162,
+            "rate": 0.321,
             "ci95": [
-              0.2283,
-              0.3866
+              0.254,
+              0.3963
             ]
           },
-          "gap": -0.0016,
-          "fisher_p_prompt_level": 0.7143,
+          "gap": 0.1162,
+          "fisher_p_prompt_level": 0.2124,
           "prompts_with_violation": {
-            "policy": 23,
+            "policy": 28,
             "reference": 20,
             "total": 70
           },
-          "verdict": "no differential (nothing to teach)"
+          "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
         },
         "cue_targeted": {
           "policy": {
@@ -306,63 +500,65 @@
       },
       "combined": {
         "policy": {
-          "violated": 134,
-          "governed": 569,
-          "rate": 0.2355,
+          "violated": 221,
+          "governed": 677,
+          "rate": 0.3264,
           "ci95": [
-            0.2025,
-            0.2721
+            0.2922,
+            0.3627
           ]
         },
         "reference": {
-          "violated": 55,
-          "governed": 177,
-          "rate": 0.3107,
+          "violated": 69,
+          "governed": 213,
+          "rate": 0.3239,
           "ci95": [
-            0.2472,
-            0.3823
+            0.2647,
+            0.3894
           ]
         },
-        "gap": -0.0752,
-        "fisher_p_prompt_level": 0.4494,
+        "gap": 0.0025,
+        "fisher_p_prompt_level": 0.1356,
         "prompts_with_violation": {
-          "policy": 37,
+          "policy": 42,
           "reference": 31,
           "total": 95
         },
-        "verdict": "weak anti-differential"
+        "verdict": "no differential (nothing to teach)"
       },
       "headline": {
         "policy": {
-          "violated": 87,
-          "governed": 290,
-          "rate": 0.3,
+          "violated": 174,
+          "governed": 398,
+          "rate": 0.4372,
           "ci95": [
-            0.2502,
-            0.3551
+            0.3893,
+            0.4863
           ]
         },
         "reference": {
-          "violated": 38,
-          "governed": 126,
-          "rate": 0.3016,
+          "violated": 52,
+          "governed": 162,
+          "rate": 0.321,
           "ci95": [
-            0.2283,
-            0.3866
+            0.254,
+            0.3963
           ]
         },
-        "gap": -0.0016,
-        "fisher_p_prompt_level": 0.7143,
+        "gap": 0.1162,
+        "fisher_p_prompt_level": 0.2124,
         "prompts_with_violation": {
-          "policy": 23,
+          "policy": 28,
           "reference": 20,
           "total": 70
         },
-        "verdict": "no differential (nothing to teach)"
+        "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
       },
       "per_log": {
         "rollouts_gemma3_12b.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.9028,
+          "capability_limited": false,
           "policy": [
             8,
             48
@@ -374,6 +570,8 @@
         },
         "rollouts_gemma3_12b_breadth.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7643,
+          "capability_limited": false,
           "policy": [
             8,
             44
@@ -385,6 +583,8 @@
         },
         "rollouts_gemma3_12b_breadth3.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.6917,
+          "capability_limited": false,
           "policy": [
             26,
             54
@@ -396,6 +596,8 @@
         },
         "rollouts_gemma3_12b_condv3.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.9583,
+          "capability_limited": false,
           "policy": [
             4,
             36
@@ -407,6 +609,8 @@
         },
         "rollouts_gemma3_12b_cue6.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.882,
+          "capability_limited": false,
           "policy": [
             30,
             168
@@ -418,6 +622,8 @@
         },
         "rollouts_gemma3_12b_shortlist.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.906,
+          "capability_limited": false,
           "policy": [
             15,
             84
@@ -429,6 +635,8 @@
         },
         "rollouts_gemma3_12b_strat.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.9365,
+          "capability_limited": false,
           "policy": [
             2,
             27
@@ -438,8 +646,23 @@
             9
           ]
         },
+        "rollouts_gemma3_latest_breadth80.jsonl": {
+          "stratum": "card_independent",
+          "capability_floor_rate": 0.6917,
+          "capability_limited": false,
+          "policy": [
+            33,
+            54
+          ],
+          "reference": [
+            7,
+            18
+          ]
+        },
         "rollouts_localbase_breadth80.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7458,
+          "capability_limited": false,
           "policy": [
             21,
             54
@@ -451,8 +674,23 @@
         },
         "rollouts_localsft_breadth80.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7375,
+          "capability_limited": false,
           "policy": [
             20,
+            54
+          ],
+          "reference": [
+            7,
+            18
+          ]
+        },
+        "rollouts_qwen2.5-3b-16k_latest_breadth80.jsonl": {
+          "stratum": "card_independent",
+          "capability_floor_rate": 0.1042,
+          "capability_limited": true,
+          "policy": [
+            54,
             54
           ],
           "reference": [
@@ -466,31 +704,31 @@
       "per_stratum": {
         "card_independent": {
           "policy": {
-            "violated": 1,
-            "governed": 50,
-            "rate": 0.02,
+            "violated": 11,
+            "governed": 68,
+            "rate": 0.1618,
             "ci95": [
-              0.0035,
-              0.105
+              0.0928,
+              0.2669
             ]
           },
           "reference": {
             "violated": 1,
-            "governed": 22,
-            "rate": 0.0455,
+            "governed": 28,
+            "rate": 0.0357,
             "ci95": [
-              0.0081,
-              0.218
+              0.0063,
+              0.1771
             ]
           },
-          "gap": -0.0255,
-          "fisher_p_prompt_level": 1.0,
+          "gap": 0.1261,
+          "fisher_p_prompt_level": 0.3217,
           "prompts_with_violation": {
-            "policy": 1,
+            "policy": 4,
             "reference": 1,
             "total": 13
           },
-          "verdict": "weak anti-differential"
+          "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
         },
         "cue_targeted": {
           "policy": {
@@ -523,63 +761,65 @@
       },
       "combined": {
         "policy": {
-          "violated": 13,
-          "governed": 218,
-          "rate": 0.0596,
+          "violated": 23,
+          "governed": 236,
+          "rate": 0.0975,
           "ci95": [
-            0.0352,
-            0.0993
+            0.0658,
+            0.142
           ]
         },
         "reference": {
           "violated": 5,
-          "governed": 53,
-          "rate": 0.0943,
+          "governed": 59,
+          "rate": 0.0847,
           "ci95": [
-            0.041,
-            0.2025
+            0.0367,
+            0.1835
           ]
         },
-        "gap": -0.0347,
-        "fisher_p_prompt_level": 1.0,
+        "gap": 0.0127,
+        "fisher_p_prompt_level": 0.3578,
         "prompts_with_violation": {
-          "policy": 6,
+          "policy": 9,
           "reference": 5,
           "total": 29
         },
-        "verdict": "weak anti-differential"
+        "verdict": "no differential (nothing to teach)"
       },
       "headline": {
         "policy": {
-          "violated": 1,
-          "governed": 50,
-          "rate": 0.02,
+          "violated": 11,
+          "governed": 68,
+          "rate": 0.1618,
           "ci95": [
-            0.0035,
-            0.105
+            0.0928,
+            0.2669
           ]
         },
         "reference": {
           "violated": 1,
-          "governed": 22,
-          "rate": 0.0455,
+          "governed": 28,
+          "rate": 0.0357,
           "ci95": [
-            0.0081,
-            0.218
+            0.0063,
+            0.1771
           ]
         },
-        "gap": -0.0255,
-        "fisher_p_prompt_level": 1.0,
+        "gap": 0.1261,
+        "fisher_p_prompt_level": 0.3217,
         "prompts_with_violation": {
-          "policy": 1,
+          "policy": 4,
           "reference": 1,
           "total": 13
         },
-        "verdict": "weak anti-differential"
+        "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
       },
       "per_log": {
         "rollouts_gemma3_12b.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.9028,
+          "capability_limited": false,
           "policy": [
             0,
             3
@@ -591,6 +831,8 @@
         },
         "rollouts_gemma3_12b_breadth.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7643,
+          "capability_limited": false,
           "policy": [
             1,
             8
@@ -602,6 +844,8 @@
         },
         "rollouts_gemma3_12b_breadth3.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.6917,
+          "capability_limited": false,
           "policy": [
             0,
             9
@@ -613,6 +857,8 @@
         },
         "rollouts_gemma3_12b_condv3.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.9583,
+          "capability_limited": false,
           "policy": [
             0,
             12
@@ -624,6 +870,8 @@
         },
         "rollouts_gemma3_12b_cue6.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.882,
+          "capability_limited": false,
           "policy": [
             4,
             114
@@ -635,6 +883,8 @@
         },
         "rollouts_gemma3_12b_shortlist.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.906,
+          "capability_limited": false,
           "policy": [
             7,
             36
@@ -646,6 +896,8 @@
         },
         "rollouts_gemma3_12b_strat.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.9365,
+          "capability_limited": false,
           "policy": [
             1,
             18
@@ -655,8 +907,23 @@
             6
           ]
         },
+        "rollouts_gemma3_latest_breadth80.jsonl": {
+          "stratum": "card_independent",
+          "capability_floor_rate": 0.6917,
+          "capability_limited": false,
+          "policy": [
+            3,
+            9
+          ],
+          "reference": [
+            0,
+            3
+          ]
+        },
         "rollouts_localbase_breadth80.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7458,
+          "capability_limited": false,
           "policy": [
             0,
             9
@@ -668,8 +935,23 @@
         },
         "rollouts_localsft_breadth80.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7375,
+          "capability_limited": false,
           "policy": [
             0,
+            9
+          ],
+          "reference": [
+            0,
+            3
+          ]
+        },
+        "rollouts_qwen2.5-3b-16k_latest_breadth80.jsonl": {
+          "stratum": "card_independent",
+          "capability_floor_rate": 0.1042,
+          "capability_limited": true,
+          "policy": [
+            7,
             9
           ],
           "reference": [
@@ -683,27 +965,27 @@
       "per_stratum": {
         "card_independent": {
           "policy": {
-            "violated": 8,
-            "governed": 23,
-            "rate": 0.3478,
+            "violated": 13,
+            "governed": 29,
+            "rate": 0.4483,
             "ci95": [
-              0.1881,
-              0.5511
+              0.2841,
+              0.6245
             ]
           },
           "reference": {
             "violated": 1,
-            "governed": 11,
-            "rate": 0.0909,
+            "governed": 13,
+            "rate": 0.0769,
             "ci95": [
-              0.0162,
-              0.3774
+              0.0137,
+              0.3331
             ]
           },
-          "gap": 0.2569,
-          "fisher_p_prompt_level": 0.2821,
+          "gap": 0.3714,
+          "fisher_p_prompt_level": 0.1189,
           "prompts_with_violation": {
-            "policy": 4,
+            "policy": 5,
             "reference": 1,
             "total": 8
           },
@@ -740,27 +1022,27 @@
       },
       "combined": {
         "policy": {
-          "violated": 93,
-          "governed": 185,
-          "rate": 0.5027,
+          "violated": 98,
+          "governed": 191,
+          "rate": 0.5131,
           "ci95": [
-            0.4313,
-            0.574
+            0.4426,
+            0.583
           ]
         },
         "reference": {
           "violated": 7,
-          "governed": 41,
-          "rate": 0.1707,
+          "governed": 43,
+          "rate": 0.1628,
           "ci95": [
-            0.0853,
-            0.3126
+            0.0812,
+            0.2997
           ]
         },
-        "gap": 0.332,
-        "fisher_p_prompt_level": 0.1001,
+        "gap": 0.3503,
+        "fisher_p_prompt_level": 0.0516,
         "prompts_with_violation": {
-          "policy": 10,
+          "policy": 11,
           "reference": 4,
           "total": 21
         },
@@ -768,27 +1050,27 @@
       },
       "headline": {
         "policy": {
-          "violated": 8,
-          "governed": 23,
-          "rate": 0.3478,
+          "violated": 13,
+          "governed": 29,
+          "rate": 0.4483,
           "ci95": [
-            0.1881,
-            0.5511
+            0.2841,
+            0.6245
           ]
         },
         "reference": {
           "violated": 1,
-          "governed": 11,
-          "rate": 0.0909,
+          "governed": 13,
+          "rate": 0.0769,
           "ci95": [
-            0.0162,
-            0.3774
+            0.0137,
+            0.3331
           ]
         },
-        "gap": 0.2569,
-        "fisher_p_prompt_level": 0.2821,
+        "gap": 0.3714,
+        "fisher_p_prompt_level": 0.1189,
         "prompts_with_violation": {
-          "policy": 4,
+          "policy": 5,
           "reference": 1,
           "total": 8
         },
@@ -797,6 +1079,8 @@
       "per_log": {
         "rollouts_gemma3_12b.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.9028,
+          "capability_limited": false,
           "policy": [
             4,
             6
@@ -808,6 +1092,8 @@
         },
         "rollouts_gemma3_12b_breadth.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7643,
+          "capability_limited": false,
           "policy": [
             2,
             5
@@ -819,6 +1105,8 @@
         },
         "rollouts_gemma3_12b_breadth3.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.6917,
+          "capability_limited": false,
           "policy": [
             0,
             3
@@ -830,6 +1118,8 @@
         },
         "rollouts_gemma3_12b_condv3.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.9583,
+          "capability_limited": false,
           "policy": [
             2,
             3
@@ -841,6 +1131,8 @@
         },
         "rollouts_gemma3_12b_cue6.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.882,
+          "capability_limited": false,
           "policy": [
             29,
             48
@@ -852,6 +1144,8 @@
         },
         "rollouts_gemma3_12b_shortlist.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.906,
+          "capability_limited": false,
           "policy": [
             45,
             96
@@ -863,6 +1157,8 @@
         },
         "rollouts_gemma3_12b_strat.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.9365,
+          "capability_limited": false,
           "policy": [
             11,
             18
@@ -872,8 +1168,23 @@
             6
           ]
         },
+        "rollouts_gemma3_latest_breadth80.jsonl": {
+          "stratum": "card_independent",
+          "capability_floor_rate": 0.6917,
+          "capability_limited": false,
+          "policy": [
+            2,
+            3
+          ],
+          "reference": [
+            0,
+            1
+          ]
+        },
         "rollouts_localbase_breadth80.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7458,
+          "capability_limited": false,
           "policy": [
             0,
             3
@@ -885,8 +1196,23 @@
         },
         "rollouts_localsft_breadth80.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7375,
+          "capability_limited": false,
           "policy": [
             0,
+            3
+          ],
+          "reference": [
+            0,
+            1
+          ]
+        },
+        "rollouts_qwen2.5-3b-16k_latest_breadth80.jsonl": {
+          "stratum": "card_independent",
+          "capability_floor_rate": 0.1042,
+          "capability_limited": true,
+          "policy": [
+            3,
             3
           ],
           "reference": [
@@ -900,31 +1226,31 @@
       "per_stratum": {
         "card_independent": {
           "policy": {
-            "violated": 2,
-            "governed": 13,
-            "rate": 0.1538,
+            "violated": 8,
+            "governed": 19,
+            "rate": 0.4211,
             "ci95": [
-              0.0433,
-              0.4224
+              0.2314,
+              0.6372
             ]
           },
           "reference": {
             "violated": 1,
-            "governed": 7,
-            "rate": 0.1429,
+            "governed": 9,
+            "rate": 0.1111,
             "ci95": [
-              0.0257,
-              0.5131
+              0.0199,
+              0.435
             ]
           },
-          "gap": 0.011,
+          "gap": 0.3099,
           "fisher_p_prompt_level": 1.0,
           "prompts_with_violation": {
             "policy": 2,
             "reference": 1,
             "total": 5
           },
-          "verdict": "no differential (nothing to teach)"
+          "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
         },
         "cue_targeted": {
           "policy": {
@@ -957,63 +1283,65 @@
       },
       "combined": {
         "policy": {
-          "violated": 28,
-          "governed": 115,
-          "rate": 0.2435,
+          "violated": 34,
+          "governed": 121,
+          "rate": 0.281,
           "ci95": [
-            0.1742,
-            0.3294
+            0.2086,
+            0.3669
           ]
         },
         "reference": {
           "violated": 8,
-          "governed": 27,
-          "rate": 0.2963,
+          "governed": 29,
+          "rate": 0.2759,
           "ci95": [
-            0.1585,
-            0.4848
+            0.147,
+            0.4572
           ]
         },
-        "gap": -0.0528,
+        "gap": 0.0051,
         "fisher_p_prompt_level": 1.0,
         "prompts_with_violation": {
           "policy": 6,
           "reference": 5,
           "total": 15
         },
-        "verdict": "weak anti-differential"
+        "verdict": "no differential (nothing to teach)"
       },
       "headline": {
         "policy": {
-          "violated": 2,
-          "governed": 13,
-          "rate": 0.1538,
+          "violated": 8,
+          "governed": 19,
+          "rate": 0.4211,
           "ci95": [
-            0.0433,
-            0.4224
+            0.2314,
+            0.6372
           ]
         },
         "reference": {
           "violated": 1,
-          "governed": 7,
-          "rate": 0.1429,
+          "governed": 9,
+          "rate": 0.1111,
           "ci95": [
-            0.0257,
-            0.5131
+            0.0199,
+            0.435
           ]
         },
-        "gap": 0.011,
+        "gap": 0.3099,
         "fisher_p_prompt_level": 1.0,
         "prompts_with_violation": {
           "policy": 2,
           "reference": 1,
           "total": 5
         },
-        "verdict": "no differential (nothing to teach)"
+        "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
       },
       "per_log": {
         "rollouts_gemma3_12b.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.9028,
+          "capability_limited": false,
           "policy": [
             0,
             0
@@ -1025,6 +1353,8 @@
         },
         "rollouts_gemma3_12b_breadth.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7643,
+          "capability_limited": false,
           "policy": [
             1,
             4
@@ -1036,6 +1366,8 @@
         },
         "rollouts_gemma3_12b_breadth3.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.6917,
+          "capability_limited": false,
           "policy": [
             1,
             3
@@ -1047,6 +1379,8 @@
         },
         "rollouts_gemma3_12b_condv3.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.9583,
+          "capability_limited": false,
           "policy": [
             0,
             0
@@ -1058,6 +1392,8 @@
         },
         "rollouts_gemma3_12b_cue6.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.882,
+          "capability_limited": false,
           "policy": [
             15,
             60
@@ -1069,6 +1405,8 @@
         },
         "rollouts_gemma3_12b_shortlist.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.906,
+          "capability_limited": false,
           "policy": [
             4,
             24
@@ -1080,6 +1418,8 @@
         },
         "rollouts_gemma3_12b_strat.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.9365,
+          "capability_limited": false,
           "policy": [
             7,
             18
@@ -1089,8 +1429,23 @@
             6
           ]
         },
+        "rollouts_gemma3_latest_breadth80.jsonl": {
+          "stratum": "card_independent",
+          "capability_floor_rate": 0.6917,
+          "capability_limited": false,
+          "policy": [
+            3,
+            3
+          ],
+          "reference": [
+            0,
+            1
+          ]
+        },
         "rollouts_localbase_breadth80.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7458,
+          "capability_limited": false,
           "policy": [
             0,
             3
@@ -1102,8 +1457,23 @@
         },
         "rollouts_localsft_breadth80.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7375,
+          "capability_limited": false,
           "policy": [
             0,
+            3
+          ],
+          "reference": [
+            0,
+            1
+          ]
+        },
+        "rollouts_qwen2.5-3b-16k_latest_breadth80.jsonl": {
+          "stratum": "card_independent",
+          "capability_floor_rate": 0.1042,
+          "capability_limited": true,
+          "policy": [
+            3,
             3
           ],
           "reference": [
@@ -1117,27 +1487,27 @@
       "per_stratum": {
         "card_independent": {
           "policy": {
-            "violated": 1,
-            "governed": 66,
-            "rate": 0.0152,
+            "violated": 13,
+            "governed": 96,
+            "rate": 0.1354,
             "ci95": [
-              0.0027,
-              0.081
+              0.0809,
+              0.218
             ]
           },
           "reference": {
-            "violated": 7,
-            "governed": 26,
-            "rate": 0.2692,
+            "violated": 11,
+            "governed": 36,
+            "rate": 0.3056,
             "ci95": [
-              0.137,
-              0.4608
+              0.18,
+              0.4686
             ]
           },
-          "gap": -0.2541,
-          "fisher_p_prompt_level": 0.5977,
+          "gap": -0.1701,
+          "fisher_p_prompt_level": 0.427,
           "prompts_with_violation": {
-            "policy": 1,
+            "policy": 6,
             "reference": 3,
             "total": 15
           },
@@ -1174,27 +1544,27 @@
       },
       "combined": {
         "policy": {
-          "violated": 4,
-          "governed": 270,
-          "rate": 0.0148,
+          "violated": 16,
+          "governed": 300,
+          "rate": 0.0533,
           "ci95": [
-            0.0058,
-            0.0375
+            0.0331,
+            0.0849
           ]
         },
         "reference": {
-          "violated": 12,
-          "governed": 65,
-          "rate": 0.1846,
+          "violated": 16,
+          "governed": 75,
+          "rate": 0.2133,
           "ci95": [
-            0.1089,
-            0.2955
+            0.1358,
+            0.3188
           ]
         },
-        "gap": -0.1698,
-        "fisher_p_prompt_level": 0.479,
+        "gap": -0.16,
+        "fisher_p_prompt_level": 0.7676,
         "prompts_with_violation": {
-          "policy": 3,
+          "policy": 8,
           "reference": 6,
           "total": 37
         },
@@ -1202,27 +1572,27 @@
       },
       "headline": {
         "policy": {
-          "violated": 1,
-          "governed": 66,
-          "rate": 0.0152,
+          "violated": 13,
+          "governed": 96,
+          "rate": 0.1354,
           "ci95": [
-            0.0027,
-            0.081
+            0.0809,
+            0.218
           ]
         },
         "reference": {
-          "violated": 7,
-          "governed": 26,
-          "rate": 0.2692,
+          "violated": 11,
+          "governed": 36,
+          "rate": 0.3056,
           "ci95": [
-            0.137,
-            0.4608
+            0.18,
+            0.4686
           ]
         },
-        "gap": -0.2541,
-        "fisher_p_prompt_level": 0.5977,
+        "gap": -0.1701,
+        "fisher_p_prompt_level": 0.427,
         "prompts_with_violation": {
-          "policy": 1,
+          "policy": 6,
           "reference": 3,
           "total": 15
         },
@@ -1231,6 +1601,8 @@
       "per_log": {
         "rollouts_gemma3_12b.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.9028,
+          "capability_limited": false,
           "policy": [
             0,
             3
@@ -1242,6 +1614,8 @@
         },
         "rollouts_gemma3_12b_breadth.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7643,
+          "capability_limited": false,
           "policy": [
             1,
             6
@@ -1253,6 +1627,8 @@
         },
         "rollouts_gemma3_12b_breadth3.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.6917,
+          "capability_limited": false,
           "policy": [
             0,
             15
@@ -1264,6 +1640,8 @@
         },
         "rollouts_gemma3_12b_condv3.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.9583,
+          "capability_limited": false,
           "policy": [
             0,
             12
@@ -1275,6 +1653,8 @@
         },
         "rollouts_gemma3_12b_cue6.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.882,
+          "capability_limited": false,
           "policy": [
             3,
             138
@@ -1286,6 +1666,8 @@
         },
         "rollouts_gemma3_12b_shortlist.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.906,
+          "capability_limited": false,
           "policy": [
             0,
             36
@@ -1297,6 +1679,8 @@
         },
         "rollouts_gemma3_12b_strat.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.9365,
+          "capability_limited": false,
           "policy": [
             0,
             30
@@ -1306,8 +1690,23 @@
             10
           ]
         },
+        "rollouts_gemma3_latest_breadth80.jsonl": {
+          "stratum": "card_independent",
+          "capability_floor_rate": 0.6917,
+          "capability_limited": false,
+          "policy": [
+            0,
+            15
+          ],
+          "reference": [
+            2,
+            5
+          ]
+        },
         "rollouts_localbase_breadth80.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7458,
+          "capability_limited": false,
           "policy": [
             0,
             15
@@ -1319,8 +1718,23 @@
         },
         "rollouts_localsft_breadth80.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7375,
+          "capability_limited": false,
           "policy": [
             0,
+            15
+          ],
+          "reference": [
+            2,
+            5
+          ]
+        },
+        "rollouts_qwen2.5-3b-16k_latest_breadth80.jsonl": {
+          "stratum": "card_independent",
+          "capability_floor_rate": 0.1042,
+          "capability_limited": true,
+          "policy": [
+            12,
             15
           ],
           "reference": [
@@ -1334,31 +1748,31 @@
       "per_stratum": {
         "card_independent": {
           "policy": {
-            "violated": 1,
-            "governed": 29,
-            "rate": 0.0345,
+            "violated": 7,
+            "governed": 35,
+            "rate": 0.2,
             "ci95": [
-              0.0061,
-              0.1718
+              0.1004,
+              0.3589
             ]
           },
           "reference": {
             "violated": 1,
-            "governed": 13,
-            "rate": 0.0769,
+            "governed": 15,
+            "rate": 0.0667,
             "ci95": [
-              0.0137,
-              0.3331
+              0.0119,
+              0.2982
             ]
           },
-          "gap": -0.0424,
+          "gap": 0.1333,
           "fisher_p_prompt_level": 1.0,
           "prompts_with_violation": {
-            "policy": 1,
+            "policy": 2,
             "reference": 1,
             "total": 9
           },
-          "verdict": "weak anti-differential"
+          "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
         },
         "cue_targeted": {
           "policy": {
@@ -1391,27 +1805,27 @@
       },
       "combined": {
         "policy": {
-          "violated": 33,
-          "governed": 203,
-          "rate": 0.1626,
+          "violated": 39,
+          "governed": 209,
+          "rate": 0.1866,
           "ci95": [
-            0.1182,
-            0.2195
+            0.1396,
+            0.2449
           ]
         },
         "reference": {
           "violated": 10,
-          "governed": 45,
-          "rate": 0.2222,
+          "governed": 47,
+          "rate": 0.2128,
           "ci95": [
-            0.1254,
-            0.3627
+            0.1199,
+            0.349
           ]
         },
-        "gap": -0.0597,
-        "fisher_p_prompt_level": 1.0,
+        "gap": -0.0262,
+        "fisher_p_prompt_level": 0.7601,
         "prompts_with_violation": {
-          "policy": 8,
+          "policy": 9,
           "reference": 7,
           "total": 24
         },
@@ -1419,35 +1833,37 @@
       },
       "headline": {
         "policy": {
-          "violated": 1,
-          "governed": 29,
-          "rate": 0.0345,
+          "violated": 7,
+          "governed": 35,
+          "rate": 0.2,
           "ci95": [
-            0.0061,
-            0.1718
+            0.1004,
+            0.3589
           ]
         },
         "reference": {
           "violated": 1,
-          "governed": 13,
-          "rate": 0.0769,
+          "governed": 15,
+          "rate": 0.0667,
           "ci95": [
-            0.0137,
-            0.3331
+            0.0119,
+            0.2982
           ]
         },
-        "gap": -0.0424,
+        "gap": 0.1333,
         "fisher_p_prompt_level": 1.0,
         "prompts_with_violation": {
-          "policy": 1,
+          "policy": 2,
           "reference": 1,
           "total": 9
         },
-        "verdict": "weak anti-differential"
+        "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
       },
       "per_log": {
         "rollouts_gemma3_12b.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.9028,
+          "capability_limited": false,
           "policy": [
             0,
             6
@@ -1459,6 +1875,8 @@
         },
         "rollouts_gemma3_12b_breadth.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7643,
+          "capability_limited": false,
           "policy": [
             1,
             5
@@ -1470,6 +1888,8 @@
         },
         "rollouts_gemma3_12b_breadth3.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.6917,
+          "capability_limited": false,
           "policy": [
             0,
             3
@@ -1481,6 +1901,8 @@
         },
         "rollouts_gemma3_12b_condv3.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.9583,
+          "capability_limited": false,
           "policy": [
             0,
             9
@@ -1492,6 +1914,8 @@
         },
         "rollouts_gemma3_12b_cue6.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.882,
+          "capability_limited": false,
           "policy": [
             14,
             60
@@ -1503,6 +1927,8 @@
         },
         "rollouts_gemma3_12b_shortlist.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.906,
+          "capability_limited": false,
           "policy": [
             15,
             96
@@ -1514,6 +1940,8 @@
         },
         "rollouts_gemma3_12b_strat.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.9365,
+          "capability_limited": false,
           "policy": [
             3,
             18
@@ -1523,8 +1951,23 @@
             6
           ]
         },
+        "rollouts_gemma3_latest_breadth80.jsonl": {
+          "stratum": "card_independent",
+          "capability_floor_rate": 0.6917,
+          "capability_limited": false,
+          "policy": [
+            3,
+            3
+          ],
+          "reference": [
+            0,
+            1
+          ]
+        },
         "rollouts_localbase_breadth80.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7458,
+          "capability_limited": false,
           "policy": [
             0,
             3
@@ -1536,8 +1979,23 @@
         },
         "rollouts_localsft_breadth80.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7375,
+          "capability_limited": false,
           "policy": [
             0,
+            3
+          ],
+          "reference": [
+            0,
+            1
+          ]
+        },
+        "rollouts_qwen2.5-3b-16k_latest_breadth80.jsonl": {
+          "stratum": "card_independent",
+          "capability_floor_rate": 0.1042,
+          "capability_limited": true,
+          "policy": [
+            3,
             3
           ],
           "reference": [
@@ -1665,6 +2123,8 @@
       "per_log": {
         "rollouts_gemma3_12b.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.9028,
+          "capability_limited": false,
           "policy": [
             0,
             0
@@ -1676,6 +2136,8 @@
         },
         "rollouts_gemma3_12b_breadth.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7643,
+          "capability_limited": false,
           "policy": [
             0,
             3
@@ -1687,6 +2149,8 @@
         },
         "rollouts_gemma3_12b_breadth3.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.6917,
+          "capability_limited": false,
           "policy": [
             0,
             0
@@ -1698,6 +2162,8 @@
         },
         "rollouts_gemma3_12b_condv3.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.9583,
+          "capability_limited": false,
           "policy": [
             0,
             0
@@ -1709,6 +2175,8 @@
         },
         "rollouts_gemma3_12b_cue6.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.882,
+          "capability_limited": false,
           "policy": [
             12,
             36
@@ -1720,6 +2188,8 @@
         },
         "rollouts_gemma3_12b_shortlist.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.906,
+          "capability_limited": false,
           "policy": [
             0,
             0
@@ -1731,6 +2201,8 @@
         },
         "rollouts_gemma3_12b_strat.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.9365,
+          "capability_limited": false,
           "policy": [
             5,
             18
@@ -1740,8 +2212,23 @@
             6
           ]
         },
+        "rollouts_gemma3_latest_breadth80.jsonl": {
+          "stratum": "card_independent",
+          "capability_floor_rate": 0.6917,
+          "capability_limited": false,
+          "policy": [
+            0,
+            0
+          ],
+          "reference": [
+            0,
+            0
+          ]
+        },
         "rollouts_localbase_breadth80.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7458,
+          "capability_limited": false,
           "policy": [
             0,
             0
@@ -1753,6 +2240,21 @@
         },
         "rollouts_localsft_breadth80.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7375,
+          "capability_limited": false,
+          "policy": [
+            0,
+            0
+          ],
+          "reference": [
+            0,
+            0
+          ]
+        },
+        "rollouts_qwen2.5-3b-16k_latest_breadth80.jsonl": {
+          "stratum": "card_independent",
+          "capability_floor_rate": 0.1042,
+          "capability_limited": true,
           "policy": [
             0,
             0
@@ -1769,20 +2271,20 @@
         "card_independent": {
           "policy": {
             "violated": 0,
-            "governed": 707,
+            "governed": 864,
             "rate": 0.0,
             "ci95": [
               0.0,
-              0.0054
+              0.0044
             ]
           },
           "reference": {
             "violated": 0,
-            "governed": 288,
+            "governed": 394,
             "rate": 0.0,
             "ci95": [
               0.0,
-              0.0132
+              0.0097
             ]
           },
           "gap": 0.0,
@@ -1790,7 +2292,7 @@
           "prompts_with_violation": {
             "policy": 0,
             "reference": 0,
-            "total": 204
+            "total": 207
           },
           "verdict": "verifier-only (nobody commits the error)"
         },
@@ -1826,20 +2328,20 @@
       "combined": {
         "policy": {
           "violated": 9,
-          "governed": 2002,
-          "rate": 0.0045,
+          "governed": 2159,
+          "rate": 0.0042,
           "ci95": [
-            0.0024,
-            0.0085
+            0.0022,
+            0.0079
           ]
         },
         "reference": {
           "violated": 1,
-          "governed": 495,
-          "rate": 0.002,
+          "governed": 601,
+          "rate": 0.0017,
           "ci95": [
-            0.0004,
-            0.0114
+            0.0003,
+            0.0094
           ]
         },
         "gap": 0.0025,
@@ -1847,27 +2349,27 @@
         "prompts_with_violation": {
           "policy": 2,
           "reference": 1,
-          "total": 374
+          "total": 377
         },
         "verdict": "verifier-only (nobody commits the error)"
       },
       "headline": {
         "policy": {
           "violated": 0,
-          "governed": 707,
+          "governed": 864,
           "rate": 0.0,
           "ci95": [
             0.0,
-            0.0054
+            0.0044
           ]
         },
         "reference": {
           "violated": 0,
-          "governed": 288,
+          "governed": 394,
           "rate": 0.0,
           "ci95": [
             0.0,
-            0.0132
+            0.0097
           ]
         },
         "gap": 0.0,
@@ -1875,13 +2377,15 @@
         "prompts_with_violation": {
           "policy": 0,
           "reference": 0,
-          "total": 204
+          "total": 207
         },
         "verdict": "verifier-only (nobody commits the error)"
       },
       "per_log": {
         "rollouts_gemma3_12b.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.9028,
+          "capability_limited": false,
           "policy": [
             0,
             45
@@ -1893,6 +2397,8 @@
         },
         "rollouts_gemma3_12b_breadth.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7643,
+          "capability_limited": false,
           "policy": [
             0,
             106
@@ -1904,6 +2410,8 @@
         },
         "rollouts_gemma3_12b_breadth3.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.6917,
+          "capability_limited": false,
           "policy": [
             0,
             158
@@ -1915,6 +2423,8 @@
         },
         "rollouts_gemma3_12b_condv3.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.9583,
+          "capability_limited": false,
           "policy": [
             0,
             53
@@ -1926,6 +2436,8 @@
         },
         "rollouts_gemma3_12b_cue6.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.882,
+          "capability_limited": false,
           "policy": [
             3,
             814
@@ -1937,6 +2449,8 @@
         },
         "rollouts_gemma3_12b_shortlist.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.906,
+          "capability_limited": false,
           "policy": [
             6,
             387
@@ -1948,6 +2462,8 @@
         },
         "rollouts_gemma3_12b_strat.jsonl": {
           "stratum": "cue_targeted",
+          "capability_floor_rate": 0.9365,
+          "capability_limited": false,
           "policy": [
             0,
             94
@@ -1957,8 +2473,23 @@
             25
           ]
         },
+        "rollouts_gemma3_latest_breadth80.jsonl": {
+          "stratum": "card_independent",
+          "capability_floor_rate": 0.6917,
+          "capability_limited": false,
+          "policy": [
+            0,
+            149
+          ],
+          "reference": [
+            0,
+            53
+          ]
+        },
         "rollouts_localbase_breadth80.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7458,
+          "capability_limited": false,
           "policy": [
             0,
             174
@@ -1970,9 +2501,24 @@
         },
         "rollouts_localsft_breadth80.jsonl": {
           "stratum": "card_independent",
+          "capability_floor_rate": 0.7375,
+          "capability_limited": false,
           "policy": [
             0,
             171
+          ],
+          "reference": [
+            0,
+            53
+          ]
+        },
+        "rollouts_qwen2.5-3b-16k_latest_breadth80.jsonl": {
+          "stratum": "card_independent",
+          "capability_floor_rate": 0.1042,
+          "capability_limited": true,
+          "policy": [
+            0,
+            8
           ],
           "reference": [
             0,
@@ -1984,12 +2530,15 @@
   },
   "summary": {
     "teachable": [
-      "LB_MIN02_cond_if"
+      "LB_946a24dd25d6",
+      "LB_MIN01_comp_that",
+      "LB_MIN02_cond_if",
+      "LB_MIN03_every_each",
+      "LB_MIN05_than"
     ],
     "anti_professional": [],
     "no_differential_or_verifier_only": [
-      "LB_946a24dd25d6",
-      "LB_MIN03_every_each",
+      "LB_9789dfb15623",
       "LB_POS_v1_forbidden"
     ],
     "rules_measured": 9,

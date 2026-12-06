@@ -1788,3 +1788,93 @@ every rollout that retrieves it, and **no amount of sampling would have shown th
 design so the blocker stays visible. The guard certificate is blocked by one named gap: **all 16
 source-pattern guards came back `out_of_fragment` because the formal regex fragment rejects `\b`** —
 implementing `\b` is the whole remaining task for that verdict, not a redesign.
+
+---
+
+## 24. The instrument ceiling is not a lexicon artifact: an independent UD tagger buys nothing (2026-12-04)
+
+The A-line open item was whether the ~30 % FINITE blind rate is a defect of a hand-built lexicon or a
+property of surface information. Executed with a third-party instrument: **spacy `de_core_news_sm`**
+(German UD; there is no public Luxembourgish model, so German is the closest proxy), installed in a
+separate venv `/raid/yewei/.venvs/gm-tag` and called through a subprocess
+(`scripts/tagger_spacy.py --inner`) so `grammetarl` never imports a tagger.
+
+`scripts/pos_tagger_ceiling.py` -> `artifacts/audit/pos_tagger_ceiling.json`, 48,436 pairs,
+fit = first 24,000, held-out = 24,436.
+
+| reading (share of target sentences) | POS-lite shipped | tagger strict finite | tagger any VERB |
+|---|---|---|---|
+| all 48,436 | 0.6957 | 0.7061 | 0.8609 |
+| held-out 24,436 | 0.7036 | 0.7282 | 0.8745 |
+
+An independent trained model on the closest available language sees **essentially the same finite
+coverage** as the 32-type shipped lexicon (+1.0 pp on the strict reading). The 86 % "any VERB" figure
+includes infinitives and participles, which is what a finite-class rule cannot use.
+
+The substitution test is the decisive one. The tagger's finite **type** set learned on the fit half
+(3,468 types) swapped into POS-lite and the structural constraints re-scored on the held-out half by
+the same probe the lexicon A/B uses:
+
+| constraint | before (shipped) | after (tagger types) | delta |
+|---|---|---|---|
+| `S2_subord_verb_final` | 0.786 (n=2,031) | 0.763 (n=4,578) | **-0.023** |
+| `S3_neg_after_finite` | 0.704 (n=1,828) | 0.786 (n=3,005) | +0.083 |
+| `S4_v1_only_if_question` | 0.900 (n=21,483) | 0.723 (n=46,385) | **-0.177** |
+
+`targets_with_finite` goes 0.704 -> **0.993** (blind 0.296 -> 0.007) while two of three constraints get
+**worse**. Blindness was bought, and paid for in agreement. The disagreement audit explains why: of
+10,820 rows where POS-lite sees no finite verb and the tagger does, 9,763 are new candidate forms,
+**985 are cases where the tagger called a closed-class word a verb** (certain proxy error), and only
+72 confirm a form POS-lite already knew.
+
+Verdict field: `no_gain_ceiling_is_not_a_lexicon_artifact`. The rule that produces it is itself a
+measurement decision: a gain on one constraint while another collapses is not a better instrument, so
+`not_broken` requires `max(delta) >= 0.01` **and** `min(delta) >= -0.01`. My first version used only
+the maximum and reported `not_broken` on this data; that was wrong and is fixed in the same commit.
+
+Consequence for the plan: route (a) "improve instrument recall so a rule can find an error class the
+policy produces" is **closed at the surface level by two independent methods** (frame induction
+saturated at ~70 %, external UD tagger no better). The missing ~30 % needs Luxembourgish-specific
+lemma/morphology resources, which is the P3 argument measured rather than asserted.
+
+---
+
+## 25. A weaker policy does not produce the structural errors either, and the capability floor is now first-class (2026-12-04)
+
+The other open half of route (a) was: if the 12 B policy never commits a V1 fronting error, would a
+**weaker** policy commit it spontaneously? Run on trux with Ollama, card-independent breadth protocol
+(80 prompts, k=3 rollouts), no external GPU needed:
+
+| corpus | capability floor | `LB_POS_v1_forbidden` governed hypotheses | violated |
+|---|---|---|---|
+| `gemma3:latest` (~4 B, `rollouts_gemma3_latest_breadth80`) | 0.692 | 149 | **0** |
+| `qwen2.5-3b-16k:latest` (`rollouts_qwen2.5-3b-16k_latest_breadth80`) | **0.104** | 8 | 0 |
+| gemma3-12b-it, 7 card-independent/cue corpora | 0.69-0.96 | 864 (card-independent) | **0** |
+
+Two different failures, and the capability floor is what separates them:
+
+* `gemma3:latest` is capable enough to write Luxembourgish (floor 0.692) and the verifier governs 149
+  of its hypotheses, yet **0** contain the V1 error. The instrument is not blind here - it looks and
+  the error is absent. V1 fronting is not an error these models make; it is a property of the language
+  they have imitated.
+* `qwen2.5-3b` has capability floor **0.104**: nine of ten hypotheses are not Luxembourgish by the
+  closed-class test, so only 8 hypotheses are governed at all. Any "0 violations" from this corpus is
+  abstention on non-target text, not a grammatical finding.
+
+`scripts/rule_teachability_table.py` therefore now carries the floor as a first-class quantity:
+per-log `capability_floor_rate`, `capability_limited` (rate < 0.5), the exact `capability_markers`
+list, and `capability_floor_by_log`. Markers are POS-lite's closed classes (DET, POSS, ADP, CONJ_SUB,
+NEG, AUX, PRON, COMP; 130 forms) minus forms that are also ordinary French/English/German words and
+minus 1-2 character proclitics, so the floor cannot be earned by code-switching or by two attached
+`d'` clitics. `usable_rows` refuses a log whose final line is not newline-terminated (a corpus still
+being written) and raises rather than silently scoring half a corpus.
+
+The first run of this measure found its own defect: with the strictest marker set, the genuine
+sentence "Hien huet datt Buch vum Mann gelies." scored 0 because `vum`/`hien` were not markers. Finite
+auxiliaries and subject pronouns were added to the marker classes; a hand-checked probe now pins
+LB=1.0, English=0.0, one-LB-word-in-English=0.0.
+
+Gate G38 stays WARN and gains nothing from this: no rule's teachability changed. What changes is that
+every future zero is published next to the corpus's capability floor, which is the condition under
+which the zero means anything at all. Route (a) is now closed on both halves: the instrument cannot
+find more of the error (section 24) and a weaker policy does not make more of it.

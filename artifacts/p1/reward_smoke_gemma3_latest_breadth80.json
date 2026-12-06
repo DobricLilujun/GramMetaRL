@@ -1,0 +1,58 @@
+{
+  "cards_used": [
+    "LB_946a24dd25d6",
+    "LB_9789dfb15623",
+    "LB_MIN01_comp_that",
+    "LB_MIN02_cond_if",
+    "LB_MIN03_every_each",
+    "LB_MIN04_negation_not",
+    "LB_MIN05_than",
+    "LB_MIN06_without",
+    "LB_POS_v1_forbidden"
+  ],
+  "prompts": 80,
+  "prompt_selection": {
+    "mode": "breadth",
+    "breadth_requested": 80,
+    "cue_specs": "",
+    "prompts_per_cue": 4,
+    "cue_source_supply": {},
+    "excluded_rules": [],
+    "prompts_per_rule_requested": 0,
+    "rule_support_in_pool": {},
+    "prompts_selected_per_rule": {}
+  },
+  "protocol": {
+    "rollout_0": "greedy (temperature 0)",
+    "other_rollouts": "temperature 0.9"
+  },
+  "rollouts_per_prompt": 3,
+  "policy_model": "gemma3:latest",
+  "policy_stack": "http http://127.0.0.1:11434/v1",
+  "rollout_tally": {
+    "rollout_ok": 240,
+    "group_nonzero_spread": 14,
+    "ref_ok": 71,
+    "group_zero_spread": 66,
+    "ref_penalized": 9
+  },
+  "groups_nonzero_spread": 14,
+  "nonzero_spread_rate": 0.175,
+  "nonzero_spread_rate_ci95": [
+    0.107,
+    0.273
+  ],
+  "mean_spread": 0.29414117189170846,
+  "median_spread": 0.0,
+  "reward_mean": 0.010898678654551922,
+  "reward_stdev_across_groups": 0.400839590194125,
+  "reward_min": -1.0,
+  "reward_max": 1.0,
+  "reference_penalized_rate": 0.1125,
+  "reference_mean_reward": 0.09305355950571842,
+  "policy_minus_reference": -0.0821548808511665,
+  "abstain_rollout_rate": 0.6875,
+  "prompts_where_no_rule_fires": 55,
+  "prompts_where_no_rule_fires_rate": 0.6875,
+  "mean_rollouts_with_a_verdict_per_prompt": 0.938
+}

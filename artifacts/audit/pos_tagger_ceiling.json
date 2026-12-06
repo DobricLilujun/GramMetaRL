@@ -1,0 +1,306 @@
+{
+  "instrument_identity": "poslite_verb_lexicon.json:D_negbacked:32",
+  "tagger": "spacy de_core_news_sm (German UD; proxy because Luxembourgish has no public model)",
+  "coverage_all": {
+    "n": 48436,
+    "poslite_finite": 0.6957,
+    "tagger_strict_finite": 0.7061,
+    "tagger_any_verb": 0.8609
+  },
+  "coverage_fit": {
+    "n": 24000,
+    "poslite_finite": 0.6877,
+    "tagger_strict_finite": 0.6836,
+    "tagger_any_verb": 0.8471
+  },
+  "coverage_heldout": {
+    "n": 24436,
+    "poslite_finite": 0.7036,
+    "tagger_strict_finite": 0.7282,
+    "tagger_any_verb": 0.8745
+  },
+  "tagger_finite_types_learned_on_fit": 3468,
+  "heldout_before": {
+    "S1_v2_clause": {
+      "n": 18752,
+      "agree": 0.4864
+    },
+    "S2_subord_verb_final": {
+      "n": 2031,
+      "agree": 0.7858
+    },
+    "S3_neg_after_finite": {
+      "n": 1828,
+      "agree": 0.7035
+    },
+    "S4_v1_only_if_question": {
+      "n": 21483,
+      "agree": 0.9002
+    }
+  },
+  "heldout_after": {
+    "S1_v2_clause": {
+      "n": 41313,
+      "agree": 0.7276
+    },
+    "S2_subord_verb_final": {
+      "n": 4578,
+      "agree": 0.7632
+    },
+    "S3_neg_after_finite": {
+      "n": 3005,
+      "agree": 0.786
+    },
+    "S4_v1_only_if_question": {
+      "n": 46385,
+      "agree": 0.7232
+    }
+  },
+  "agreement_delta": {
+    "S2_subord_verb_final": -0.0226,
+    "S3_neg_after_finite": 0.0825,
+    "S4_v1_only_if_question": -0.177
+  },
+  "governed_delta": {
+    "S2_subord_verb_final": 2547,
+    "S3_neg_after_finite": 1177,
+    "S4_v1_only_if_question": 24902
+  },
+  "blind_rate_before": 0.2964,
+  "blind_rate_after": 0.0068,
+  "disagreement_audit": {
+    "n": 10820,
+    "classes": {
+      "new_candidate_form": 9763,
+      "tagger_called_a_closed_class_word_a_verb": 985,
+      "confirms_a_form_POS_lite_already_knows": 72
+    },
+    "examples": [
+      {
+        "src": "How much does AI already meddle with our everyday life?",
+        "tgt": "Wéi wäit gräift KI schonn an eisen Alldag an?",
+        "tagger_verb_tokens": [
+          "gräift"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "Or are we being controlled through our data?",
+        "tgt": "Oder gi mir duerch eis Date kontrolléiert?",
+        "tagger_verb_tokens": [
+          "kontrolléiert"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "The results differed for mineral water.",
+        "tgt": "Beim Mineralwaasser verhält et sech aneschters.",
+        "tagger_verb_tokens": [
+          "verhält"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "The National Literature Archive celebrated its 30th anniversary",
+        "tgt": "Den nationale Literaturarchiv feiert säin 30. Gebuertsdag",
+        "tagger_verb_tokens": [
+          "feiert"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "The National Centre for Literature / Luxembourg Literature Archive is celebrating its 30th anniversary on 22 September.",
+        "tgt": "Den 22. September feiert de Centre national de littérature / Lëtzebuerger Literaturarchiv säin 30. Gebuertsdag mat enger Feier, bei där d’Literatur an d’Maison Servais am Mëttelpunkt stinn.",
+        "tagger_verb_tokens": [
+          "feiert"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "Since 7 May, no asylum seeker has been allowed to enter Germany unless they belong to a vulnerable group, such as pregnant women or unaccompanied children.",
+        "tgt": "Zanter dem 7. Mee dierfen och keng Asyldemandeure méi an Däitschland areesen – ausser se gehéieren zu de vulnerabele Gruppen, also Fraen, déi erwaarden, oder Kanner, déi eleng reesen.",
+        "tagger_verb_tokens": [
+          "dierfen",
+          "areesen",
+          "gehéieren",
+          "reesen"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "Refused entry—a technical term that sounds like a coordinated administrative procedure.",
+        "tgt": "Zeréckgewisen – en techneschen Term, dat kléngt no enger koordinéierter Prozedur.",
+        "tagger_verb_tokens": [
+          "kléngt"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "Similar scenes are currently unfolding at many of Germany’s borders.",
+        "tgt": "Änlech Zeene spillen sech aktuell un all den däitsche Baussegrenzen of.",
+        "tagger_verb_tokens": [
+          "spillen"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "Germany has justified the decision to turn back asylum seekers by arguing that they are arriving from so-called safe third countries.",
+        "tgt": "Dass Däitschland elo och Asyldemandeuren ofweist, argumentéiert den Noper domat, dass déi jo dann aus engem sécheren Drëttland areese wéilten.",
+        "tagger_verb_tokens": [
+          "ofweist",
+          "argumentéiert",
+          "domat",
+          "areese",
+          "wéilten"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "However, in order for asylum claims to be examined, asylum seekers must at least be allowed to enter a country temporarily.",
+        "tgt": "Ma fir dass d’Demande vun den Asyldemandeure ka gepréift ginn, musse se kënnen op d’mannst temporär areesen.",
+        "tagger_verb_tokens": [
+          "kënnen",
+          "areesen"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "Many states may be just as content for migrants to move on to neighbouring countries.",
+        "tgt": "Vill Länner si vläicht grad esou frou, wann d’Migrante virureese bei den Noper.",
+        "tagger_verb_tokens": [
+          "virureese"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "If migration is to be regulated or restricted, this must take place at the EU’s external borders and be decided collectively by all member states.",
+        "tgt": "Eng Regulatioun respektiv Limitatioun vun der Migratioun muss, wa gewollt, un de Baussegrenze gemaach ginn, als koordinéiert Decisioun tëscht alleguer den EU-Staaten.",
+        "tagger_verb_tokens": [
+          "gewollt",
+          "tëscht"
+        ],
+        "class": "tagger_called_a_closed_class_word_a_verb"
+      },
+      {
+        "src": "Any other approach strains relations between neighbouring countries and further weakens European solidarity on migration.",
+        "tgt": "Alles anescht belaascht d’Relatioun zu den Noperen a fragiliséiert d’europäesch Solidaritéitsgemeinschaft an der Migratiounsfro weider.",
+        "tagger_verb_tokens": [
+          "belaascht",
+          "fragiliséiert"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "The hypothesis that members of the security forces resorted to attacks to pressure political decision-makers is, however, not entirely far-fetched.",
+        "tgt": "Vun dohier schéngt et guer net sou onwarscheinlech, datt Membere vun de Sécherheetsautoritéite sech dozou entschloss hunn, den Drock op d’Politik duerch Attentater ze erhéijen.",
+        "tagger_verb_tokens": [
+          "schéngt",
+          "erhéijen"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "More people mean more crime.",
+        "tgt": "Méi Leit bedeiten am Normalfall eben och méi Strofdoten.",
+        "tagger_verb_tokens": [
+          "bedeiten"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "In an ideal world, we’d need neither police nor army.",
+        "tgt": "An enger idealer Welt bräicht et weder eng Police nach eng Arméi.",
+        "tagger_verb_tokens": [
+          "bräicht"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "If we want them to do so while the suspects are still alive, they shouldn’t wait much longer—the process was halted 11 years ago.",
+        "tgt": "A wann dat nach zu Liefzäite vun den Täter passéiere soll, da wier et net vu Muttwëll, net méi allze laang ze waarden, bis de Prozess, dee lo zanter 11 Joer ausgesat ass, virugeet.",
+        "tagger_verb_tokens": [
+          "waarden",
+          "virugeet"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "The meeting once again revolved around the US proposal for a ceasefire in Ukraine.",
+        "tgt": "Et goung och dës Kéier iwwert den USA hir Propose fir e Waffestëllstand an der Ukrain.",
+        "tagger_verb_tokens": [
+          "iwwert"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "He stated that Russia needed to inject momentum into the ceasefire negotiations in Ukraine in order to bring the war to an end.",
+        "tgt": "Russland misst Beweegung an d’Verhandlunge fir e Waffestëllstand an der Ukrain brénge, fir datt de Krich op en Enn ka goen, esou den Donald Trump.",
+        "tagger_verb_tokens": [
+          "misst",
+          "brénge",
+          "esou"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "Representatives from both countries are coming together in Oman; among them are US Special Envoy Steve Witkoff and the Iranian Minister of Foreign Affairs, Abbas Araghchi.",
+        "tgt": "Am Oman komme Vertrieder aus béide Länner zesummen, dorënner eben den US-Spezialemissär Steve Witkoff an den iraneschen Ausseminister Abbas Araghtschi.",
+        "tagger_verb_tokens": [
+          "komme",
+          "zesummen"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "Although some municipal services are operational again, certain data remain inaccessible.",
+        "tgt": "Och wa verschidde Servicer vun der Gemeng nees operationell sinn, bleiwe verschidden Donnéeën nach ëmmer onzougänglech.",
+        "tagger_verb_tokens": [
+          "verschidde"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "The municipal council hopes that paying the ransom will result in the recovery of the lost data.",
+        "tgt": "De Gemengerot hofft, dass d’Léisegeld et méiglech mécht, déi Informatiounen zréckzekréien.",
+        "tagger_verb_tokens": [
+          "hofft",
+          "zréckzekréien"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "The hacker-for-hire business appears to be booming in the United States.",
+        "tgt": "An Amerika schéngt den Hacker-Business gutt ze lafen.",
+        "tagger_verb_tokens": [
+          "schéngt",
+          "lafen"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "52% of the approximately 52,000 children attend only the learning week in the morning.",
+        "tgt": "52 % vun de ronn 52.000 Kanner si just fir d’Léierwoch moies an der Schoul.",
+        "tagger_verb_tokens": [
+          "moies"
+        ],
+        "class": "new_candidate_form"
+      },
+      {
+        "src": "42% are registered for the supervised study session.",
+        "tgt": "42 % si moies an den Études surveillées ageschriwwen.",
+        "tagger_verb_tokens": [
+          "moies",
+          "ageschriwwen"
+        ],
+        "class": "new_candidate_form"
+      }
+    ]
+  },
+  "verdict": "no_gain_ceiling_is_not_a_lexicon_artifact",
+  "notes": [
+    "the shipped lexicon file and grammetarl/poslite.py were NOT modified: the tagger type set is passed in-memory to set_extra_verbs for this measurement, then restored",
+    "grammetarl never imports the tagger; the tagger runs in a separate venv through a subprocess (scripts/tagger_spacy.py --inner)",
+    "the German model is a proxy, so coverage that does not survive substitution on the held-out half is proxy error, not instrument gain",
+    "before = shipped 32-type lexicon; after = tagger finite types learned on the fit half only; both scored by the same probe scripts/poslite_lexicon_ab.py uses"
+  ]
+}

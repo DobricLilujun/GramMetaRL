@@ -66,6 +66,71 @@ def stratum_of(path: str) -> str:
     return "card_independent"
 
 
+# Closed-class forms that are ALSO ordinary French or English words. A capability marker must be
+# Luxembourgish-specific, otherwise the floor measures "the hypothesis contains words" and can be
+# earned by code-switching into the source language.
+_GERMAN_HOMOGRAPH = frozenset(
+    {"am", "an", "aus", "bei", "den", "dem", "der", "des", "die", "das", "ein", "eine",
+     "im", "mit", "von", "zu", "zur", "vor", "als", "auch", "nur", "so", "wer", "was",
+     "wie", "wann", "weil", "dass", "ob", "kein", "keine", "alle", "aller", "man", "mit",
+     "nach", "aus", "auf", "vor", "bei", "um", "im", "ein", "eine", "kein", "keine"}
+)
+_FOREIGN_HOMOGRAPH = frozenset(
+    {
+        "a", "an", "as", "at", "be", "but", "by", "ce", "cette", "de", "des", "do", "does",
+        "du", "has", "have", "he", "her", "his", "i", "if", "in", "is", "it", "la", "le",
+        "leur", "les", "me", "mir", "more", "most", "my", "ne", "no", "non", "not", "of", "on",
+        "or", "our", "pas", "pour", "que", "qui", "she", "so", "son", "sur", "than", "that",
+        "the", "they", "to", "un", "une", "was", "we", "you", "your", "dans", "par", "sans",
+        "sax", "up", "et",
+    }
+)
+
+
+def capability_markers() -> frozenset:
+    out: set[str] = set()
+    for cls in ("DET", "POSS", "ADP", "CONJ_SUB", "NEG", "AUX", "PRON", "COMP"):  # finite auxes
+        # and subject pronouns are the strongest target-language evidence a surface form gives
+        table = getattr(PL, cls, None) or set()   # poslite ships DET/POSS/ADP/CONJ_SUB/NEG as module sets
+        out |= {w for w in table if isinstance(w, str)}
+    # Exclusions are measured, not stylistic. (1) 1-2 character forms: proclitics like "d" and
+    # "d'" let a hypothesis earn the floor twice on one English noun. (2) French/English and German
+    # homographs: the policies drift into those languages and the POS instrument elsewhere uses a
+    # German proxy, so den/dem/der/die/das/am/aus/bei cannot certify Luxembourgish.
+    return frozenset(
+        w for w in out - _FOREIGN_HOMOGRAPH - _GERMAN_HOMOGRAPH if len(w) >= 3 and "'" not in w
+    )
+
+
+def capability_floor(hypotheses: list[str], markers: frozenset) -> float:
+    """Share of hypotheses containing >=2 Luxembourgish closed-class markers.
+
+    A policy too weak to produce Luxembourgish makes a zero violation rate meaningless: the verifier
+    is abstaining on non-target text, not certifying grammar. Every zero in the teachability table
+    must be read next to this number.
+    """
+    if not hypotheses or not markers:
+        return 0.0
+    hits = 0
+    for h in hypotheses:
+        toks = h.lower().replace("\u2019", "'").replace(",", " ").replace(".", " ").split()
+        if sum(1 for t in toks if t in markers) >= 2:
+            hits += 1
+    return round(hits / len(hypotheses), 4)
+
+
+def usable_rows(path: Path) -> list[dict]:
+    """Rows of one rollout log, or [] if the file is not safe to read.
+
+    A log whose final line is not newline-terminated is being written by another process right now;
+    reading it would silently score a partial corpus.
+    """
+    text = path.read_text("utf-8")
+    if text and not text.endswith("\n"):
+        return []
+    return [json.loads(l) for l in text.splitlines() if l.strip()]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--logs", default="artifacts/p1/rollouts_*.jsonl")
@@ -92,14 +157,20 @@ def main() -> None:
     hyp_log: dict[tuple[str, str, str], list[int]] = collections.defaultdict(lambda: [0, 0])
 
     logs = sorted(glob.glob(args.logs))
+    markers = capability_markers()
+    log_cap: dict[str, float] = {}
     by_stratum: dict[str, list[str]] = collections.defaultdict(list)
     for path in logs:
         st = stratum_of(path)
         by_stratum[st].append(Path(path).name)
-        rows = [json.loads(l) for l in Path(path).read_text("utf-8").splitlines() if l.strip()]
+        rows = usable_rows(Path(path))
+        if not rows:
+            print(f"skipped (partial or empty, likely still being written): {path}")
         per_prompt: dict[str, list[dict]] = collections.defaultdict(list)
         for r in rows:
             per_prompt[r["prompt_id"]].append(r)
+        hyp_all = [r["hyp"] for r in rows]
+        log_cap[Path(path).name] = capability_floor(hyp_all, markers)
         for pid, rs in per_prompt.items():
             src = rs[0]["src"]
             for r in rs:
@@ -185,14 +256,29 @@ def main() -> None:
             _ = st  # stratum kept for provenance only
             counts[Path(path).name] = {
                 "stratum": st,
+                "capability_floor_rate": log_cap.get(Path(path).name, 0.0),
+                "capability_limited": log_cap.get(Path(path).name, 0.0) < 0.5,
                 "policy": hyp_log.get((card.id, "hyp", Path(path).name), [0, 0]),
                 "reference": hyp_log.get((card.id, "ref", Path(path).name), [0, 0]),
             }
         return counts
 
     out = {"logs": logs, "n_logs": len(logs), "logs_by_stratum": dict(by_stratum),
-           "lexicon": PL.LOADED_LEXICON, "rules": {}}
+           "lexicon": PL.LOADED_LEXICON, "capability_markers": sorted(markers),
+           "capability_floor_definition":
+               "share of hypotheses with >=2 Luxembourgish closed-class markers "
+               "(DET/POSS/ADP/CONJ_SUB/NEG minus French-English homographs); "
+               "capability_limited means rate < 0.5, i.e. the corpus cannot ground any zero rate",
+           "capability_floor_by_log": log_cap,
+           "rules": {}}
     print(f"corpora={len(logs)}  strata={strata}  lexicon={PL.LOADED_LEXICON}")
+    print(f"capability markers n={len(markers)}  (e.g. {', '.join(sorted(markers)[:10])})")
+    print("capability floor per corpus (a rate < 0.5 means this corpus cannot ground a zero rate):")
+    for path in logs:
+        rate = log_cap.get(Path(path).name, 0.0)
+        flag = "LIMITED" if rate < 0.5 else "ok"
+        print(f"  {rate:5.3f} {flag:8} {Path(path).name}")
+    print()
     print(f"{'rule':30} {'stratum':17} {'policy viol':>17} {'ref viol':>16} {'gap':>7} {'p':>6}  verdict")
     for card in cards:
         rec = {"per_stratum": {}, "combined": row(card, strata)}
