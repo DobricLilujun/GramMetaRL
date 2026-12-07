@@ -3,15 +3,15 @@
   "alphabet": "<^> !\"%'(),-./0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWZabcdefghijklmnopqrstuvwxyzÄÉËàäçèéêëôöü–‘’“„<$>",
   "constraints": 136,
   "by_status": {
-    "out_of_fragment": 67,
-    "ok": 57,
+    "out_of_fragment": 64,
+    "ok": 60,
     "dead": 1,
     "missing_value": 11
   },
   "out_of_fragment_reasons": {
     "not a regex constraint": 58,
-    "construct (?!": 2,
-    "construct (?=": 5,
+    "construct (?<=": 1,
+    "$ inside a lookahead": 3,
     "alphabet is word/TAG pairs, not characters": 2
   },
   "cards_dead": [
@@ -38,11 +38,9 @@
     "LB_2e47463db059",
     "LB_2ebda66afe75",
     "LB_34e781490e7b",
-    "LB_374581869ba8",
     "LB_37643acfef1c",
     "LB_44a8fa6bbb3a",
     "LB_473d56626cdb",
-    "LB_4748b3f93481",
     "LB_542b90c61528",
     "LB_55471d5dc4b4",
     "LB_55952182c95e",
@@ -79,10 +77,9 @@
     "LB_eba5f250d9ce",
     "LB_f1609124fa06",
     "LB_f23b55b3415f",
-    "LB_f73c08e1e60c",
     "LB_fb5d91622d69"
   ],
-  "cards_with_obligation": 31,
+  "cards_with_obligation": 32,
   "unsatisfiable_cards": [
     {
       "card_id": "LB_8925c39346bf",
@@ -119,6 +116,7 @@
     "LB_8e8c0ac9bf52": "\u0000dem ! a ",
     "LB_57f18e8973cc": "däers",
     "LB_478dad078661": "där",
+    "LB_4748b3f93481": "",
     "LB_374581869ba8": "en",
     "LB_7af453fdf249": "",
     "LB_3432e8148f68": "f",
@@ -234,7 +232,7 @@
       "why": "obligations cannot hold together in SIGMA*"
     }
   ],
-  "pair_budget_used": 465,
+  "pair_budget_used": 496,
   "notes": [],
   "facts": [
     {
@@ -321,7 +319,7 @@
       "level": "sentence",
       "pattern": "(?:^|(?<=\\s))(?!g)[^\\s]*g",
       "status": "out_of_fragment",
-      "reason": "construct (?!",
+      "reason": "construct (?<=",
       "witness": null,
       "n_states": 0
     },
@@ -805,7 +803,7 @@
       "level": "phrase",
       "pattern": "(?:^|\\s)(déi|d'|där|der)(?=(?:$|\\s|[']))",
       "status": "out_of_fragment",
-      "reason": "construct (?=",
+      "reason": "$ inside a lookahead",
       "witness": null,
       "n_states": 0
     },
@@ -838,7 +836,7 @@
       "level": "phrase",
       "pattern": "(?:^|\\s)(dat|d'|deem|dem)(?=(?:$|\\s|[']))",
       "status": "out_of_fragment",
-      "reason": "construct (?=",
+      "reason": "$ inside a lookahead",
       "witness": null,
       "n_states": 0
     },
@@ -904,7 +902,7 @@
       "level": "phrase",
       "pattern": "(?:^|\\s)(deen|den|déi|d'|där|der|dat|deem|dem|deenen)(?=(?:$|\\s|[']))",
       "status": "out_of_fragment",
-      "reason": "construct (?=",
+      "reason": "$ inside a lookahead",
       "witness": null,
       "n_states": 0
     },
@@ -1288,10 +1286,10 @@
       "kind": "must_exclude_regex",
       "level": "sentence",
       "pattern": "^(?!zur).*der$",
-      "status": "out_of_fragment",
-      "reason": "construct (?!",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "der",
+      "n_states": 8
     },
     {
       "card_id": "LB_4748b3f93481",
@@ -1365,10 +1363,10 @@
       "kind": "applicability_regex",
       "level": "sentence",
       "pattern": "(?=.*\\b(ech|mäer)\\b)(?=.*\\b[a-zäéëiöûüàâçøåæ]+en\\b)",
-      "status": "out_of_fragment",
-      "reason": "construct (?=",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "aen ech",
+      "n_states": 66
     },
     {
       "card_id": "LB_c2fe39013bb2",
@@ -1442,10 +1440,10 @@
       "kind": "applicability_regex",
       "level": "sentence",
       "pattern": "(?=.*\\b(hu[a-z()]*|huet|hunn|sinn|sin|ass)\\b)(?=.*\\bge[a-zäéëiöûüàâç']+\\b)",
-      "status": "out_of_fragment",
-      "reason": "construct (?=",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "ge'hu",
+      "n_states": 101
     },
     {
       "card_id": "LB_9a1ce174385f",
@@ -1737,16 +1735,16 @@
   "applicability": {
     "guards": 16,
     "by_status": {
-      "out_of_fragment": 1,
-      "ok": 15
+      "ok": 16
     },
     "rows": [
       {
         "card_id": "LB_9789dfb15623",
         "index": 0,
         "guard": "(?:\\bmore\\s+(?!than\\b|or\\b|less\\b|enough\\b|merely\\b|simply\\b)[a-zà-ÿ]{2,}\\b|\\b[a-zà-ÿ]{2,}er than\\b)",
-        "status": "out_of_fragment",
-        "reason": "construct (?!"
+        "status": "ok",
+        "witness": "more aa",
+        "n_states": 142
       },
       {
         "card_id": "LB_d24d2597cb78",

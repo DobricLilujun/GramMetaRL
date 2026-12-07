@@ -32,8 +32,16 @@ from dataclasses import dataclass, field
 START = "\x00"   # boundary sentinel standing for re's ^
 END = "\x01"     # boundary sentinel standing for re's $
 BOUNDARY = "\x02"  # not an input symbol: a zero-width word-boundary edge in the NFA
+MARK = "\x03"       # prefix of a zero-width lookahead edge: MARK + str(la_id)
 
-UNSUPPORTED_MARKERS = ("(?=", "(?!", "(?<=", "(?<!", r"\B", r"\g<", r"\1", r"\2", r"\3")
+# (?! and (?= ARE supported (see LookaheadNFA). What remains unsupported is reported by construct
+# name and demoted, never silently formalized.
+UNSUPPORTED_MARKERS = ("(?<=", "(?<!", r"\B", r"\g<", r"\1", r"\2", r"\3")
+# Inside a lookahead sub-pattern a further assertion or a string anchor cannot be resolved: the
+# assertion's left context is the enclosing position, and ^/$ refer to the STRING edge, which the
+# sub-automaton never consumes. Refusing is sound; approximating would manufacture a certificate.
+NESTED_UNSUPPORTED = ("(?=", "(?!", "(?<=", "(?<!", "^", "$")
+MAX_LOOKAHEADS = 4
 DIGITS = "0123456789"
 WS = " \t\n"
 
@@ -62,6 +70,21 @@ class NFAState:
 class NFA:
     def __init__(self) -> None:
         self.states: list[NFAState] = [NFAState()]
+        # la_id -> (sign, sub-NFA); sign -1 = negative lookahead (?! , +1 = positive (?=
+        self.lookaheads: dict[int, tuple[int, "NFA"]] = {}
+
+    def clone(self) -> "NFA":
+        """Index-preserving copy, including the lookahead registry.
+
+        Two ad-hoc copies used to exist (_reroot and the token-level wrapper); a copy that drops the
+        registry silently turns a guarded pattern into an unguarded one, so copying is one function."""
+        out = NFA()
+        out.states = [NFAState(final=st.final,
+                               eps=set(st.eps),
+                               edges={c: set(ts) for c, ts in st.edges.items()})
+                      for st in self.states]
+        out.lookaheads = dict(self.lookaheads)
+        return out
 
     def new(self, final: bool = False) -> int:
         self.states.append(NFAState(final=final))
@@ -135,7 +158,7 @@ class NFA:
                 continue
             for s in cur:
                 for c, nxt in self.states[s].edges.items():
-                    if c == BOUNDARY:
+                    if c == BOUNDARY or c.startswith(MARK):
                         continue          # zero-width: never part of the witness word
                     got = self.closure(nxt)
                     key = frozenset(got)
@@ -143,6 +166,184 @@ class NFA:
                         seen.add(key)
                         q.append((got, w + c))
         return None
+
+
+class LookaheadNFA(NFA):
+    """NFA with lookahead assertions resolved by carrying the assertion's progress in the state.
+
+    Why the obligation has to live in the state identity
+    ---------------------------------------------------
+    A lookahead tests the REMAINDER of the word, so it cannot be compiled into a plain state graph:
+    at the moment the assertion is passed we do not know yet whether the sub-pattern will match.
+    The progress therefore travels with the state, exactly as word-ness travels with a DFA state for
+    \b. It is resolved here - one closure/raw_step/final_states implementation - so that every
+    decision procedure (subset construction, complement, intersection, emptiness, witness, and the
+    Lean export that consumes them) stays shared with the non-lookahead path. A parallel
+    implementation would drift, and a drifting certificate is worse than no certificate.
+
+    A state is (base state, obligations, pw):
+      obligations  frozenset of (la_id, sub-state-set) for assertions entered but not yet decided;
+      pw           word-ness of the symbol just consumed (False at the start of the word).
+    pw is not redundant: an assertion's own \b edges depend on the adjacency on their LEFT, and the
+    closure called after consuming a symbol is handed prev_word=None, so the left context has to
+    travel with the state.
+
+    Direction of error if this is wrong: a negative assertion that never fires makes the language
+    TOO BIG, which under-states conflicts and can manufacture a false "guard_universal" verdict
+    (complement of a too-big language is too small). A positive assertion that fires too easily
+    makes it TOO SMALL, which manufactures false "unsatisfiable" certificates. Both directions are
+    tested against Python re in scripts/wordboundary_differential.py.
+    """
+
+    def __init__(self, base: NFA, alphabet: tuple[str, ...]) -> None:
+        super().__init__()
+        self.base = base
+        self.alphabet = alphabet
+        self.lookaheads = dict(base.lookaheads)
+        self.states = base.states          # introspection only; ids below are pair ids
+        self._marks: dict[int, list[tuple[int, int]]] = {}
+        for q, st in enumerate(base.states):
+            for key, ts in st.edges.items():
+                if key.startswith(MARK):
+                    lid = int(key[len(MARK):])
+                    self._marks.setdefault(q, []).extend((lid, t) for t in ts)
+        self._pid: dict[tuple[int, frozenset, bool], int] = {}
+        self._key: list[tuple[int, frozenset, bool]] = []
+        self._id((0, frozenset(), False))   # state 0, as every consumer assumes
+
+    def _id(self, key: tuple[int, frozenset, bool]) -> int:
+        pid = self._pid.get(key)
+        if pid is None:
+            pid = len(self._key)
+            self._pid[key] = pid
+            self._key.append(key)
+        return pid
+
+    # --- assertion mechanics --------------------------------------------------
+    def _spawn(self, ob: frozenset, la_id: int, pw: bool, next_word: bool | None):
+        """Enter an assertion. Returns the new obligation set, or None when the path is dead."""
+        sign, sub = self.lookaheads[la_id]
+        start = frozenset(sub.closure({0}, pw, next_word))
+        if any(sub.states[s].final for s in start):
+            # the assertion already matches (empty or zero-width form): a negative one kills the
+            # path here; a positive one is simply satisfied and leaves no obligation behind
+            return ob if sign > 0 else None
+        return ob | {(la_id, start)}
+
+    def _settle(self, ob: frozenset, pw: bool, next_word: bool | None):
+        """Resolve every open assertion against the adjacency (pw, next_word).
+
+        This is where a match that ENDS exactly at the current position is noticed: for a sub-pattern
+        ending in \b the final state is reached only once the right-hand adjacency is known, so the
+        test has to happen before the next symbol is consumed, not after."""
+        out: set[tuple[int, frozenset[int]]] = set()
+        for la_id, sset in ob:
+            sign, sub = self.lookaheads[la_id]
+            opened = frozenset(sub.closure(set(sset), pw, next_word))
+            if any(sub.states[s].final for s in opened):
+                if sign < 0:
+                    return None           # negative assertion violated: this path dies
+                continue                  # positive assertion satisfied
+            if not opened:
+                if sign > 0:
+                    return None           # positive assertion can never be satisfied
+                continue                  # negative can never fire: satisfied by absence
+            out.add((la_id, opened))
+        return frozenset(out)
+
+    # --- NFA interface --------------------------------------------------------
+    def closure(self, states, prev_word: bool | None = None,
+                next_word: bool | None = None) -> set[int]:
+        """Epsilon closure, settling every open assertion at the position first.
+
+        Settling here is what catches an assertion whose sub-pattern ENDS at this position: for a
+        sub-pattern ending in \b the final state only appears once the right-hand adjacency is known,
+        which is exactly the (pw, next_word) pair the caller passes in the pre-consume closure.
+        A pair whose negative assertion fires is dropped - that path dies."""
+        out: set[int] = set()
+        stack: list[int] = []
+        for pid in states:
+            q, ob, pw = self._key[pid]
+            ob2 = self._settle(ob, pw, next_word)
+            if ob2 is None:
+                continue
+            np = pid if ob2 == ob else self._id((q, ob2, pw))
+            if np not in out:
+                out.add(np)
+                stack.append(np)
+        while stack:
+            pid = stack.pop()
+            q, ob, pw = self._key[pid]
+            bst = self.base.states[q]
+            for t in bst.eps:
+                np = self._id((t, ob, pw))
+                if np not in out:
+                    out.add(np)
+                    stack.append(np)
+            for la_id, t in self._marks.get(q, ()):
+                ob2 = self._spawn(ob, la_id, pw, next_word)
+                if ob2 is None:
+                    continue
+                np = self._id((t, ob2, pw))
+                if np not in out:
+                    out.add(np)
+                    stack.append(np)
+            if next_word is not None and pw != next_word:
+                for t in bst.edges.get(BOUNDARY, set()):
+                    np = self._id((t, ob, pw))
+                    if np not in out:
+                        out.add(np)
+                        stack.append(np)
+        return out
+
+    def raw_step(self, states: set[int], c: str) -> set[int]:
+        w = is_word_sym(c)
+        nxt: set[int] = set()
+        for pid in states:
+            q, ob, pw = self._key[pid]
+            ob2: set[tuple[int, frozenset[int]]] = set()
+            dead = False
+            for la_id, sset in ob:
+                sign, sub = self.lookaheads[la_id]
+                adv = frozenset(sub.closure(sub.raw_step(set(sset), c)))
+                if not adv:
+                    if sign > 0:
+                        dead = True
+                        break
+                    continue
+                ob2.add((la_id, adv))
+            if dead:
+                continue
+            for t in self.base.states[q].edges.get(c, set()):
+                nxt.add(self._id((t, frozenset(ob2), w)))
+        return nxt
+
+    def final_states(self, states: set[int], prev_word: bool) -> bool:
+        # close with END as a non-word RIGHT CONTEXT first: that is what lets a trailing \b of the
+        # outer pattern - and of an assertion's sub-pattern - close at end of word. Skipping the
+        # closure made `\b(?!a)b\b` reject the word "b", which re.search accepts.
+        for pid in self.closure(states, prev_word, False):
+            q, ob, pw = self._key[pid]
+            if not self.base.states[q].final:
+                continue
+            ok = True
+            for la_id, sset in ob:
+                sign, sub = self.lookaheads[la_id]
+                hit = any(sub.states[s].final for s in sub.closure(set(sset), pw, False))
+                if hit != (sign > 0):
+                    ok = False
+                    break
+            if ok:
+                return True
+        return False
+
+    # emptiness/witness go through the subset construction, not the pair graph: reachability in the
+    # pair graph ignores assertions that die, which would make a language look non-empty.
+    def is_empty(self) -> bool:
+        return DFA(self, self.alphabet).is_empty()
+
+    def shortest_word(self, cap: int = 200) -> str | None:
+        return DFA(self, self.alphabet).witness(cap)
 
 
 class DFA:
@@ -290,6 +491,21 @@ class RegexCompiler:
         self.pat = ""
 
     def compile(self, pattern: str, search: bool = True) -> NFA:
+        nfa = self._plain(pattern, search)
+        if nfa.lookaheads:
+            # Assertions are resolved by folding their progress into the state identity, after the
+            # re-rooting (which is index arithmetic on a plain graph) and before anything queries the
+            # automaton: wrapping late keeps the plain-NFA paths byte-identical for patterns that
+            # have no assertion at all.
+            nfa = LookaheadNFA(nfa, self.alphabet)
+        return nfa
+
+    def _plain(self, pattern: str, search: bool = True) -> NFA:
+        """Compile to a plain NFA, with assertions left as zero-width MARK edges.
+
+        Split from compile() because the token-level wrapper below has to copy the graph by index
+        before any assertion is resolved: wrapping a LookaheadNFA and then copying `states` would
+        copy the base graph under pair ids, which is a different automaton."""
         for bad in UNSUPPORTED_MARKERS:
             if bad in pattern:
                 raise UnsupportedRegex(f"construct {bad}", pattern)
@@ -324,6 +540,7 @@ class RegexCompiler:
         idx = {s: k for k, s in enumerate(order)}
         out = NFA()
         out.states = [NFAState(final=nfa.states[s].final) for s in order]
+        out.lookaheads = dict(nfa.lookaheads)
         for k, s in enumerate(order):
             out.states[k].eps = {idx[t] for t in nfa.states[s].eps}
             for c, ts in nfa.states[s].edges.items():
@@ -421,7 +638,19 @@ class RegexCompiler:
             for k2, st in enumerate(sub_nfa.states):
                 nfa.states[base + k2].eps = {base + t for t in st.eps}
                 for c, ts in st.edges.items():
+                    if c.startswith(MARK):
+                        continue      # re-keyed below: each repetition gets its own assertion id
                     nfa.states[base + k2].edges[c] = {base + t for t in ts}
+            remap: dict[int, int] = {}
+            for sid, val in sub_nfa.lookaheads.items():
+                nid = len(nfa.lookaheads)
+                nfa.lookaheads[nid] = val
+                remap[sid] = nid
+            for k2, st in enumerate(sub_nfa.states):
+                for c, ts in st.edges.items():
+                    if c.startswith(MARK):
+                        nk = MARK + str(remap[int(c[len(MARK):])])
+                        nfa.states[base + k2].edges[nk] = {base + t for t in ts}
             nfa.states[prev].eps.add(base + ss)
             prev = base + se
         nfa.states[prev].eps.add(fin)
@@ -438,9 +667,13 @@ class RegexCompiler:
             # ?, so `(?:` was refused on essentially every real pattern (measured: 3 of the 16 source
             # guards in condv4) and the cursor left ":" to be parsed as a literal.
             if self.pat[self.i : self.i + 1] == "?":
-                if self.pat[self.i + 1 : self.i + 2] != ":":
+                third = self.pat[self.i + 1 : self.i + 2]
+                if third == ":":
+                    self.i += 2
+                elif third in ("!", "="):
+                    return self._lookahead(nfa, -1 if third == "!" else 1)
+                else:
                     raise UnsupportedRegex("(?...) group", self.pat)
-                self.i += 2
             n, s, e = self._alt(nfa)
             if self._peek() != ")":
                 raise UnsupportedRegex("unbalanced (", self.pat)
@@ -471,6 +704,55 @@ class RegexCompiler:
             raise UnsupportedRegex(f"stray {c}", self.pat)
         self.i += 1
         return self._lit(nfa, c)
+
+    def _lookahead(self, nfa: NFA, sign: int) -> tuple[NFA, int, int]:
+        """`(?!P)` / `(?=P)`: a zero-width edge into the assertion, whose sub-automaton is compiled
+        separately and tracked in the state from that point on (see LookaheadNFA).
+
+        The sub-pattern is compiled WITHOUT the search wrapper: it is anchored at the position where
+        the assertion sits, and "matches some prefix of the remainder" is decided by watching for its
+        final state as the shared suffix is consumed. Wrapping it in search-mode would let it match a
+        LATER occurrence, which is not what an assertion means."""
+        if len(nfa.lookaheads) >= MAX_LOOKAHEADS:
+            raise UnsupportedRegex(f"more than {MAX_LOOKAHEADS} lookahead assertions", self.pat)
+        start = self.i + 2          # cursor is on "?", +2 skips "(?" and the sign character
+        depth, j = 1, start
+        while j < len(self.pat):
+            ch = self.pat[j]
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            elif ch == "\\":
+                j += 1
+            j += 1
+        if depth:
+            raise UnsupportedRegex("unbalanced (", self.pat)
+        sub_src = self.pat[start:j]
+        for bad in NESTED_UNSUPPORTED:
+            if bad in sub_src:
+                raise UnsupportedRegex(f"{bad} inside a lookahead", self.pat)
+        sub = RegexCompiler(self.alphabet)
+        sub.pat, sub.i = sub_src, 0
+        sub_nfa, ss, se = sub._alt(NFA())
+        if sub.i != len(sub_src):
+            raise UnsupportedRegex("trailing text in lookahead", self.pat)
+        if sub_nfa.lookaheads:
+            raise UnsupportedRegex("nested lookahead", self.pat)
+        sub_nfa.states[se].final = True    # the sub-pattern must be able to END (fullmatch)
+        # Re-root: every consumer here assumes state 0 is the start, and _alt's start is a fresh
+        # state, not 0. Spawning the assertion from state 0 instead made the sub-automaton
+        # unreachable, so a negative assertion never fired and a positive one never satisfied
+        # (measured: a(?!b) accepted "ab" while re.search refuses it).
+        sub_nfa = sub._reroot(sub_nfa, ss, se)
+        la_id = len(nfa.lookaheads)
+        nfa.lookaheads[la_id] = (sign, sub_nfa)
+        self.i = j + 1
+        s0, e0 = nfa.new(), nfa.new()
+        nfa.states[s0].edges.setdefault(MARK + str(la_id), set()).add(e0)
+        return nfa, s0, e0
 
     def _lit(self, nfa: NFA, ch: str) -> tuple[NFA, int, int]:
         s, e = nfa.new(), nfa.new()
@@ -585,20 +867,13 @@ class RegexCompiler:
             # as `der` still matches inside a longer word ("derx") because the surrounding word
             # characters supply the context. Stripping them (as an earlier version did) quietly
             # changed `^(dat|hatt)$` from a form inventory into a substring test.
-            inner = self.compile(core, search=infix)
-            nfa = NFA()
-            order = [0] + [x for x in range(1, len(inner.states))]
-            idx = {x: k for k, x in enumerate(order)}
-            nfa.states = [NFAState(final=inner.states[x].final) for x in order]
-            for k, x in enumerate(order):
-                nfa.states[k].eps = {idx[t] for t in inner.states[x].eps}
-                for c, ts in inner.states[x].edges.items():
-                    nfa.states[k].edges[c] = {idx[t] for t in ts}
+            inner = self._plain(core, infix)
+            nfa = inner.clone()
+            s_in, e_in = 0, None
+            for x, st in enumerate(nfa.states):
+                if st.final:
+                    e_in = x if e_in is None else e_in
             s0, e0 = nfa.new(), nfa.new()
-            s_in, e_in = idx[0], None
-            for x, k in idx.items():
-                if inner.states[x].final:
-                    e_in = k if e_in is None else e_in
             nfa.states[s0].eps.add(s_in)
             nfa.states[e_in].eps.add(e0)
             word = [c for c in self.alphabet if c not in (" ", "\\t", "\\n")]
@@ -606,7 +881,10 @@ class RegexCompiler:
                 nfa.states[s0].edges.setdefault(c, set()).add(s0)
                 nfa.states[e0].edges.setdefault(c, set()).add(e0)
             nfa.states[e0].eps.add(e_in)  # the occurrence may start later inside the token
-            return self._reroot(nfa, s0, e0)
+            nfa = self._reroot(nfa, s0, e0)
+            if nfa.lookaheads:
+                nfa = LookaheadNFA(nfa, self.alphabet)
+            return nfa
         if level in ("phrase", "any"):
             return self.compile(core, search=True)
         return self.compile(core, search=infix)

@@ -35,6 +35,17 @@ SYNTHETIC = [
     r"\bm\w*", r"\b(more|most)\b", r"\bthe\b.*\bbig\b", r"if\b.*\bthen\b", r"\bwéi\b",
 ]
 
+# Lookahead battery. Same harness on purpose: one differential run proves both zero-width constructs,
+# because a card guard mixes them (`\bmore\s+(?!than\b|...)`). The cases are chosen for the places the
+# obligation can be decided late: the test ending on a boundary (decides on the NEXT adjacency), the
+# test ending at end-of-word (decides only in the END-context finality check), and an assertion inside
+# a loop (re-entered per pass).
+SYNTHETIC_LA = [
+    r"more(?!than)", r"more(?!than\b)", r"more\s+(?!than\b|or\b)", r"(?!more)most",
+    r"(?!enough)\bthe\b", r"en\b(?!ough)\w*", r"(?=than)than\b", r"than(?!\b)",
+    r"a(?!b)c", r"(?!a)ab", r"more(?!than|less)enough",
+]
+
 
 def corpus(rng: random.Random, sig: tuple[str, ...], n: int, maxlen: int) -> list[str]:
     """Strings over the SAME alphabet the automaton is built over: a character outside SIGMA would
@@ -100,6 +111,8 @@ def main() -> None:
 
     for pat in SYNTHETIC:
         run(pat, alpha_src, False)
+    for pat in SYNTHETIC_LA:
+        run(pat, alpha_src, False)
     for pat in sorted(set(guards)):
         run(pat, alpha_src, True)
 
@@ -110,12 +123,14 @@ def main() -> None:
         "alphabet": f"src side of {a.pairs}, {len(alpha_src.chars)} chars",
         "patterns_tested": len(rows),
         "guard_patterns": len(guards),
+        "lookahead_patterns": len(SYNTHETIC_LA),
         "strings_per_pattern": a.samples,
         "rows": rows,
         "applicability_statuses": dict(app_counts),
         "applicability_sample": app["rows"][:14],
         # two different findings, never merged: a disagreement with re means the automaton is WRONG;
-        # a still-undecidable guard means the fragment does not cover a construct (currently (?!)
+        # a still-undecidable guard means the fragment does not cover a construct (lookahead was the
+        # last one; it is covered now, so a non-empty list here names a NEW gap)
         "disagreements_with_re": [d for d in disagreements if d["kind"] == "disagreement_with_re"],
         "guards_still_undecidable": [d for d in disagreements
                                      if d["kind"] == "guard_still_undecidable"],

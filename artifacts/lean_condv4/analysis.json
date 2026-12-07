@@ -1,19 +1,17 @@
 {
-  "alphabet_size": 94,
-  "alphabet": "<^> !\"%'(),-./0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWZabcdefghijklmnopqrstuvwxyzÄÉËàäçèéêëôöü–‘’“„<$>",
+  "alphabet_size": 82,
+  "alphabet": "<^> !\"'(),-.0123456789:;?ABCDEFGHIJKLMNOPRSTUVWZabcdefghijklmnoprstuvwxyzËäèéëü–’“„<$>",
   "constraints": 136,
   "by_status": {
-    "out_of_fragment": 98,
-    "ok": 26,
+    "out_of_fragment": 64,
+    "ok": 60,
     "dead": 1,
     "missing_value": 11
   },
   "out_of_fragment_reasons": {
     "not a regex constraint": 58,
-    "construct (?!": 2,
-    "(?...) group": 15,
-    "\\b zero-width assertion": 16,
-    "construct (?=": 5,
+    "construct (?<=": 1,
+    "$ inside a lookahead": 3,
     "alphabet is word/TAG pairs, not characters": 2
   },
   "cards_dead": [
@@ -29,29 +27,20 @@
     "LB_0006",
     "LB_0007",
     "LB_0008",
-    "LB_0009",
     "LB_043df73a4d65",
     "LB_06bee872a4b3",
-    "LB_094bd032b36c",
     "LB_0a25767e516e",
     "LB_0c9c0e28da81",
     "LB_15af0fc3dca0",
     "LB_220fd2c27201",
     "LB_26d36eb1e29b",
     "LB_27c64c1f7e4b",
-    "LB_28068bea6d91",
     "LB_2e47463db059",
     "LB_2ebda66afe75",
-    "LB_3432e8148f68",
     "LB_34e781490e7b",
-    "LB_353e50a17df4",
-    "LB_363a21684c8f",
-    "LB_374581869ba8",
     "LB_37643acfef1c",
-    "LB_3c542bb77f7d",
     "LB_44a8fa6bbb3a",
     "LB_473d56626cdb",
-    "LB_4748b3f93481",
     "LB_542b90c61528",
     "LB_55471d5dc4b4",
     "LB_55952182c95e",
@@ -59,18 +48,13 @@
     "LB_60a8ad9a179d",
     "LB_6939ba4e39e5",
     "LB_6aaecaa94cb6",
-    "LB_73a7f3d6dede",
     "LB_7541967ff8cf",
     "LB_78659ea08757",
-    "LB_7af453fdf249",
     "LB_7ba71aa6e282",
     "LB_7bd0259578eb",
     "LB_7eec267b5068",
     "LB_89efbbfdabf2",
     "LB_8e8c0ac9bf52",
-    "LB_946a24dd25d6",
-    "LB_9789dfb15623",
-    "LB_9a1ce174385f",
     "LB_9d86392ccf45",
     "LB_POS_negation_after_finite",
     "LB_POS_v1_forbidden",
@@ -85,8 +69,6 @@
     "LB_c6523b2803ed",
     "LB_c8bc55f974a6",
     "LB_ce9b853ce4ee",
-    "LB_d121073f582e",
-    "LB_d24d2597cb78",
     "LB_d43476c38b5b",
     "LB_d843e59857e4",
     "LB_e201de9bd278",
@@ -95,10 +77,9 @@
     "LB_eba5f250d9ce",
     "LB_f1609124fa06",
     "LB_f23b55b3415f",
-    "LB_f73c08e1e60c",
     "LB_fb5d91622d69"
   ],
-  "cards_with_obligation": 21,
+  "cards_with_obligation": 32,
   "unsatisfiable_cards": [
     {
       "card_id": "LB_8925c39346bf",
@@ -116,49 +97,46 @@
   "satisfiable_witnesses": {
     "LB_0004": "",
     "LB_0007": "",
+    "LB_094bd032b36c": "",
     "LB_0009": "",
     "LB_430c8fe9970a": "en",
     "LB_d121073f582e": "en",
     "LB_3ed3f92988a1": "er",
     "LB_6b1343e99ac4": "er",
+    "LB_28068bea6d91": "0t",
+    "LB_9789dfb15623": "méi a",
     "LB_20ad587cbb47": "",
     "LB_34e781490e7b": "",
-    "LB_e934783fef93": "d'A",
+    "LB_e934783fef93": "d' A0",
     "LB_b8a95b630126": "dee",
+    "LB_363a21684c8f": "een",
     "LB_dbe36dff4e9f": "keen",
+    "LB_946a24dd25d6": "eis",
     "LB_baf7cca40aa2": "säin",
-    "LB_8e8c0ac9bf52": "\u0000dem ",
+    "LB_8e8c0ac9bf52": "\u0000dem ! a ",
     "LB_57f18e8973cc": "däers",
     "LB_478dad078661": "där",
+    "LB_4748b3f93481": "",
     "LB_374581869ba8": "en",
-    "LB_12f8711db9e4": "t"
+    "LB_7af453fdf249": "",
+    "LB_3432e8148f68": "f",
+    "LB_12f8711db9e4": "t",
+    "LB_9a1ce174385f": "wär'äaaaéééééiert",
+    "LB_73a7f3d6dede": "géif",
+    "LB_3c542bb77f7d": "éieren"
   },
   "pair_conflicts": [
     {
       "cards": [
-        "LB_12f8711db9e4",
-        "LB_20ad587cbb47"
+        "LB_20ad587cbb47",
+        "LB_363a21684c8f"
       ],
       "why": "obligations cannot hold together in SIGMA*"
     },
     {
       "cards": [
         "LB_20ad587cbb47",
-        "LB_374581869ba8"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_3ed3f92988a1"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_430c8fe9970a"
+        "LB_3c542bb77f7d"
       ],
       "why": "obligations cannot hold together in SIGMA*"
     },
@@ -179,7 +157,7 @@
     {
       "cards": [
         "LB_20ad587cbb47",
-        "LB_6b1343e99ac4"
+        "LB_73a7f3d6dede"
       ],
       "why": "obligations cannot hold together in SIGMA*"
     },
@@ -193,7 +171,7 @@
     {
       "cards": [
         "LB_20ad587cbb47",
-        "LB_b8a95b630126"
+        "LB_9789dfb15623"
       ],
       "why": "obligations cannot hold together in SIGMA*"
     },
@@ -201,20 +179,6 @@
       "cards": [
         "LB_20ad587cbb47",
         "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_d121073f582e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_dbe36dff4e9f"
       ],
       "why": "obligations cannot hold together in SIGMA*"
     },
@@ -227,29 +191,22 @@
     },
     {
       "cards": [
-        "LB_374581869ba8",
+        "LB_478dad078661",
         "LB_8e8c0ac9bf52"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_3ed3f92988a1",
-        "LB_8e8c0ac9bf52"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_430c8fe9970a",
-        "LB_baf7cca40aa2"
       ],
       "why": "obligations cannot hold together in SIGMA*"
     },
     {
       "cards": [
         "LB_478dad078661",
-        "LB_8e8c0ac9bf52"
+        "LB_9789dfb15623"
+      ],
+      "why": "obligations cannot hold together in SIGMA*"
+    },
+    {
+      "cards": [
+        "LB_478dad078661",
+        "LB_e934783fef93"
       ],
       "why": "obligations cannot hold together in SIGMA*"
     },
@@ -262,41 +219,20 @@
     },
     {
       "cards": [
-        "LB_6b1343e99ac4",
-        "LB_8e8c0ac9bf52"
+        "LB_57f18e8973cc",
+        "LB_9789dfb15623"
       ],
       "why": "obligations cannot hold together in SIGMA*"
     },
     {
       "cards": [
-        "LB_8e8c0ac9bf52",
-        "LB_d121073f582e"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_b8a95b630126",
-        "LB_baf7cca40aa2"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_b8a95b630126",
-        "LB_dbe36dff4e9f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_baf7cca40aa2",
-        "LB_dbe36dff4e9f"
+        "LB_57f18e8973cc",
+        "LB_e934783fef93"
       ],
       "why": "obligations cannot hold together in SIGMA*"
     }
   ],
-  "pair_budget_used": 210,
+  "pair_budget_used": 496,
   "notes": [],
   "facts": [
     {
@@ -341,7 +277,7 @@
       "status": "ok",
       "reason": "",
       "witness": "null",
-      "n_states": 7
+      "n_states": 11
     },
     {
       "card_id": "LB_0005",
@@ -374,7 +310,7 @@
       "status": "ok",
       "reason": "",
       "witness": "\u0000g ",
-      "n_states": 24
+      "n_states": 34
     },
     {
       "card_id": "LB_0007",
@@ -383,7 +319,7 @@
       "level": "sentence",
       "pattern": "(?:^|(?<=\\s))(?!g)[^\\s]*g",
       "status": "out_of_fragment",
-      "reason": "construct (?!",
+      "reason": "construct (?<=",
       "witness": null,
       "n_states": 0
     },
@@ -426,10 +362,10 @@
       "kind": "must_exclude_regex",
       "level": "token",
       "pattern": "(?:^|\\s)(?:lf|rm|rn)(?:\\s|$)",
-      "status": "out_of_fragment",
-      "reason": "(?...) group",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "\u0000lf ",
+      "n_states": 50
     },
     {
       "card_id": "LB_094bd032b36c",
@@ -437,10 +373,10 @@
       "kind": "applicability_regex",
       "level": "sentence",
       "pattern": "(?:lf|ʀm|ʀn)(?:[\\s\\]\\)]|$)",
-      "status": "out_of_fragment",
-      "reason": "(?...) group",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "lf ",
+      "n_states": 12
     },
     {
       "card_id": "LB_f23b55b3415f",
@@ -481,10 +417,10 @@
       "kind": "applicability_regex",
       "level": "sentence",
       "pattern": "(?:^|\\s)s\\w*",
-      "status": "out_of_fragment",
-      "reason": "(?...) group",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "\u0000s",
+      "n_states": 13
     },
     {
       "card_id": "LB_6aaecaa94cb6",
@@ -514,10 +450,10 @@
       "kind": "applicability_regex",
       "level": "sentence",
       "pattern": "\\b\\w*(?:[pbtdkgfvzš]|sch|ch)\\s+[aeiou]",
-      "status": "out_of_fragment",
-      "reason": "\\b zero-width assertion",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "b a",
+      "n_states": 19
     },
     {
       "card_id": "LB_af4c109319bd",
@@ -538,8 +474,8 @@
       "pattern": "[a-z]n\\s+[bcfjklmpqrsuvwxyz]",
       "status": "ok",
       "reason": "",
-      "witness": "anb",
-      "n_states": 8
+      "witness": "an b",
+      "n_states": 11
     },
     {
       "card_id": "LB_0009",
@@ -547,10 +483,10 @@
       "kind": "applicability_regex",
       "level": "sentence",
       "pattern": "\\b\\w*n\\b",
-      "status": "out_of_fragment",
-      "reason": "\\b zero-width assertion",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "n",
+      "n_states": 6
     },
     {
       "card_id": "LB_430c8fe9970a",
@@ -561,7 +497,7 @@
       "status": "ok",
       "reason": "",
       "witness": "en",
-      "n_states": 9
+      "n_states": 12
     },
     {
       "card_id": "LB_c8bc55f974a6",
@@ -594,7 +530,7 @@
       "status": "ok",
       "reason": "",
       "witness": "en",
-      "n_states": 11
+      "n_states": 16
     },
     {
       "card_id": "LB_d121073f582e",
@@ -602,10 +538,10 @@
       "kind": "applicability_regex",
       "level": "sentence",
       "pattern": "\\b(de|den|déi|der)\\b[^,;.]{0,30}\\b[a-zäéëiöûüàâç]{3,}en\\b",
-      "status": "out_of_fragment",
-      "reason": "\\b zero-width assertion",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "déi déien",
+      "n_states": 60000
     },
     {
       "card_id": "LB_3ed3f92988a1",
@@ -616,7 +552,7 @@
       "status": "ok",
       "reason": "",
       "witness": "er",
-      "n_states": 11
+      "n_states": 16
     },
     {
       "card_id": "LB_6b1343e99ac4",
@@ -627,7 +563,7 @@
       "status": "ok",
       "reason": "",
       "witness": "er",
-      "n_states": 11
+      "n_states": 16
     },
     {
       "card_id": "LB_ce9b853ce4ee",
@@ -646,10 +582,10 @@
       "kind": "applicability_regex",
       "level": "phrase",
       "pattern": "\\b\\w+er\\b",
-      "status": "out_of_fragment",
-      "reason": "\\b zero-width assertion",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "0er",
+      "n_states": 8
     },
     {
       "card_id": "LB_d843e59857e4",
@@ -715,7 +651,7 @@
       "status": "dead",
       "reason": "obligation unsatisfiable in SIGMA*",
       "witness": null,
-      "n_states": 10
+      "n_states": 11
     },
     {
       "card_id": "LB_28068bea6d91",
@@ -723,10 +659,10 @@
       "kind": "must_include_regex",
       "level": "phrase",
       "pattern": "\\b\\w+t\\b",
-      "status": "out_of_fragment",
-      "reason": "\\b zero-width assertion",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "0t",
+      "n_states": 6
     },
     {
       "card_id": "LB_c04479eff1f1",
@@ -745,10 +681,10 @@
       "kind": "must_include_regex",
       "level": "phrase",
       "pattern": "\\bméi\\s+[a-zà-ÿ]+\\b",
-      "status": "out_of_fragment",
-      "reason": "\\b zero-width assertion",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "méi a",
+      "n_states": 20
     },
     {
       "card_id": "LB_9789dfb15623",
@@ -756,10 +692,10 @@
       "kind": "applicability_regex",
       "level": "phrase",
       "pattern": "\\bméi\\b",
-      "status": "out_of_fragment",
-      "reason": "\\b zero-width assertion",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "méi",
+      "n_states": 10
     },
     {
       "card_id": "LB_2e47463db059",
@@ -778,10 +714,10 @@
       "kind": "applicability_regex",
       "level": "token",
       "pattern": "^(?:gutt|wéineg|gär|besser|manner|méi gär|wéi gär)$",
-      "status": "out_of_fragment",
-      "reason": "(?...) group",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "gär",
+      "n_states": 61
     },
     {
       "card_id": "LB_0c9c0e28da81",
@@ -802,7 +738,7 @@
       "pattern": "^(den|d'|dem|der)\\s+[a-z]+\\s+[a-z]+$",
       "status": "ok",
       "reason": "",
-      "witness": "d'",
+      "witness": "d' a a",
       "n_states": 11
     },
     {
@@ -836,7 +772,7 @@
       "status": "ok",
       "reason": "",
       "witness": "dem",
-      "n_states": 12
+      "n_states": 14
     },
     {
       "card_id": "LB_9d86392ccf45",
@@ -867,7 +803,7 @@
       "level": "phrase",
       "pattern": "(?:^|\\s)(déi|d'|där|der)(?=(?:$|\\s|[']))",
       "status": "out_of_fragment",
-      "reason": "construct (?=",
+      "reason": "$ inside a lookahead",
       "witness": null,
       "n_states": 0
     },
@@ -900,7 +836,7 @@
       "level": "phrase",
       "pattern": "(?:^|\\s)(dat|d'|deem|dem)(?=(?:$|\\s|[']))",
       "status": "out_of_fragment",
-      "reason": "construct (?=",
+      "reason": "$ inside a lookahead",
       "witness": null,
       "n_states": 0
     },
@@ -935,7 +871,7 @@
       "status": "ok",
       "reason": "",
       "witness": "d'",
-      "n_states": 18
+      "n_states": 20
     },
     {
       "card_id": "LB_34e781490e7b",
@@ -956,8 +892,8 @@
       "pattern": "(^|\\s)(d|den|de)\\s+\\w+\\s+\\w+(\\s|$)",
       "status": "ok",
       "reason": "",
-      "witness": "\u0000d ",
-      "n_states": 28
+      "witness": "\u0000d 0 0 ",
+      "n_states": 58
     },
     {
       "card_id": "LB_34e781490e7b",
@@ -966,7 +902,7 @@
       "level": "phrase",
       "pattern": "(?:^|\\s)(deen|den|déi|d'|där|der|dat|deem|dem|deenen)(?=(?:$|\\s|[']))",
       "status": "out_of_fragment",
-      "reason": "construct (?=",
+      "reason": "$ inside a lookahead",
       "witness": null,
       "n_states": 0
     },
@@ -989,8 +925,8 @@
       "pattern": "d'\\s+[A-Z]\\w+|dat\\s+\\w+\\s+[A-Z]\\w+",
       "status": "ok",
       "reason": "",
-      "witness": "d'A",
-      "n_states": 37
+      "witness": "d' A0",
+      "n_states": 46
     },
     {
       "card_id": "LB_b8a95b630126",
@@ -1001,7 +937,7 @@
       "status": "ok",
       "reason": "",
       "witness": "dee",
-      "n_states": 13
+      "n_states": 18
     },
     {
       "card_id": "LB_ae5008a66d74",
@@ -1042,10 +978,10 @@
       "kind": "applicability_regex",
       "level": "phrase",
       "pattern": "(?:^|\\s)(\\d+|ee?n|zwee|dräi|fënnech|sechsech|siwen|aacht|néng|zéng|eelef)(?:\\s|$)",
-      "status": "out_of_fragment",
-      "reason": "(?...) group",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "\u00000 ",
+      "n_states": 150
     },
     {
       "card_id": "LB_363a21684c8f",
@@ -1053,10 +989,10 @@
       "kind": "must_exclude_regex",
       "level": "phrase",
       "pattern": "^\\s*\\*?\\s*(een|ee\\(n\\)|e\\(n\\))\\b",
-      "status": "out_of_fragment",
-      "reason": "\\b zero-width assertion",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "een",
+      "n_states": 13
     },
     {
       "card_id": "LB_dbe36dff4e9f",
@@ -1067,7 +1003,7 @@
       "status": "ok",
       "reason": "",
       "witness": "keen",
-      "n_states": 7
+      "n_states": 11
     },
     {
       "card_id": "LB_e51077fe7961",
@@ -1086,10 +1022,10 @@
       "kind": "applicability_regex",
       "level": "token",
       "pattern": "^(?:i|me|we|us|you)$",
-      "status": "out_of_fragment",
-      "reason": "(?...) group",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "i",
+      "n_states": 19
     },
     {
       "card_id": "LB_27c64c1f7e4b",
@@ -1108,10 +1044,10 @@
       "kind": "applicability_regex",
       "level": "token",
       "pattern": "^(?:dir|der|iech)$",
-      "status": "out_of_fragment",
-      "reason": "(?...) group",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "der",
+      "n_states": 19
     },
     {
       "card_id": "LB_0a25767e516e",
@@ -1174,10 +1110,10 @@
       "kind": "must_include_regex",
       "level": "token",
       "pattern": "\\beis(e|en|em|er)?\\b",
-      "status": "out_of_fragment",
-      "reason": "\\b zero-width assertion",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "eis",
+      "n_states": 38
     },
     {
       "card_id": "LB_946a24dd25d6",
@@ -1196,10 +1132,10 @@
       "kind": "applicability_regex",
       "level": "token",
       "pattern": "\\b(mäi|meng|däi|däin|dein|sen|seng|säin|hir|hiren|eise|eiser|äer|är)\\w*\\b",
-      "status": "out_of_fragment",
-      "reason": "\\b zero-width assertion",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "är",
+      "n_states": 150
     },
     {
       "card_id": "LB_baf7cca40aa2",
@@ -1210,7 +1146,7 @@
       "status": "ok",
       "reason": "",
       "witness": "säin",
-      "n_states": 7
+      "n_states": 11
     },
     {
       "card_id": "LB_baf7cca40aa2",
@@ -1221,7 +1157,7 @@
       "status": "ok",
       "reason": "",
       "witness": "hir",
-      "n_states": 6
+      "n_states": 9
     },
     {
       "card_id": "LB_44a8fa6bbb3a",
@@ -1242,8 +1178,8 @@
       "pattern": "(^|\\s)(dem|der)(\\s+[^\\s]+){1,3}\\s+([a-zäéëüîôâöä]+)\\s",
       "status": "ok",
       "reason": "",
-      "witness": "\u0000dem ",
-      "n_states": 49
+      "witness": "\u0000dem ! a ",
+      "n_states": 165
     },
     {
       "card_id": "LB_8e8c0ac9bf52",
@@ -1265,7 +1201,7 @@
       "status": "ok",
       "reason": "",
       "witness": "däers",
-      "n_states": 11
+      "n_states": 13
     },
     {
       "card_id": "LB_478dad078661",
@@ -1276,7 +1212,7 @@
       "status": "ok",
       "reason": "",
       "witness": "där",
-      "n_states": 7
+      "n_states": 9
     },
     {
       "card_id": "LB_c6523b2803ed",
@@ -1339,10 +1275,10 @@
       "kind": "applicability_regex",
       "level": "phrase",
       "pattern": "\\b(mam|beim|am|zum|vum|um)\\b",
-      "status": "out_of_fragment",
-      "reason": "\\b zero-width assertion",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "am",
+      "n_states": 38
     },
     {
       "card_id": "LB_4748b3f93481",
@@ -1350,10 +1286,10 @@
       "kind": "must_exclude_regex",
       "level": "sentence",
       "pattern": "^(?!zur).*der$",
-      "status": "out_of_fragment",
-      "reason": "construct (?!",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "der",
+      "n_states": 8
     },
     {
       "card_id": "LB_4748b3f93481",
@@ -1361,10 +1297,10 @@
       "kind": "applicability_regex",
       "level": "phrase",
       "pattern": "\\b(mat|bei|an|op|zu|vun|un|fir)\\s+der\\b",
-      "status": "out_of_fragment",
-      "reason": "\\b zero-width assertion",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "an der",
+      "n_states": 52
     },
     {
       "card_id": "LB_89efbbfdabf2",
@@ -1383,10 +1319,10 @@
       "kind": "applicability_regex",
       "level": "phrase",
       "pattern": "(?:^|\\s)(?:ënner|iwwer|hanner|tëschen)(?:t)?\\s+[bcdfghjklmnpqrstvwxyzàäâéèêëîïöôûü]",
-      "status": "out_of_fragment",
-      "reason": "(?...) group",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "\u0000iwwer b",
+      "n_states": 89
     },
     {
       "card_id": "LB_15af0fc3dca0",
@@ -1405,10 +1341,10 @@
       "kind": "applicability_regex",
       "level": "phrase",
       "pattern": "(?:^|\\s)(?:ënner|iwwer|hanner|tëschen)\\s+[aeiouàâäéèêëîïöôûü]",
-      "status": "out_of_fragment",
-      "reason": "(?...) group",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "\u0000iwwer a",
+      "n_states": 85
     },
     {
       "card_id": "LB_374581869ba8",
@@ -1419,7 +1355,7 @@
       "status": "ok",
       "reason": "",
       "witness": "en",
-      "n_states": 11
+      "n_states": 16
     },
     {
       "card_id": "LB_374581869ba8",
@@ -1427,10 +1363,10 @@
       "kind": "applicability_regex",
       "level": "sentence",
       "pattern": "(?=.*\\b(ech|mäer)\\b)(?=.*\\b[a-zäéëiöûüàâçøåæ]+en\\b)",
-      "status": "out_of_fragment",
-      "reason": "construct (?=",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "aen ech",
+      "n_states": 66
     },
     {
       "card_id": "LB_c2fe39013bb2",
@@ -1449,10 +1385,10 @@
       "kind": "must_exclude_regex",
       "level": "token",
       "pattern": "^(?:.*(?:tt|dd|ss|zz))$",
-      "status": "out_of_fragment",
-      "reason": "(?...) group",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "dd",
+      "n_states": 34
     },
     {
       "card_id": "LB_3432e8148f68",
@@ -1460,10 +1396,10 @@
       "kind": "must_include_regex",
       "level": "token",
       "pattern": "^.*(?:[ptkfs])$",
-      "status": "out_of_fragment",
-      "reason": "(?...) group",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "f",
+      "n_states": 12
     },
     {
       "card_id": "LB_d43476c38b5b",
@@ -1485,7 +1421,7 @@
       "status": "ok",
       "reason": "",
       "witness": "t",
-      "n_states": 7
+      "n_states": 12
     },
     {
       "card_id": "LB_f73c08e1e60c",
@@ -1504,10 +1440,10 @@
       "kind": "applicability_regex",
       "level": "sentence",
       "pattern": "(?=.*\\b(hu[a-z()]*|huet|hunn|sinn|sin|ass)\\b)(?=.*\\bge[a-zäéëiöûüàâç']+\\b)",
-      "status": "out_of_fragment",
-      "reason": "construct (?=",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "ge'hu",
+      "n_states": 101
     },
     {
       "card_id": "LB_9a1ce174385f",
@@ -1515,10 +1451,10 @@
       "kind": "must_include_regex",
       "level": "phrase",
       "pattern": "\\b(hat[a-z()']*|hatten|haten|hueten|hueren|hätt|w[aä]r[a-z()']*|waren|wiren)\\b[^.]{0,120}\\b(ge[a-zà-ÿ']+|[a-zà-ÿ]{4,}(éiert|iert)|gaangen|hat)\\b",
-      "status": "out_of_fragment",
-      "reason": "\\b zero-width assertion",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "wär'äaaaéééééiert",
+      "n_states": 60000
     },
     {
       "card_id": "LB_73a7f3d6dede",
@@ -1526,10 +1462,10 @@
       "kind": "must_include_regex",
       "level": "token",
       "pattern": "\\bgéif\\w*\\b",
-      "status": "out_of_fragment",
-      "reason": "\\b zero-width assertion",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "géif",
+      "n_states": 30
     },
     {
       "card_id": "LB_353e50a17df4",
@@ -1548,10 +1484,10 @@
       "kind": "applicability_regex",
       "level": "sentence",
       "pattern": "\\b(datt|dass|well|wéini|wann|ob|wat|fir datt|esou datt)\\b",
-      "status": "out_of_fragment",
-      "reason": "\\b zero-width assertion",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "ob",
+      "n_states": 78
     },
     {
       "card_id": "LB_78659ea08757",
@@ -1570,10 +1506,10 @@
       "kind": "must_include_regex",
       "level": "token",
       "pattern": "\\w*éieren\\b",
-      "status": "out_of_fragment",
-      "reason": "\\b zero-width assertion",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "éieren",
+      "n_states": 34
     },
     {
       "card_id": "LB_3c542bb77f7d",
@@ -1581,10 +1517,10 @@
       "kind": "applicability_regex",
       "level": "token",
       "pattern": "^[\\p{L}]+(?:éieren|eieren)$",
-      "status": "out_of_fragment",
-      "reason": "(?...) group",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "Leieren",
+      "n_states": 28
     },
     {
       "card_id": "LB_f1609124fa06",
@@ -1614,10 +1550,10 @@
       "kind": "applicability_regex",
       "level": "token",
       "pattern": "^[\\p{L}]+(?:abel|ass|e)?$",
-      "status": "out_of_fragment",
-      "reason": "(?...) group",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "L",
+      "n_states": 12
     },
     {
       "card_id": "LB_043df73a4d65",
@@ -1649,7 +1585,7 @@
       "pattern": "^(bonjour|voilà|Bonjour|Voilà)$",
       "status": "ok",
       "reason": "",
-      "witness": "Voilà",
+      "witness": "Bonjour",
       "n_states": 46
     },
     {
@@ -1669,10 +1605,10 @@
       "kind": "applicability_regex",
       "level": "token",
       "pattern": "^(?:tatta|monni|cousin|cousine|niess|neveu|fils)$",
-      "status": "out_of_fragment",
-      "reason": "(?...) group",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "fils",
+      "n_states": 57
     },
     {
       "card_id": "LB_bf1449011785",
@@ -1691,10 +1627,10 @@
       "kind": "applicability_regex",
       "level": "token",
       "pattern": "^(?:mof|beige|orange|saumon)$",
-      "status": "out_of_fragment",
-      "reason": "(?...) group",
-      "witness": null,
-      "n_states": 0
+      "status": "ok",
+      "reason": "",
+      "witness": "mof",
+      "n_states": 40
     },
     {
       "card_id": "LB_6939ba4e39e5",
@@ -1799,122 +1735,138 @@
   "applicability": {
     "guards": 16,
     "by_status": {
-      "out_of_fragment": 16
+      "ok": 16
     },
     "rows": [
       {
         "card_id": "LB_9789dfb15623",
         "index": 0,
         "guard": "(?:\\bmore\\s+(?!than\\b|or\\b|less\\b|enough\\b|merely\\b|simply\\b)[a-zà-ÿ]{2,}\\b|\\b[a-zà-ÿ]{2,}er than\\b)",
-        "status": "out_of_fragment",
-        "reason": "construct (?!"
+        "status": "ok",
+        "witness": "more aa",
+        "n_states": 142
       },
       {
         "card_id": "LB_d24d2597cb78",
         "index": 0,
         "guard": "\\b(?:approximately|around|about)?\\s*\\b\\d{1,4}\\s+[a-zà-ÿ]{3,}\\b",
-        "status": "out_of_fragment",
-        "reason": "\\b zero-width assertion"
+        "status": "ok",
+        "witness": "0 aaa",
+        "n_states": 106
       },
       {
         "card_id": "LB_363a21684c8f",
         "index": 0,
         "guard": "^\\s*(one|someone|somebody)\\b",
-        "status": "out_of_fragment",
-        "reason": "\\b zero-width assertion"
+        "status": "ok",
+        "witness": "one",
+        "n_states": 18
       },
       {
         "card_id": "LB_946a24dd25d6",
         "index": 0,
         "guard": "\\b(my|his|her|its)\\b",
-        "status": "out_of_fragment",
-        "reason": "\\b zero-width assertion"
+        "status": "ok",
+        "witness": "my",
+        "n_states": 24
       },
       {
         "card_id": "LB_946a24dd25d6",
         "index": 1,
         "guard": "\\b(our|ours)\\b",
-        "status": "out_of_fragment",
-        "reason": "\\b zero-width assertion"
+        "status": "ok",
+        "witness": "our",
+        "n_states": 12
       },
       {
         "card_id": "LB_946a24dd25d6",
         "index": 2,
         "guard": "\\b(their|theirs)\\b",
-        "status": "out_of_fragment",
-        "reason": "\\b zero-width assertion"
+        "status": "ok",
+        "witness": "their",
+        "n_states": 16
       },
       {
         "card_id": "LB_f73c08e1e60c",
         "index": 0,
         "guard": "\\b(has|have|had)\\s+(?:[a-zà-ÿ']+ed|been|built|gone|done|made|seen|known|given|taken|found|kept|left|told|said|worn|drawn|grown|thrown|eaten|written|spoken|chosen|broken|beaten|fallen|forgotten|hidden|ridden|risen|shaken|stolen|run)\\b",
-        "status": "out_of_fragment",
-        "reason": "\\b zero-width assertion"
+        "status": "ok",
+        "witness": "had 'ed",
+        "n_states": 324
       },
       {
         "card_id": "LB_9a1ce174385f",
         "index": 0,
         "guard": "\\bhad\\s+(?:[a-zà-ÿ']+ed|been|built|gone|done|made|seen|known|given|taken|found|kept|left|told|said|proposed|allowed|refused|agreed|decided|announced|reported|wanted|tried|ordered)\\b",
-        "status": "out_of_fragment",
-        "reason": "\\b zero-width assertion"
+        "status": "ok",
+        "witness": "had 'ed",
+        "n_states": 266
       },
       {
         "card_id": "LB_73a7f3d6dede",
         "index": 0,
         "guard": "\\b(would|wouldn't|would've)\\b",
-        "status": "out_of_fragment",
-        "reason": "\\b zero-width assertion"
+        "status": "ok",
+        "witness": "would",
+        "n_states": 23
       },
       {
         "card_id": "LB_353e50a17df4",
         "index": 0,
         "guard": "\\b(that|when|if|because|although|while)\\s+you\\b",
-        "status": "out_of_fragment",
-        "reason": "\\b zero-width assertion"
+        "status": "ok",
+        "witness": "if you",
+        "n_states": 68
       },
       {
         "card_id": "LB_MIN01_comp_that",
         "index": 0,
         "guard": "\\bthat\\s+(he|she|it|they|we|i|you|the|a|un|een|d)\\b",
-        "status": "out_of_fragment",
-        "reason": "\\b zero-width assertion"
+        "status": "ok",
+        "witness": "that a",
+        "n_states": 60
       },
       {
         "card_id": "LB_MIN02_cond_if",
         "index": 0,
         "guard": "\\bif\\b",
-        "status": "out_of_fragment",
-        "reason": "\\b zero-width assertion"
+        "status": "ok",
+        "witness": "if",
+        "n_states": 8
       },
       {
         "card_id": "LB_MIN03_every_each",
         "index": 0,
         "guard": "\\b(every|each)\\b",
-        "status": "out_of_fragment",
-        "reason": "\\b zero-width assertion"
+        "status": "ok",
+        "witness": "each",
+        "n_states": 20
       },
       {
         "card_id": "LB_MIN04_negation_not",
         "index": 0,
         "guard": "\\b(not|n't)\\b",
-        "status": "out_of_fragment",
-        "reason": "\\b zero-width assertion"
+        "status": "ok",
+        "witness": "n't",
+        "n_states": 14
       },
       {
         "card_id": "LB_MIN05_than",
         "index": 0,
         "guard": "\\bthan\\b",
-        "status": "out_of_fragment",
-        "reason": "\\b zero-width assertion"
+        "status": "ok",
+        "witness": "than",
+        "n_states": 12
       },
       {
         "card_id": "LB_MIN06_without",
         "index": 0,
         "guard": "\\bwithout\\b",
-        "status": "out_of_fragment",
-        "reason": "\\b zero-width assertion"
+        "status": "ok",
+        "witness": "without",
+        "n_states": 18
       }
     ],
-    "source_alphabet_size": 91
+    "source_alphabet_size": 73
   }
 }

@@ -35,12 +35,24 @@ def test_prefix_obligation_language():
     assert not d.accepts("azur")
 
 
-def test_lookahead_is_reported_not_silently_miscompiled():
-    try:
-        compile_pattern("^(?!zur).*der$", AL, search=False)
-        raise AssertionError("lookahead must be rejected as out-of-fragment")
-    except UnsupportedRegex as exc:
-        assert "(?!" in exc.reason
+def test_lookahead_is_decided_and_its_limits_are_named():
+    """`(?!` used to be refused; it is now compiled by folding the assertion's progress into the
+    state (LookaheadNFA). What must NOT regress is the honesty of the boundary: a construct the
+    fragment cannot resolve is refused by name, never approximated."""
+    nfa = compile_pattern("^(?!zur).*der$", AL, search=False)
+    d = DFA(nfa, AL)
+    assert d.accepts("the der") and d.accepts("der")
+    assert not d.accepts("zurdur") and not d.accepts("zur der")
+    # a positive assertion is satisfied by the same suffix the rest of the pattern consumes
+    p = DFA(compile_pattern("^(?=zu).*der$", AL, search=False), AL)
+    assert p.accepts("zuder") and not p.accepts("xder")
+    # still refused, by name: left-context assertions, nested assertions, anchors inside a test
+    for pat in ("(?<=z)ur", "(?<!z)ur", "(?!z(?!u)r)ab", "(?!^z)ab", "(?=u$)ab"):
+        try:
+            compile_pattern(pat, AL, search=False)
+            raise AssertionError(f"{pat} must be refused, not compiled")
+        except UnsupportedRegex as exc:
+            assert exc.reason
 
 
 def test_conflict_uses_complement_and_intersection():

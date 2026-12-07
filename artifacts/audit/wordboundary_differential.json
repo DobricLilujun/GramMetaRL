@@ -1,7 +1,8 @@
 {
   "alphabet": "src side of data/external/pairs_en_lb.jsonl, 103 chars",
-  "patterns_tested": 30,
+  "patterns_tested": 41,
   "guard_patterns": 16,
+  "lookahead_patterns": 11,
   "strings_per_pattern": 3000,
   "rows": [
     {
@@ -131,9 +132,112 @@
       "guard_universal": false
     },
     {
+      "pattern": "more(?!than)",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "more(?!than\\b)",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "more\\s+(?!than\\b|or\\b)",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "(?!more)most",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "(?!enough)\\bthe\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "en\\b(?!ough)\\w*",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "(?=than)than\\b",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "than(?!\\b)",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "a(?!b)c",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
+      "pattern": "(?!a)ab",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": true,
+      "guard_universal": false
+    },
+    {
+      "pattern": "more(?!than|less)enough",
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
+    },
+    {
       "pattern": "(?:\\bmore\\s+(?!than\\b|or\\b|less\\b|enough\\b|merely\\b|simply\\b)[a-zà-ÿ]{2,}\\b|\\b[a-zà-ÿ]{2,}er than\\b)",
-      "status": "out_of_fragment",
-      "reason": "construct (?!"
+      "status": "compiled",
+      "tested": 3000,
+      "disagreements": 0,
+      "examples": [],
+      "guard_empty": false,
+      "guard_universal": false
     },
     {
       "pattern": "\\b(?:approximately|around|about)?\\s*\\b\\d{1,4}\\s+[a-zà-ÿ]{3,}\\b",
@@ -272,16 +376,16 @@
     }
   ],
   "applicability_statuses": {
-    "out_of_fragment": 1,
-    "ok": 15
+    "ok": 16
   },
   "applicability_sample": [
     {
       "card_id": "LB_9789dfb15623",
       "index": 0,
       "guard": "(?:\\bmore\\s+(?!than\\b|or\\b|less\\b|enough\\b|merely\\b|simply\\b)[a-zà-ÿ]{2,}\\b|\\b[a-zà-ÿ]{2,}er than\\b)",
-      "status": "out_of_fragment",
-      "reason": "construct (?!"
+      "status": "ok",
+      "witness": "more aa",
+      "n_states": 142
     },
     {
       "card_id": "LB_d24d2597cb78",
@@ -389,12 +493,6 @@
     }
   ],
   "disagreements_with_re": [],
-  "guards_still_undecidable": [
-    {
-      "pattern": "(?:\\bmore\\s+(?!than\\b|or\\b|less\\b|enough\\b|merely\\b|simply\\b)[a-zà-ÿ]{2,}\\b|\\b[a-zà-ÿ]{2,}er than\\b)",
-      "kind": "guard_still_undecidable",
-      "reason": "construct (?!"
-    }
-  ],
+  "guards_still_undecidable": [],
   "verdict": "sound_on_this_alphabet"
 }

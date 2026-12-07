@@ -1,4 +1,5 @@
 import json
+import re as _re
 """Word-boundary support in the formal regex fragment.
 
 `\b` is what every source_conditional guard in the current card set is written with, so the whole
@@ -91,11 +92,11 @@ def test_no_source_guard_is_blocked_by_word_boundary_anymore():
     # the narrow claim: nothing is refused because of \b any more
     boundary_blocked = [b for b in still_blocked if "boundary" in b[1]]
     assert not boundary_blocked, boundary_blocked
-    # and the honest remainder is named, not hidden. Measured on condv4: 12 of 16 guards compile;
-    # the 4 that do not are blocked by lookaround, which is a separate and still-open gap.
-    assert len(still_blocked) == 1, [b[1] for b in still_blocked]   # measured on condv4
-    for _g, reason in still_blocked:
-        assert reason in ("(?...) group", "construct (?!"), reason
+    # The honest remainder is named, not hidden. After \b the holdout was lookaround; implementing
+    # (?! / (?= closed it, so the contract NOW is: no guard in the current set is refused at all.
+    # If a future card introduces lookbehind, backreferences or a nested assertion, it lands here
+    # with a named reason instead of silently becoming an unguarded rule.
+    assert not still_blocked, [b[1] for b in still_blocked]
 
 
 def test_nfa_and_dfa_agree_on_boundary_languages():
@@ -109,15 +110,23 @@ def test_nfa_and_dfa_agree_on_boundary_languages():
             assert nfa.accepts(s) == dfa.accepts(s), (pat, s)
 
 
-def test_non_capturing_groups_parse_and_lookaround_is_still_refused():
+def test_non_capturing_groups_parse_and_lookaround_support_is_bounded():
     """A second defect surfaced while implementing \\b: `(?:` was refused because the parser tested
     `self.pat.startswith("?")` (the whole pattern) instead of the character at the cursor, and on the
-    rare pattern where the test passed, the cursor left ":" to be parsed as a literal."""
+    rare pattern where the test passed, the cursor left ":" to be parsed as a literal.
+
+    Lookahead is now SUPPORTED (tests/test_formal_lookahead.py pins its semantics against re); what
+    must still be refused by name is what the fragment cannot resolve: lookbehind (needs a left
+    context the automaton does not carry) and anchors or nested assertions inside a sub-pattern."""
     # literals stay inside SIGMA: a missing character would make a rejection an alphabet artifact
     d = _dfa(r"(?:mo|re)")
     assert d.accepts("mo") and d.accepts("re") and d.accepts("x re x")
     assert not d.accepts("mr") and not d.accepts(":mo")
-    for pat in (r"(?=a)b", r"(?!a)bc"):
+    for pat in (r"(?=a)b", r"(?!a)bc"):        # compiled, and correct on the tested points
+        d = _dfa(pat)
+        assert d.accepts("b") == bool(_re.search(pat, "b")), pat
+        assert d.accepts("ab") == bool(_re.search(pat, "ab")), pat
+    for pat in (r"(?<=a)b", r"(?<!a)b", r"(?!x(?!y)z)", r"(?!^x)ab", r"(?=y$)ab"):
         try:
             _dfa(pat)
         except UnsupportedRegex:
