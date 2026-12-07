@@ -2032,3 +2032,77 @@ data/rules/mbg_cards_condv4_reward.jsonl`, `--reliability data/rules/reliability
 smuggle an unsatisfiable card back in.
 
 Gates now **PASS=34 FAIL=3 WARN=16** (G43 PASS; FAILs remain G21, G24, G31). Tests: **66 passed**.
+
+---
+
+## 28. The last fragment gap is closed: `(?!` and `(?=` are decided, and all 16 source guards become decidable (2026-12-07, p6 branch)
+
+§26 named one blocker for decidable applicability: negative lookahead. It is now implemented, and the
+holdout card it was blocking — **`LB_9789dfb15623`, the comparative rule, one of the eight certified
+reward rules** — is decided like the rest.
+
+### 28.1 How it is compiled, and why the state had to grow
+
+An assertion tests the **remainder** of the word, so it cannot be compiled into a plain state graph: at
+the moment the assertion is passed the outcome is unknown. `(?!P)` / `(?=P)` become a zero-width `MARK`
+edge, and the assertion's progress travels **in the NFA state** as `(base state, obligations, pw)`,
+where `obligations` is a set of `(assertion id, sub-automaton state set)` and `pw` is the word-ness of
+the symbol just consumed. `pw` is not redundant: an assertion's own `\b` edges need the **left**
+adjacency, and the closure the subset construction calls after consuming a symbol is handed
+`prev_word=None`.
+
+The resolution happens inside `closure` / `raw_step` / `final_states` — the same three functions `\b`
+already used — so `DFA` subset construction, `complement`, `intersect`, `is_empty`, `witness` and the
+Lean export stay **single-sourced**. A parallel lookahead automaton would drift, and a drifting
+certificate is worse than no certificate.
+
+### 28.2 Two semantics bugs found by testing, both in the dangerous direction
+
+1. **Sub-automaton start.** `_alt`'s start state is a fresh state, not 0. Spawning the sub-automaton
+   from state 0 of an un-rooted graph made it unreachable: `a(?!b)` accepted `"ab"` (negative assertion
+   never fires → language **too big**, which under-reports conflicts and can manufacture a false
+   `guard_universal`). Fix: re-root the sub-pattern, and compile it **without** the search wrapper —
+   an assertion is anchored at its position, and wrapping it in `.*` would let it match a later
+   occurrence, which is not what an assertion means.
+2. **END as a right context.** `final_states` must close the pair set with END treated as non-word, the
+   same rule that lets a trailing `\b` close. Without it, `\b(?!a)b\b` rejected the single-character
+   word `"b"`, which `re.search` accepts.
+
+### 28.3 Proof, not examples (`scripts/wordboundary_differential.py`, one harness for both assertions)
+
+Over the source-side alphabet of the real corpus (103 chars incl. pattern literals):
+**41 patterns × 3,000 strings = 123,000 membership checks, 0 disagreements with `re.search`**
+(`artifacts/audit/wordboundary_differential.json`, verdict `sound_on_this_alphabet`). The battery now
+covers the cases where an obligation can only be decided late: a test ending on `\b` (decides on the
+*next* adjacency), a test ending at end-of-word (decides only in the END-context finality check), and
+an assertion inside a loop (re-entered per pass). Unit-level exhaustive checks (every string of length
+≤ 4 over a 6-symbol alphabet, 16 assertion patterns) are pinned in `tests/test_formal_lookahead.py`.
+
+### 28.4 What the card set gained, and what is still honestly refused
+
+`artifacts/lean_condv4/analysis.json`, same 95 cards / 136 constraints:
+
+| | before | after |
+|---|---|---|
+| constraints `ok` | 57 | **60** |
+| constraints `out_of_fragment` | 67 | 64 |
+| cards with a formalizable obligation | 31 | **32** |
+| source guards decided | 15 / 16 | **16 / 16** (`never_applicable=[]`, `unguarded=[]`) |
+| provably unsatisfiable cards | 3 | 3 (same ids) |
+| pair conflicts | 15 | 15 |
+| Lean kernel | 30/30 | 30/30 |
+
+The 7 lookaround patterns did **not** all become decidable, and the remainder is named rather than
+hidden: 4 decided, **3 refused under a new reason `$ inside a lookahead`** (an anchor inside a test
+refers to the string edge, which the sub-automaton never consumes), and 1 lookbehind `(?<=`. Nested
+assertions are refused too, with a stated resource cap `MAX_LOOKAHEADS = 4` because the obligation
+product is exponential in the number of assertions — a cap stated up front beats an OOM in the middle
+of a certificate run.
+
+The guard verdicts matter for the reward argument: no source guard in the current set is provably
+**never-applicable** (a silently inert rule) and none is **universal** (a "condition" that carries no
+information). That is a static fact about the reward's applicability layer, obtained once, rather than
+estimated by sampling.
+
+p6 gates: **PASS=33 FAIL=6 WARN=16** (was 31/7/17; the FAILs remain the recorded-by-design G41 plus
+G21/G23/G24/G31). p6 commit `cf7b657`.

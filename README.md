@@ -35,6 +35,7 @@ cannot be measured are reported as undecidable and abstain instead of producing 
 | Concordance signals that survived 2-10x more decisive pairs | **0 of 4** — `pg_during_während`, `pg_government_gouf`, `cond_if`, `than` all moved to or across their placebo band | evidence 16.4 |
 | Verdict-diversity rate (`divR`) of the exclusion candidates at 161 groups | **0.00** -> zero decisive pairs, untestable at any sane budget | `artifacts/p1/concordance_screen_cue6.json` |
 | Advantage coverage on **cue-targeted** prompts (the curriculum lever) | **18.0%** [12.8–24.7] at 161 prompts × 6 rollouts; shortlist set 17.9% | `artifacts/p1/reward_smoke_gemma3_12b_cue6.json` |
+| **All 16 source guards are statically decidable** (`(?!` was the last gap) | **16/16 ok**, `never_applicable=[]`, `unguarded=[]`; 123,000 differential checks vs `re.search`, 0 disagreements | p6 branch `scripts/wordboundary_differential.py` -> `artifacts/audit/wordboundary_differential.json`, evidence §28 |
 | SFT warmup executed (LoRA r16/α32 on 2,183 gated pairs, gemma-3-12b-it) | loss **4.54 → 1.21**, valid NLL **1.25**, 7/8 generations speak Luxembourgish | `artifacts/sft/sft_condv3_metrics.json` |
 | Same 80 prompts, two serving stacks (Ollama GGUF vs HF 4-bit in-process) | applicability **identical** (54/15/9/6/3/3/3 decided), coverage delta **0.000**, but gap sign agreement only **5/7**, max move **0.333** | `artifacts/p1/stack_replication_breadth80.json` |
 | Per-rule gaps that replicate across stacks | **positive 0/2, negative 2/2** — the anti-professional verdict replicates, the "I can teach" verdict does not | same artifact, gate **G34** |
@@ -1157,6 +1158,37 @@ Deeper documents:
 ---
 
 ## 14. Roadmap as currently written
+
+Four routes to a grammar gradient are **measured and closed** for the certified rule set (evidence
+§13-22): corpus-average cue rules (saturated or anti-professional), mining the policy's own errors
+(0 of 155 candidates certified), structural rules under GRPO (the policy never commits the error,
+0/707), and pairwise manufactured negatives (a word-order placebo beats the grammar error by
+-108 nats). Two instrument-side routes were then closed too: the POS-lite ceiling is not a lexicon
+artifact (an independent UD tagger buys +0.010 coverage and costs 17.7pp of held-out agreement, §24),
+and a weaker policy does not produce the structural errors either (§25). What is left, in the order
+that the measurements imply:
+
+1. **Decidable-layer work continues on the p6 branch** (`p6-lean-verified-grammar`). `` and
+   `(?!` / `(?=` are now decided (16/16 source guards, §28). Still refused by name, and each needs a
+   distinct mechanism: lookbehind `(?<=` / `(?<!` (the automaton carries no left context), anchors
+   inside an assertion (`^`/`$` refer to the string edge), and nested assertions (obligation stack).
+   `MAX_LOOKAHEADS = 4` is a stated resource cap, not a discovery.
+2. **Use the static verdicts, not just sample them.** The formal layer now reports, per card: dead
+   pattern, unsatisfiable obligation, never-applicable guard, universal guard, pair conflict. Those are
+   one-shot facts about the reward; the pipeline should consume them as filters (G41/G43 exist for
+   exactly this) instead of re-estimating them with rollouts.
+3. **A reward that can bite needs an error model, not more rules.** The pairwise negatives built in
+   §21 are the asset; the §22 placebo says they must be scored against a *matched* control, so the
+   open question is a contrast that is grammar-specific by construction (minimal pairs inside the
+   construction the rule inspects, e.g. agreement/position edits rather than token shuffles).
+4. **The P3 argument stands where it was always standing:** POS/constituent structure. Order rules are
+   undecidable at token granularity (§18.2) and ~30% of finite verbs are invisible to frame induction
+   (§23). Any next instrument step needs morphology or a real tagger, and §24 measured that a tagger
+   alone does not buy the rule.
+5. Plans P1-P5 (`paper/research_plans/`, not in this repo until the owner authorizes the push) record
+   the same ordering: capability first (SFT is a capability lever, not a signal lever, §16.7), then
+   instrument, then a gradient that survives a placebo.
+
 
 | plan | one-line status |
 |---|---|
