@@ -36,6 +36,7 @@ cannot be measured are reported as undecidable and abstain instead of producing 
 | Verdict-diversity rate (`divR`) of the exclusion candidates at 161 groups | **0.00** -> zero decisive pairs, untestable at any sane budget | `artifacts/p1/concordance_screen_cue6.json` |
 | Advantage coverage on **cue-targeted** prompts (the curriculum lever) | **18.0%** [12.8–24.7] at 161 prompts × 6 rollouts; shortlist set 17.9% | `artifacts/p1/reward_smoke_gemma3_12b_cue6.json` |
 | **All 16 source guards are statically decidable** (`(?!` was the last gap) | **16/16 ok**, `never_applicable=[]`, `unguarded=[]`; 123,000 differential checks vs `re.search`, 0 disagreements | p6 branch `scripts/wordboundary_differential.py` -> `artifacts/audit/wordboundary_differential.json`, evidence §28 |
+| **Retraction: the 3 "provably unsatisfiable" cards** | **0** sound certificates remain — 2 were a level/scope split with the verifier, 1 was source code; the removal stands on measured penalty rates (94.5 % / 88.8 %) | p6 `artifacts/lean_condv4/analysis.json`, evidence §29 |
 | SFT warmup executed (LoRA r16/α32 on 2,183 gated pairs, gemma-3-12b-it) | loss **4.54 → 1.21**, valid NLL **1.25**, 7/8 generations speak Luxembourgish | `artifacts/sft/sft_condv3_metrics.json` |
 | Same 80 prompts, two serving stacks (Ollama GGUF vs HF 4-bit in-process) | applicability **identical** (54/15/9/6/3/3/3 decided), coverage delta **0.000**, but gap sign agreement only **5/7**, max move **0.333** | `artifacts/p1/stack_replication_breadth80.json` |
 | Per-rule gaps that replicate across stacks | **positive 0/2, negative 2/2** — the anti-professional verdict replicates, the "I can teach" verdict does not | same artifact, gate **G34** |
@@ -509,6 +510,22 @@ which also shows the structural card's contribution to condv4's apparent FP rise
 Per-rule penalty load is now printed by the gated pipeline (`per_rule_penalty_load` in
 `artifacts/audit/gated_condv4_rewardset.json`) because an aggregate FP rate hides concentration: eight
 rewarded rules sit between **0.081 and 0.309**, so no single rule dominates the term.
+
+**Correction (2026-12-07, evidence §29).** The phrase "provably unsatisfiable" above no longer holds.
+On the p6 branch a guard now replays every "no string can satisfy this card" verdict against real
+corpus targets with the production verifier, and it contradicted **2 of the 3** certificates: the
+formal layer resolved a constraint's level as `level or "sentence"` while the verifier resolves it as
+`level or infer_level(pattern)` (which gives `token` for an anchored whole-form pattern like
+`^(dat|d')$`), and `obligation_dfa` then intersected **per-token** languages — a different question
+from the card's obligation. The third card's constraint value was `adjective_suffix == '-em'`, i.e.
+source code. The number of sound unsatisfiability certificates in the shipped set is now **0**.
+
+The **removal decision still stands**, on measurement: those cards put a negative grammar term on
+94.5 % / 88.8 % of professional translations. But it must not be re-derived from the formal filter:
+re-running the p6 quarantine now writes **zero** removals, and pointing main at that file would
+silently return the cards to the reward path (false-penalty 22.29 % -> 23.69 %, and the 44 %
+professional-penalty exposure back). Until the filter reason is re-expressed as *measured bad actor*,
+main's `artifacts/audit/formal_quarantine.json` and p6's are **not interchangeable**.
 
 ---
 
@@ -1168,11 +1185,14 @@ artifact (an independent UD tagger buys +0.010 coverage and costs 17.7pp of held
 and a weaker policy does not produce the structural errors either (§25). What is left, in the order
 that the measurements imply:
 
-1. **Decidable-layer work continues on the p6 branch** (`p6-lean-verified-grammar`). `` and
+1. **Decidable-layer work continues on the p6 branch** (`p6-lean-verified-grammar`). `\b` and
    `(?!` / `(?=` are now decided (16/16 source guards, §28). Still refused by name, and each needs a
    distinct mechanism: lookbehind `(?<=` / `(?<!` (the automaton carries no left context), anchors
    inside an assertion (`^`/`$` refer to the string edge), and nested assertions (obligation stack).
    `MAX_LOOKAHEADS = 4` is a stated resource cap, not a discovery.
+   Card-level certificates are now **scope-aware** and far fewer: 15 sentence-scoped cards, 5 pair
+   conflicts, **0** sound unsatisfiability certificates (§29) — the honest number, and the reason the
+   reward filter must be re-expressed on measured grounds rather than on a theorem.
 2. **Use the static verdicts, not just sample them.** The formal layer now reports, per card: dead
    pattern, unsatisfiable obligation, never-applicable guard, universal guard, pair conflict. Those are
    one-shot facts about the reward; the pipeline should consume them as filters (G41/G43 exist for

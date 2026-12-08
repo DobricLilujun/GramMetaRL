@@ -2106,3 +2106,77 @@ estimated by sampling.
 
 p6 gates: **PASS=33 FAIL=6 WARN=16** (was 31/7/17; the FAILs remain the recorded-by-design G41 plus
 G21/G23/G24/G31). p6 commit `cf7b657`.
+
+---
+
+## 29. Retraction: the "provably unsatisfiable" cards were not theorems (2026-12-07, p6 branch)
+
+§26 reported three cards whose obligation is *provably* unsatisfiable in SIGMA\*, invisible to any
+amount of sampling, and §27 used that as one justification for the 91-card reward set. **Two of the
+three certificates were false, and the third was not an automata fact at all.** The count of sound
+unsatisfiability certificates in the shipped set is now **0**.
+
+### 29.1 Three causes, all found by a guard rather than by argument
+
+A guard was added to the quarantine filter: every card flagged "no string can satisfy it" is
+replayed against real corpus targets with the **production verifier**, and one `satisfied` verdict
+aborts the deletion. It fired immediately, on `LB_37643acfef1c` and `LB_b6ca111c6511`:
+
+```
+FATAL: 2 card(s) flagged unsatisfiable in SIGMA* have a real satisfying witness
+(LB_37643acfef1c: verifier says SATISFIED for e.g. 'Et war also insgesamt keen einfacht Ëmfeld, …')
+```
+
+| cause | what it was | effect |
+|---|---|---|
+| **scope split** | `analyze_constraint` resolved the level as `cons.level or "sentence"`; the verifier resolves it as `cons.level or infer_level(pattern)` → `token` for an anchored whole-form pattern like `^(dat|d')$`. `obligation_dfa` then **intersected per-token languages**, asking "is there ONE token that is both", not the card's actual obligation ("some token matches A **and** some token matches B") | 2 false unsatisfiability certificates |
+| **raw anchors** | `compile_pattern` did not normalise `^`/`$`, and those characters are not in the alphabet, so `^der$` compiled to the **empty language** | any caller that forgot `normalize_anchor` manufactured a dead pattern, i.e. a false certificate |
+| **data defect** | one constraint value is `adjective_suffix == '-em'` — source code, not a pattern | compiled as a literal, reported `dead`, condemned the card |
+
+A fourth, self-inflicted finding made the danger concrete: passing a non-existent `--pairs` path
+**silently collapsed the alphabet** to the 22 forced punctuation characters, and the filter then
+condemned **21 live cards** — including certified rules — and exited **0**. `build_alphabet` now
+raises on a missing file or an empty character count, the filter records the alphabet size in its own
+evidence, and `--min-alphabet 25` refuses to run on a collapsed alphabet.
+
+### 29.2 What replaced the unsound composition
+
+Not a patch to the intersection: a stated **scope model**.
+
+* All-token-scoped card: **provably satisfiable** when each constraint language is non-empty, and a
+  witness is produced by concatenating one witness token per constraint (the joined string is
+  re-checked token-wise by `re` in the tests). Pairs of such cards are **provably co-satisfiable**, so
+  they cannot conflict.
+* Mixed token/sentence scope: **no card-level certificate**, and the withheld card ids are printed.
+* `compile_pattern` normalises anchors itself (idempotent for callers that already normalise).
+
+### 29.3 Measured, same 95 cards (`artifacts/lean_condv4/analysis.json`)
+
+| | §26/27 | now |
+|---|---|---|
+| unsatisfiable cards | 3 | **0** |
+| cards with a formalizable obligation | 32 | 15 sentence-scoped (+ token-only witnesses) |
+| pair conflicts | 15 | **5** (all involve `LB_20ad587cbb47`) |
+| dead patterns / vacuous / universal | 0 / 0 / 0 | 0 / 0 / 0 |
+| source guards | 16/16 ok | 16/16 ok, `never_applicable=[]`, `unguarded=[]` |
+| Lean kernel | 30/30 | 30/30 |
+| differential vs `re.search` | 0 disagreements | 41 patterns × 3,000 strings, **0** disagreements |
+
+### 29.4 What survives, and the live risk this creates
+
+The **decision** to keep `LB_37643acfef1c`, `LB_8925c39346bf`, `LB_b6ca111c6511` out of the reward
+path still stands, but on **measurement**, not on a certificate: §27 measured that two of them
+penalise **94.5 %** and **88.8 %** of professional translations (together 44.0 % of pairs), and the
+fourth (`LB_POS_v1_forbidden`) penalised 79/79. Those numbers come from the production verifier, which
+is the authority the formal layer must agree with.
+
+Concrete risk to record: main's reward filter reads `artifacts/audit/formal_quarantine.json`, and
+main's copy still lists the 3 removals. Re-running the p6 filter would now write **zero** removals and
+silently return those cards to the reward path, undoing the measured improvement (false-penalty rate
+22.29 % → 23.69 %, and the 44 % professional-penalty exposure back). Therefore the filter reason on
+main must be re-expressed as **measured bad actor** (per-rule professional penalty rate, plus the
+teachability gap), with the formal layer contributing only certificates it can still prove. Until that
+re-justification is done, main's `formal_quarantine.json` must not be regenerated from p6 — the two
+files are not interchangeable.
+
+p6 tests: **108 passed** (5 new in `tests/test_formal_scope.py`). p6 commit `c3acc57`.
