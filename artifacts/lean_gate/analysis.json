@@ -3,20 +3,18 @@
   "alphabet": "<^> !\"%'(),-./0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWZabcdefghijklmnopqrstuvwxyzÄÉËàäçèéêëôöü–‘’“„<$>",
   "constraints": 136,
   "by_status": {
-    "out_of_fragment": 64,
+    "out_of_fragment": 65,
     "ok": 60,
-    "dead": 1,
     "missing_value": 11
   },
   "out_of_fragment_reasons": {
     "not a regex constraint": 58,
     "construct (?<=": 1,
+    "value is a code predicate, not a regex pattern": 1,
     "$ inside a lookahead": 3,
     "alphabet is word/TAG pairs, not characters": 2
   },
-  "cards_dead": [
-    "LB_8925c39346bf"
-  ],
+  "cards_dead": [],
   "cards_vacuous": [],
   "cards_universal": [],
   "cards_out_of_fragment": [
@@ -53,6 +51,7 @@
     "LB_7ba71aa6e282",
     "LB_7bd0259578eb",
     "LB_7eec267b5068",
+    "LB_8925c39346bf",
     "LB_89efbbfdabf2",
     "LB_8e8c0ac9bf52",
     "LB_9d86392ccf45",
@@ -79,30 +78,72 @@
     "LB_f23b55b3415f",
     "LB_fb5d91622d69"
   ],
-  "cards_with_obligation": 32,
-  "unsatisfiable_cards": [
-    {
-      "card_id": "LB_8925c39346bf",
-      "why": "positives /\\ not(exclusions) = empty in SIGMA*"
+  "cards_with_obligation": 15,
+  "obligation_scope": {
+    "by_kind": {
+      "none": 64,
+      "sentence_only": 15,
+      "token_only": 16
     },
-    {
-      "card_id": "LB_37643acfef1c",
-      "why": "positives /\\ not(exclusions) = empty in SIGMA*"
+    "token_only_cards": [
+      "LB_0007",
+      "LB_094bd032b36c",
+      "LB_12f8711db9e4",
+      "LB_3432e8148f68",
+      "LB_374581869ba8",
+      "LB_37643acfef1c",
+      "LB_3c542bb77f7d",
+      "LB_3ed3f92988a1",
+      "LB_478dad078661",
+      "LB_57f18e8973cc",
+      "LB_6b1343e99ac4",
+      "LB_73a7f3d6dede",
+      "LB_7af453fdf249",
+      "LB_946a24dd25d6",
+      "LB_b6ca111c6511",
+      "LB_d121073f582e"
+    ],
+    "mixed_scope_cards_withheld": [],
+    "token_only_satisfiable_witnesses": {
+      "LB_12f8711db9e4": "t",
+      "LB_3432e8148f68": "f",
+      "LB_374581869ba8": "en",
+      "LB_37643acfef1c": "d' dem",
+      "LB_3c542bb77f7d": "éieren",
+      "LB_3ed3f92988a1": "er",
+      "LB_478dad078661": "där",
+      "LB_57f18e8973cc": "däers",
+      "LB_6b1343e99ac4": "er",
+      "LB_73a7f3d6dede": "géif",
+      "LB_946a24dd25d6": "eis",
+      "LB_b6ca111c6511": "d' den",
+      "LB_d121073f582e": "en"
     },
-    {
-      "card_id": "LB_b6ca111c6511",
-      "why": "positives /\\ not(exclusions) = empty in SIGMA*"
-    }
+    "note": "token-scoped constraints are decided token-wise by the verifier (some token matches), so per-token languages must be lifted to Sigma* L Sigma* before they are combined; card-level satisfiability for token_only cards is proved by concatenating one witness per constraint, and mixed-scope cards get no card-level certificate in this model"
+  },
+  "unsatisfiable_cards": [],
+  "card_certificates_withheld_for_scope": [
+    "LB_0007",
+    "LB_094bd032b36c",
+    "LB_12f8711db9e4",
+    "LB_3432e8148f68",
+    "LB_374581869ba8",
+    "LB_37643acfef1c",
+    "LB_3c542bb77f7d",
+    "LB_3ed3f92988a1",
+    "LB_478dad078661",
+    "LB_57f18e8973cc",
+    "LB_6b1343e99ac4",
+    "LB_73a7f3d6dede",
+    "LB_7af453fdf249",
+    "LB_946a24dd25d6",
+    "LB_b6ca111c6511",
+    "LB_d121073f582e"
   ],
   "satisfiable_witnesses": {
     "LB_0004": "",
-    "LB_0007": "",
-    "LB_094bd032b36c": "",
     "LB_0009": "",
     "LB_430c8fe9970a": "en",
-    "LB_d121073f582e": "en",
-    "LB_3ed3f92988a1": "er",
-    "LB_6b1343e99ac4": "er",
     "LB_28068bea6d91": "0t",
     "LB_9789dfb15623": "méi a",
     "LB_20ad587cbb47": "",
@@ -111,53 +152,16 @@
     "LB_b8a95b630126": "dee",
     "LB_363a21684c8f": "een",
     "LB_dbe36dff4e9f": "keen",
-    "LB_946a24dd25d6": "eis",
     "LB_baf7cca40aa2": "säin",
     "LB_8e8c0ac9bf52": "\u0000dem ! a ",
-    "LB_57f18e8973cc": "däers",
-    "LB_478dad078661": "där",
     "LB_4748b3f93481": "",
-    "LB_374581869ba8": "en",
-    "LB_7af453fdf249": "",
-    "LB_3432e8148f68": "f",
-    "LB_12f8711db9e4": "t",
-    "LB_9a1ce174385f": "wär'àaaaéééééiert",
-    "LB_73a7f3d6dede": "géif",
-    "LB_3c542bb77f7d": "éieren"
+    "LB_9a1ce174385f": "wär'àaaaéééééiert"
   },
   "pair_conflicts": [
     {
       "cards": [
         "LB_20ad587cbb47",
         "LB_363a21684c8f"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_3c542bb77f7d"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_478dad078661"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_57f18e8973cc"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_20ad587cbb47",
-        "LB_73a7f3d6dede"
       ],
       "why": "obligations cannot hold together in SIGMA*"
     },
@@ -188,51 +192,10 @@
         "LB_e934783fef93"
       ],
       "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_8e8c0ac9bf52"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_9789dfb15623"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_478dad078661",
-        "LB_e934783fef93"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_57f18e8973cc",
-        "LB_8e8c0ac9bf52"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_57f18e8973cc",
-        "LB_9789dfb15623"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
-    },
-    {
-      "cards": [
-        "LB_57f18e8973cc",
-        "LB_e934783fef93"
-      ],
-      "why": "obligations cannot hold together in SIGMA*"
     }
   ],
-  "pair_budget_used": 496,
+  "pair_conflicts_scope_note": "computed over sentence-scoped cards only; two token_only cards are provably co-satisfiable (concatenate witnesses), and mixed-scope cards are excluded",
+  "pair_budget_used": 105,
   "notes": [],
   "facts": [
     {
@@ -648,10 +611,10 @@
       "kind": "must_include_regex",
       "level": "sentence",
       "pattern": "adjective_suffix == '-em'",
-      "status": "dead",
-      "reason": "obligation unsatisfiable in SIGMA*",
+      "status": "out_of_fragment",
+      "reason": "value is a code predicate, not a regex pattern",
       "witness": null,
-      "n_states": 11
+      "n_states": 0
     },
     {
       "card_id": "LB_28068bea6d91",
@@ -811,23 +774,23 @@
       "card_id": "LB_37643acfef1c",
       "index": 0,
       "kind": "must_include_regex",
-      "level": "sentence",
+      "level": "token",
       "pattern": "^(dat|d')$",
       "status": "ok",
       "reason": "",
       "witness": "d'",
-      "n_states": 5
+      "n_states": 10
     },
     {
       "card_id": "LB_37643acfef1c",
       "index": 1,
       "kind": "must_include_regex",
-      "level": "sentence",
+      "level": "token",
       "pattern": "^(deem|dem)$",
       "status": "ok",
       "reason": "",
       "witness": "dem",
-      "n_states": 6
+      "n_states": 12
     },
     {
       "card_id": "LB_37643acfef1c",
@@ -844,23 +807,23 @@
       "card_id": "LB_b6ca111c6511",
       "index": 0,
       "kind": "must_include_regex",
-      "level": "sentence",
+      "level": "token",
       "pattern": "^(déi|d')$",
       "status": "ok",
       "reason": "",
       "witness": "d'",
-      "n_states": 5
+      "n_states": 10
     },
     {
       "card_id": "LB_b6ca111c6511",
       "index": 1,
       "kind": "must_include_regex",
-      "level": "sentence",
+      "level": "token",
       "pattern": "^(deenen|den)$",
       "status": "ok",
       "reason": "",
       "witness": "den",
-      "n_states": 8
+      "n_states": 16
     },
     {
       "card_id": "LB_b6ca111c6511",

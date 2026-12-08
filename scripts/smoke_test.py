@@ -1080,6 +1080,19 @@ def main() -> int:
                  f"conflicts={len(fr['pair_conflicts'])} alphabet={fr['alphabet_size']}. "
                  "An unsatisfiable card is an unavoidable penalty for every rollout that "
                  "retrieves it; this verdict is decidable, not sampled.")
+            withheld = fr.get("card_certificates_withheld_for_scope", [])
+            if hard == 0 and withheld:
+                # A green G41 with withheld certificates is NOT a clean reward: it means the
+                # decidable layer has nothing to say about most cards, which is the state that
+                # followed the section-29 retraction (the 2026-12-07 scope fix turned 3 'unsatisfiable'
+                # certificates into 0). The cards that were measured to penalise 94.5%/88.8% of
+                # professional translations are still in the input set. Protection now comes from the
+                # measured per-rule penalty load, not from this gate, and the gate says so out loud.
+                warn("G41 is green because the decidable layer is silent, not because the reward is clean",
+                     f"card_level_certificates_withheld_for_scope={len(withheld)}; "
+                     "unsatisfiability certificates cover only sentence-scoped cards. Check "
+                     "per_rule_penalty_load (artifacts/audit/gated_condv4_rewardset.json) for "
+                     "measured bad actors before trusting this green.")
         except Exception as exc:
             warn("G41 formal analysis ran", f"{type(exc).__name__}: {exc}")
 
