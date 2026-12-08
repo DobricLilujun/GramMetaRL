@@ -891,7 +891,19 @@ class RegexCompiler:
 
 
 def compile_pattern(pattern: str, alphabet: tuple[str, ...], search: bool = True) -> NFA:
-    return RegexCompiler(alphabet).compile(pattern, search=search)
+    """Compile a pattern, normalising explicit anchors first.
+
+    Measured footgun: `^der$` passed to the raw compiler compiled to an EMPTY language (the anchor
+    characters are not in the alphabet), so a caller that forgot `normalize_anchor` got a dead
+    pattern and therefore a false 'no string satisfies this card' certificate. Normalising here
+    makes the footgun unreachable: the anchors decide the match mode, exactly as in
+    `normalize_anchor` (single-sided anchors keep their wrapper), and callers that already
+    normalise are unaffected because a core pattern has no anchors left to strip.
+    """
+    core, infix = normalize_anchor(pattern)
+    if core != pattern.strip():
+        search = infix
+    return RegexCompiler(alphabet).compile(core, search=search)
 
 
 def normalize_anchor(pattern: str) -> tuple[str, bool]:

@@ -41,8 +41,11 @@ def test_lookahead_is_decided_and_its_limits_are_named():
     fragment cannot resolve is refused by name, never approximated."""
     nfa = compile_pattern("^(?!zur).*der$", AL, search=False)
     d = DFA(nfa, AL)
-    assert d.accepts("the der") and d.accepts("der")
+    assert d.accepts("ne der") and d.accepts("der")
     assert not d.accepts("zurdur") and not d.accepts("zur der")
+    # anchors must never compile to a dead language: measured, `^der$` handed to the raw compiler
+    # accepted nothing, which is exactly how a false unsatisfiability certificate is made
+    assert DFA(compile_pattern("^der$", AL, search=True), AL).accepts("der")
     # a positive assertion is satisfied by the same suffix the rest of the pattern consumes
     p = DFA(compile_pattern("^(?=zu).*der$", AL, search=False), AL)
     assert p.accepts("zuder") and not p.accepts("xder")

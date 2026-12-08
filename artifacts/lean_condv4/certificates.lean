@@ -356,7 +356,7 @@ theorem witness_LB_6b1343e99ac4_0 : run_LB_6b1343e99ac4_0 [50, 62] = true := by 
 theorem minimal_LB_6b1343e99ac4_0 :
   (strs_LB_6b1343e99ac4_0 1).all (fun w => run_LB_6b1343e99ac4_0 w = false) := by decide
 
--- card LB_8925c39346bf constraint #0 kind=must_include_regex status=dead pattern="adjective_suffix == '-em'"
+-- card LB_8925c39346bf constraint #0 kind=must_include_regex status=out_of_fragment pattern="adjective_suffix == '-em'"
 def step_LB_8925c39346bf_0 : Nat -> Nat -> Nat
   | 0, 1 => 0
   | 0, 4 => 0

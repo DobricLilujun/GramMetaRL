@@ -1,25 +1,30 @@
 {
   "cards_in": 95,
-  "cards_out": 92,
-  "removed_for_decidable_defect": [
-    "LB_37643acfef1c",
-    "LB_8925c39346bf",
-    "LB_b6ca111c6511"
-  ],
-  "removal_reasons": {
-    "LB_8925c39346bf": [
-      "obligation unsatisfiable in SIGMA*"
+  "cards_out": 95,
+  "alphabet": {
+    "pairs_files": [
+      "data/external/pairs_en_lb.jsonl"
     ],
-    "LB_37643acfef1c": [
-      "obligation unsatisfiable in SIGMA*"
-    ],
-    "LB_b6ca111c6511": [
-      "obligation unsatisfiable in SIGMA*"
-    ]
+    "chars": 92,
+    "alphabetic_chars": 63,
+    "max_chars": 90,
+    "note": "every unsatisfiability/deadness verdict below is bounded by this alphabet; the number travels with the claim"
   },
+  "removed_for_decidable_defect": [],
+  "unsat_witness_probe": {
+    "cards_probed": 0,
+    "rows_scanned": 4000,
+    "contradicted": {},
+    "note": "every card flagged 'no string satisfies it' was replayed against real corpus targets with the production verifier; one satisfied verdict falsifies the certificate and the script refuses to delete anything in that case"
+  },
+  "removal_reasons": {},
   "admission_counts": {
-    "reward_active": 28,
-    "quarantined": 67
+    "reward_active": 31,
+    "quarantined": 64
+  },
+  "facts_flagged_but_not_removed": {
+    "dead_pattern_cards": 0,
+    "note": "a dead or vacuous pattern is a decidable defect too, but removing those cards changes the reward set and its measured false-penalty rate, so the scope is widened only with a re-measurement, not silently here"
   },
   "filter_scope": "only decidable formal defects remove a card; 'no machine-checkable constraint' is a normal state, not a defect, and removes nothing",
   "note": "the quarantine list itself is advisory; this file is the executable form of it, so a reward run can be pointed at --cards <clean> and the exclusion is reviewable"

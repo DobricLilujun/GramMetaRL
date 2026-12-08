@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .regex_dfa import (DFA, END, START, RegexCompiler, UnsupportedRegex, compile_pattern,
-                     normalize_anchor)
+                     infer_level, normalize_anchor)
 
 
 @dataclass(slots=True)
@@ -39,10 +39,19 @@ def build_alphabet(pair_files: list[Path], max_chars: int = 70,
 
     `field` exists because a guard written against the SOURCE side must be decided over a SOURCE
     alphabet: reusing the target alphabet for an English guard would silently decide a question
-    about a language the alphabet does not describe."""
+    about a language the alphabet does not describe.
+
+    A missing file is a hard error, not a skip. Measured failure: a typo in --pairs made every
+    pair file absent, the alphabet collapsed to the 22 forced punctuation characters, and 21
+    cards whose rules demonstrably fire on real text were reported as 'obligation unsatisfiable
+    in SIGMA*'. A too-small alphabet manufactures false unsatisfiability certificates, and the
+    filter that consumes them deletes live rules while exiting 0.
+    """
     counts: Counter[str] = Counter()
+    missing: list[str] = []
     for path in pair_files:
         if not path.exists():
+            missing.append(str(path))
             continue
         with path.open("r", encoding="utf-8") as f:
             for i, line in enumerate(f):
@@ -53,6 +62,18 @@ def build_alphabet(pair_files: list[Path], max_chars: int = 70,
                 except json.JSONDecodeError:
                     continue
                 counts.update(row.get(field, ""))
+    if missing:
+        raise FileNotFoundError(
+            f"build_alphabet: no characters were read and these pair files do not exist: "
+            f"{missing}. A finite alphabet cannot be inferred from nothing; every 'no match "
+            f"exists' certificate over a collapsed alphabet is false."
+        )
+    if not counts:
+        raise ValueError(
+            "build_alphabet: the pair files exist but yielded no characters for field "
+            f"{field!r}; check the field name and the file format before trusting any "
+            "satisfiability verdict."
+        )
     common = [c for c, _ in counts.most_common(max_chars)]
     for must in " .,;:!?-'\"()0123456789":
         if must not in common:
@@ -81,8 +102,14 @@ class ConstraintFact:
 def analyze_constraint(card_id: str, index: int, cons, alpha: Alphabet,
                        dfa_cache: dict[str, DFA]) -> ConstraintFact:
     kind = getattr(cons, "kind", "?")
-    level = getattr(cons, "level", None) or "sentence"
     pattern = getattr(cons, "value", None)
+    # The level must be resolved EXACTLY as the runtime verifier resolves it (`c.level or
+    # infer_level(pattern)`), otherwise the certificate describes a different verifier than the one
+    # that runs. This used to default to "sentence" here while the verifier inferred "token" for an
+    # anchored whole-form pattern, and the two provably-unsatisfiable cards measured in section 26
+    # were an artifact of that split: the production verifier returns `satisfied` for them on real
+    # corpus sentences.
+    level = getattr(cons, "level", None) or (infer_level(pattern) if pattern else "sentence")
     # Kinds that main added after this branch forked, lowered honestly:
     #   source_conditional  its TARGET half is an ordinary include/exclude obligation; its SOURCE
     #                       half is a guard, decided separately by analyze_applicability and never
@@ -100,6 +127,12 @@ def analyze_constraint(card_id: str, index: int, cons, alpha: Alphabet,
                               "out_of_fragment", "not a regex constraint")
     if not pattern:
         return ConstraintFact(card_id, index, kind, level, pattern, "missing_value")
+    if _looks_like_code_predicate(pattern):
+        # Measured: a constraint value `adjective_suffix == '-em'` was compiled as a literal string,
+        # came back `dead` (the `=` is not in the corpus alphabet), and the card was certified
+        # unsatisfiable. The defect is that the value is not a pattern at all; say that instead.
+        return ConstraintFact(card_id, index, kind, level, pattern, "out_of_fragment",
+                              "value is a code predicate, not a regex pattern")
     try:
         # ONE alphabet for every level: mixing alpha.chars and alpha.with_sentinels makes the
         # conflict query (which intersects DFAs from different cards) ill-defined.
@@ -198,6 +231,38 @@ def _conjunction(dfas: list[DFA], cap_note: list[str]) -> DFA | None:
     return acc
 
 
+def _looks_like_code_predicate(pattern: str) -> bool:
+    """A constraint VALUE that is source code, not a pattern (extraction artifact)."""
+    return any(op in pattern for op in (" == ", " != ", ">= ", "<= ")) and not any(
+        m in pattern for m in ("(", "[", "\\b", "^", "$"))
+
+
+def _scope_of(facts: list[ConstraintFact]) -> tuple[str, list[str]]:
+    """How a card's formalizable constraints compose into ONE language, if at all.
+
+    The runtime verifier decides an anchored pattern like ^(dat|d')$ TOKEN-WISE: the sentence
+    satisfies it if SOME token matches. So a card with two token-level constraints requires two
+    (possibly different) tokens, which is a property of the SENTENCE, and the per-token languages
+    must be lifted to Sigma* L Sigma* before they are combined. Intersecting the per-token
+    languages directly was measured to manufacture false unsatisfiability: LB_b6ca111c6511
+    (^(deei|d')$ and ^(deenen|den)$) was certified 'no translation can satisfy it' while the
+    production verifier returns `satisfied` on real corpus sentences. A card whose constraint
+    languages are ALL token-scoped is provably satisfiable when each is non-empty (concatenate
+    one witness token per constraint), and pairs of such cards are provably co-satisfiable.
+    Cards that mix token-scoped and whole-sentence constraints get no card-level certificate here.
+    """
+    formal = [f for f in facts if f.status in ("ok", "dead", "universal", "vacuous")
+              and f.kind in ("must_include_regex", "must_exclude_regex")]
+    if not formal:
+        return "none", []
+    levels = {f.level for f in formal}
+    if levels == {"token"}:
+        return "token_only", [f.card_id for f in formal]
+    if "token" in levels:
+        return "mixed", [f.card_id for f in formal]
+    return "sentence_only", [f.card_id for f in formal]
+
+
 def obligation_dfa(card, alpha: Alphabet, cache: dict[str, DFA], note: list[str]) -> DFA | None:
     parts: list[DFA] = []
     for i, cons in enumerate(card.output_constraints):
@@ -241,11 +306,31 @@ def analyze_cards(cards, alpha: Alphabet) -> dict:
     universal_cards = sorted({f.card_id for f in facts if f.status == "universal"})
     out_of_fragment = sorted({f.card_id for f in facts if f.status == "out_of_fragment"})
 
+    # Card-level certificates are only as good as the scope model. Split cards by how their
+    # constraints compose, and withhold the ones this model cannot express.
+    by_card_facts: dict[str, list[ConstraintFact]] = {}
+    for f in facts:
+        by_card_facts.setdefault(f.card_id, []).append(f)
+    scope = {cid: _scope_of(fs)[0] for cid, fs in by_card_facts.items()}
+    token_only = sorted(c for c, s in scope.items() if s == "token_only")
+    mixed = sorted(c for c, s in scope.items() if s == "mixed")
+    withheld = token_only + mixed
+    token_witness: dict[str, str] = {}
+    for cid in token_only:
+        fs = [f for f in by_card_facts[cid] if f.kind == "must_include_regex"]
+        if fs and all(f.status != "dead" for f in fs):
+            token_witness[cid] = " ".join(
+                str(f.witness) for f in fs if f.witness)[:120]
+    for cid in withheld:
+        obligations.pop(cid, None)
+
     unsat: list[dict] = []
+    sat_witness: dict[str, str] = {}
     for cid, ob in obligations.items():
         if ob.is_empty():
             unsat.append({"card_id": cid, "why": "positives /\ not(exclusions) = empty in SIGMA*"})
-    sat_witness = {cid: ob.witness() for cid, ob in obligations.items() if not ob.is_empty()}
+        else:
+            sat_witness[cid] = ob.witness()
 
     # pairwise conflicts, bounded to formalizable cards
     ids = sorted(obligations)
@@ -277,9 +362,24 @@ def analyze_cards(cards, alpha: Alphabet) -> dict:
         "cards_universal": universal_cards,
         "cards_out_of_fragment": out_of_fragment,
         "cards_with_obligation": len(obligations),
+        "obligation_scope": {
+            "by_kind": dict(Counter(scope.values())),
+            "token_only_cards": token_only,
+            "mixed_scope_cards_withheld": mixed,
+            "token_only_satisfiable_witnesses": token_witness,
+            "note": ("token-scoped constraints are decided token-wise by the verifier (some token "
+                     "matches), so per-token languages must be lifted to Sigma* L Sigma* before "
+                     "they are combined; card-level satisfiability for token_only cards is proved "
+                     "by concatenating one witness per constraint, and mixed-scope cards get no "
+                     "card-level certificate in this model"),
+        },
         "unsatisfiable_cards": unsat,
+        "card_certificates_withheld_for_scope": sorted(withheld),
         "satisfiable_witnesses": sat_witness,
         "pair_conflicts": conflicts,
+        "pair_conflicts_scope_note": ("computed over sentence-scoped cards only; two token_only "
+                                      "cards are provably co-satisfiable (concatenate witnesses), "
+                                      "and mixed-scope cards are excluded"),
         "pair_budget_used": 4000 - budget,
         "notes": notes,
         "facts": [asdict(f) for f in facts],
