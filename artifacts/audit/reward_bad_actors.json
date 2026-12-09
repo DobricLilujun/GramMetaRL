@@ -1,0 +1,124 @@
+{
+  "pool": "techgov_lu_en",
+  "pairs": 4000,
+  "cards_in": 95,
+  "cards_out": 87,
+  "thresholds": {
+    "min_governed": 30,
+    "min_rate": 0.8
+  },
+  "removed": [
+    "LB_0007",
+    "LB_0009",
+    "LB_37643acfef1c",
+    "LB_473d56626cdb",
+    "LB_9d86392ccf45",
+    "LB_POS_v1_forbidden",
+    "LB_b6ca111c6511",
+    "LB_d24d2597cb78"
+  ],
+  "removal_evidence": {
+    "LB_0007": {
+      "reason": "measured bad actor: penalises 100.0% of the 548 professional references it decides in this pool",
+      "class": "measured bad actor",
+      "evidence": {
+        "pool": "techgov_lu_en",
+        "decided": 548,
+        "violated": 548,
+        "satisfied": 0,
+        "penalty_rate": 1.0
+      }
+    },
+    "LB_0009": {
+      "reason": "measured bad actor: penalises 100.0% of the 1063 professional references it decides in this pool",
+      "class": "measured bad actor",
+      "evidence": {
+        "pool": "techgov_lu_en",
+        "decided": 1063,
+        "violated": 1063,
+        "satisfied": 0,
+        "penalty_rate": 1.0
+      }
+    },
+    "LB_473d56626cdb": {
+      "reason": "measured bad actor: penalises 90.2% of the 1056 professional references it decides in this pool",
+      "class": "measured bad actor",
+      "evidence": {
+        "pool": "techgov_lu_en",
+        "decided": 1056,
+        "violated": 953,
+        "satisfied": 103,
+        "penalty_rate": 0.902462
+      }
+    },
+    "LB_9d86392ccf45": {
+      "reason": "measured bad actor: penalises 82.9% of the 1694 professional references it decides in this pool",
+      "class": "measured bad actor",
+      "evidence": {
+        "pool": "techgov_lu_en",
+        "decided": 1694,
+        "violated": 1405,
+        "satisfied": 289,
+        "penalty_rate": 0.829398
+      }
+    },
+    "LB_37643acfef1c": {
+      "reason": "measured bad actor: penalises 94.5% of the 767 professional references it decides in this pool",
+      "class": "measured bad actor",
+      "evidence": {
+        "pool": "techgov_lu_en",
+        "decided": 767,
+        "violated": 725,
+        "satisfied": 42,
+        "penalty_rate": 0.945241
+      }
+    },
+    "LB_b6ca111c6511": {
+      "reason": "measured bad actor: penalises 88.8% of the 1488 professional references it decides in this pool",
+      "class": "measured bad actor",
+      "evidence": {
+        "pool": "techgov_lu_en",
+        "decided": 1488,
+        "violated": 1321,
+        "satisfied": 167,
+        "penalty_rate": 0.887769
+      }
+    },
+    "LB_d24d2597cb78": {
+      "reason": "measured bad actor: penalises 92.5% of the 295 professional references it decides in this pool",
+      "class": "measured bad actor",
+      "evidence": {
+        "pool": "techgov_lu_en",
+        "decided": 295,
+        "violated": 273,
+        "satisfied": 22,
+        "penalty_rate": 0.925424
+      }
+    },
+    "LB_POS_v1_forbidden": {
+      "reason": "measured bad actor: penalises 100.0% of the 49 professional references it decides in this pool",
+      "class": "measured bad actor",
+      "evidence": {
+        "pool": "techgov_lu_en",
+        "decided": 49,
+        "violated": 49,
+        "satisfied": 0,
+        "penalty_rate": 1.0
+      }
+    }
+  },
+  "watch_list": [
+    {
+      "card": "LB_353e50a17df4",
+      "decided": 27,
+      "violated": 22,
+      "penalty_rate": 0.814815,
+      "note": "support 27 < floor 30: reported, not removed"
+    }
+  ],
+  "degenerate_constraint_cards": {},
+  "pairs_penalised_by_the_card_set": 3285,
+  "professional_penalty_rate_unweighted_full_set": 0.82125,
+  "note": "reasons are measurements with named thresholds. The p6 formal layer's 'obligation unsatisfiable in SIGMA*' claim is NOT a removal reason here: that layer retracted its certificates (evidence section 29) and reports zero sound unsatisfiability proofs, so citing it would leave the filter unjustified.",
+  "hazard": "do not regenerate this file's semantics from the p6 formal quarantine: that filter currently removes zero cards, so pointing the reward loader at it would silently restore every card measured here."
+}

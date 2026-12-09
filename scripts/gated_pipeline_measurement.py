@@ -62,23 +62,32 @@ def main() -> None:
                     "a coin-flip constraint still ships - which is exactly what inflated the earlier "
                     "false-penalty estimate.")
     ap.add_argument("--out", default="artifacts/audit/gated_pipeline.json")
-    ap.add_argument("--formal-quarantine", default="artifacts/audit/formal_quarantine.json",
-                    help="evidence from the formal admission filter; cards with a DECIDABLE defect "
-                         "(obligation unsatisfiable in SIGMA*) are removed from the card set before "
-                         "anything is scored. Measured: the two such cards that fire penalise 44.0% "
-                         "of professional translations by themselves.")
-    ap.add_argument("--keep-formally-defective", action="store_true",
+    ap.add_argument("--bad-actor-evidence", dest="bad_actor_evidence",
+                    default="artifacts/audit/reward_bad_actors.json",
+                    help="measurement from scripts/reward_bad_actors.py; cards that penalise "
+                         ">=80% of the professional references they decide (support >=30) are "
+                         "removed before anything is scored. Measured: eight such cards, rates "
+                         "82.9-100%.")
+    ap.add_argument("--formal-quarantine", dest="bad_actor_evidence", action="store",
+                    default=argparse.SUPPRESS,
+                    help="DEPRECATED alias for --bad-actor-evidence. The formal quarantine is no "
+                         "longer the reward filter: the p6 branch retracted its unsatisfiability "
+                         "certificates and now removes zero cards.")
+    ap.add_argument("--keep-measured-bad-actors", action="store_true",
                     help="escape hatch: score the unfiltered card set (the filter then becomes a "
                          "report instead of a gate)")
+    ap.add_argument("--keep-formally-defective", dest="keep_measured_bad_actors",
+                    action="store_true", default=argparse.SUPPRESS,
+                    help="DEPRECATED alias for --keep-measured-bad-actors")
     args = ap.parse_args()
 
     from grammetarl.cards import load_cards_for_reward
-    cards, formal_dropped = load_cards_for_reward(args.cards, args.formal_quarantine,
-                                                  strict=not args.keep_formally_defective)
-    if formal_dropped:
-        why = formal_dropped[sorted(formal_dropped)[0]][0]
-        print(f"formal quarantine: kept {len(cards)} cards, removed {sorted(formal_dropped)} "
-              f"(reason: {why})")
+    cards, bad_dropped = load_cards_for_reward(args.cards, args.bad_actor_evidence,
+                                               strict=not args.keep_measured_bad_actors)
+    if bad_dropped:
+        print(f"bad-actor filter: kept {len(cards)} cards, removed {sorted(bad_dropped)}")
+        for cid in sorted(bad_dropped):
+            print(f"    {cid}: {bad_dropped[cid]}")
     subset = cards
     table = ReliabilityTable.load(args.reliability)
     tq = json.loads(Path(args.trigger_quality).read_text("utf-8"))
@@ -184,8 +193,19 @@ def main() -> None:
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     summary = {
-        "cards_total": len(cards) + len(formal_dropped),
-        "cards_removed_for_decidable_formal_defect": sorted(formal_dropped),
+        "cards_total": len(cards) + len(bad_dropped),
+        # The admission bar IS part of the measurement. Re-running the documented command (0.65)
+        # against the artifact produced at 0.63 moves the false-penalty rate 22.3 % -> 16.5 % and
+        # halves the label count, because the possessive rule sits at agreement 0.636. Recording the
+        # protocol here means a number can no longer travel without the bar that produced it.
+        "protocol": {"cards": args.cards, "min_agreement": args.min_agreement,
+                     "min_precision": args.min_precision, "quality": args.quality,
+                     "reliability": args.reliability, "trigger_quality": args.trigger_quality,
+                     "bad_actor_evidence": args.bad_actor_evidence,
+                     "source_filter": args.source_filter, "rows": args.rows},
+        "cards_removed_for_measured_bad_actor": sorted(bad_dropped),
+        "bad_actor_evidence": args.bad_actor_evidence,
+        "bad_actor_reasons": bad_dropped,
         "cards_predicate_validated": len(ok_pred),
         "cards_reliability_positive": len(ok_rel),
         "cards_allowed": len(allowed),

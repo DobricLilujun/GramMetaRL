@@ -18,12 +18,12 @@ cannot be measured are reported as undecidable and abstain instead of producing 
 | Gate table | **PASS=34 FAIL=3 WARN=16** | `scripts/smoke_test.py` |
 | Unit tests | **66 passed** | `tests/` |
 | Cards: 87 book-extracted + 6 corpus-mined (+2 structural POS-lite) | **95** in `mbg_cards_condv4.jsonl` (93 in `mbg_cards_condv3.jsonl`) | `data/rules/mbg_cards_condv4.jsonl` |
-| **Reward** card set (what the reward path loads) | **91** = 95 − 3 provably-unsatisfiable − 1 penalty-only certified rule | `data/rules/mbg_cards_condv4_reward.jsonl`, gate **G43** |
+| **Reward** card set (what the reward path loads) | **87** = 95 − 8 **measured** bad actors (rate ≥ 0.80 on ≥ 30 decided checks) | `data/rules/mbg_cards_condv4_reward.jsonl`, `artifacts/audit/reward_bad_actors.json`, gate **G43** |
 | Rules certified usable (3 axes + support floors, CC0 pool) | **8** (2 book + 6 mined) | `artifacts/audit/rule_quality_condv3_heldout.json` |
 | Rules certified on the CC BY-NC pool (reported separately) | **2** (a *different* pair — see §5) | `artifacts/audit/rule_quality_condonly_luxalign.json` |
 | Labeled pairs (certified rules only, 100% CC0) | **2,555** | `data/processed/labeled_condv3.jsonl` |
 | SFT/RL dataset (train / valid / rule-level held-out) | **2,183 / 243 / 129** (1 of 8 rules held out) | `data/processed/gated_condv3/` |
-| Honest false-penalty rate (professional translations penalized) | **22.3%** (weighted 23.9%) | `artifacts/audit/gated_condv3_techgov.json` |
+| Honest false-penalty rate (professional translations penalized) | **16.5%** at the documented bar (weighted 18.3%); 22.3% at the older looser bar — see §7.1 | `artifacts/audit/gated_condv4_rewardset_v2.json` |
 | GRPO advantage coverage, stratified prompt set | **11.9%** of groups [CI 5.2–25.0] | `artifacts/p1/reward_smoke_gemma3_12b_strat.json` |
 | GRPO advantage coverage, **card-independent** prompt set (80 prompts × 3 rollouts) | **6.2%** [CI 2.7–13.8] | `artifacts/p1/reward_smoke_gemma3_12b_breadth3.json` |
 | Rollouts on which at least one certified rule reaches a verdict (same unbiased set) | **31.2%**; **68.8%** of prompts have no rule firing at all | `artifacts/p1/signal_condv3_breadth3.json` |
@@ -443,10 +443,12 @@ $PY scripts/gated_pipeline_measurement.py \
     --rows 0 --source-filter techgov_lu_en \
     --labeled-out data/processed/labeled_condv4_rewardset.jsonl \
     --out artifacts/audit/gated_condv4_rewardset.json
-# -> pairs_scored 3,270 / labeled_pairs 2,555 / decided_checks 3,907 / false_penalty 22.3% (weighted 23.9%)
-#    + per_rule_penalty_load: the eight rewarded rules sit between 0.081 and 0.309, i.e. no single rule
-#      dominates the grammar term. With full condv4 the same run reads 23.7% / 25.5% and 3,986 checks,
-#      the difference being the 79 always-professional penalties of LB_POS_v1_forbidden (evidence §27).
+# -> at --min-agreement 0.65: labeled_pairs 1,336 / decided_checks 1,934 / false_penalty 16.5%
+#    (weighted 18.3%), 7 rewarded rules. THE BAR IS PART OF THE NUMBER: at 0.63 the same command
+#    returns the previously published 2,555 / 3,907 / 22.3% (weighted 23.9%) and 8 rules, because
+#    LB_946a24dd25d6 sits at agreement 0.636. Every gated artifact now writes a `protocol` block.
+#    + per_rule_penalty_load: the rewarded rules sit between 0.081 and 0.309, i.e. no single rule
+#      dominates the grammar term (evidence §27, §30.5).
 
 # dataset: pair-level splits + rule-level held-out
 PYTHONPATH=. $PY grammetarl/training/build_dataset.py \
@@ -489,23 +491,28 @@ Measured effect of weighting on professional translations: false penalties drop 
 ### 7.1 The reward card set is filtered at load time (measured 2026-12-04, evidence §27)
 
 The reward path does **not** load `mbg_cards_condv4.jsonl`; it loads
-`data/rules/mbg_cards_condv4_reward.jsonl` (91 cards). `grammetarl/cards.py::load_cards_for_reward`
-removes any card whose formal-admission reason is a **decidable** defect, prints what it removed, and
-raises if the evidence file is missing (`--keep-formally-defective` is the escape hatch). Gate **G43**
-audits the set.
+`data/rules/mbg_cards_condv4_reward.jsonl` (**87** cards). `grammetarl/cards.py::load_cards_for_reward`
+removes any card measured as a **bad actor** — it penalises ≥ 80 % of the professional references it
+decides, at ≥ 30 decided checks (`scripts/reward_bad_actors.py` →
+`artifacts/audit/reward_bad_actors.json`) — prints each removal with its rate, and raises if the
+evidence file is missing **or removes nothing** (`--keep-measured-bad-actors` is the escape hatch).
+Gate **G43** audits the set.
 
-Why filter when weighting already zeroes those cards (`weight 0.0`): measured on 4,000 CC0 pairs
-(`artifacts/audit/formal_defect_exposure.json`), the two unsatisfiable cards that fire govern 47.8 % of
-pairs and put a negative grammar term on **44.0 % of professional translations** by themselves (penalty
-rates 0.945 and 0.888), and the **unweighted** 95-card reward penalises **82.1 %** of professional
-pairs. Weighting protects only callers that pass `--reliability`; card selection protects everyone.
+**The reason changed, the removals did not.** This filter used to cite `obligation unsatisfiable in
+SIGMA*`. That claim is retracted (evidence §29) and the p6 filter now removes zero cards, so the same
+exclusions are carried by penalty rate instead: 0.945 / 0.941 / 0.930 / 0.929 / 0.925 / 0.888 / 0.863 /
+1.000. Five of the eight had never been removed before. `LB_353e50a17df4` (0.815, n=27) is reported but
+**not** removed — thin support is not evidence.
 
-And one card was removed that **passed all three certification axes**: `LB_POS_v1_forbidden` decides 79
-checks in the CC0 pool and penalises the professional reference in **79/79**, while producing **0**
-teachable violations on 707 stored policy hypotheses. A positional prohibition has no `satisfied`
-branch under one-sided evidence, so inside a reward it can only subtract. Removing it takes the honest
-false-penalty rate **23.7% → 22.3%** (weighted 25.5% → 23.9%) with the label count unchanged at 2,555 —
-which also shows the structural card's contribution to condv4's apparent FP rise was pure penalty.
+Why filter when weighting already zeroes the worst of those cards (`weight 0.0`): unweighted, the
+95-card set puts a negative on **82.1 %** of professional references, and `LB_37643acfef1c` alone
+penalises 94.5 % of the 767 it decides. Weighting protects only callers that pass `--reliability`; card
+selection protects everyone.
+
+Among the eight is a card that **passed all three certification axes**: `LB_POS_v1_forbidden`
+penalises the professional reference in **100 %** of the checks it decides while producing **0**
+teachable violations on 707 stored policy hypotheses. A positional prohibition has no `satisfied` branch
+under one-sided evidence, so inside a reward it can only subtract.
 
 Per-rule penalty load is now printed by the gated pipeline (`per_rule_penalty_load` in
 `artifacts/audit/gated_condv4_rewardset.json`) because an aggregate FP rate hides concentration: eight
@@ -908,10 +915,11 @@ Gate families:
   `LB_POS_v1_forbidden`, provisional because its movement-discrimination CI straddles 0.5 — and the gate
   prints its **punitive** rate next to applicability: 0 violations in 166 policy hypotheses)
 - **G43 PASS** the card set the **reward** path loads (`--reward-cards`, default
-  `data/rules/mbg_cards_condv4_reward.jsonl`) carries no card with a **decidable** formal defect. The
-  filter is `grammetarl/cards.py::load_cards_for_reward`, driven by `artifacts/audit/formal_quarantine.json`;
-  `scripts/formal_defect_exposure.py` prices what skipping it costs (44.0 % of professional translations
-  penalised by two unsatisfiable cards alone; 82.1 % for the unweighted 95-card set)
+  `data/rules/mbg_cards_condv4_reward.jsonl`) is free of **measured** bad actors, and the removal count
+  matches the evidence file. The filter is `grammetarl/cards.py::load_cards_for_reward`, driven by
+  `artifacts/audit/reward_bad_actors.json` (8 removals at rate ≥ 0.80, n ≥ 30; 82.1 % unweighted
+  professional penalty rate for the unfiltered 95-card set). It refuses an evidence file that removes
+  nothing — that is what the p6 formal quarantine is now, and loading it would restore every bad actor
 - **G40 WARN** pairwise negatives must beat a word-order placebo: they do not (delta −108 nats), so
   the pairwise route is closed under this criterion and no DPO run is reported for it
 - **G39 PASS** grammar-defined pairwise negatives exist and are verified on both sides; the artifact
@@ -964,12 +972,12 @@ Tracked: code, `tests/`, card sets `data/rules/mbg_cards*.jsonl` (all generation
 `mbg_cards_mined.jsonl`, the merged `mbg_cards_condv3.jsonl` and `mbg_cards_condv4.jsonl` / the two
 structural cards `mbg_cards_poslite.jsonl`, the formally-clean export
 `mbg_cards_condv4_formal_clean.jsonl` (92) and what the reward path actually loads
-`mbg_cards_condv4_reward.jsonl` (91)), rule specs
+`mbg_cards_condv4_reward.jsonl` (87)), rule specs
 (`data/rules/{source_conditionals*,screened_conditionals,policy_gap_candidates,manual_triggers,reliability*,poslite_card_map}.json`),
 CC0 labels `data/processed/labeled_*.jsonl` (verified: 100% of rows in every one of them are CC0-1.0), and
 the evidence JSON: `artifacts/audit/{precision_*,rule_quality_*,condonly*,condv*_fit,screen_*,
 gated_cond*,violations_*,trigger_quality*,p3_lite_probe,poslite_cards_verification,
-formal_quarantine,formal_defect_exposure}.json` plus
+formal_quarantine,formal_defect_exposure,reward_bad_actors,gated_condv4_badactor,gated_condv4_rewardset_v2*}.json` plus
 `artifacts/p1/*.json` (every smoke, alignment, mining, **cross-stack replication** and structural-rule
 re-scoring report, including the negative ones and the retracted 21.2% coverage artifact from evidence §18.4)
 and `artifacts/sft/*_metrics.json` (the warmup run: hyperparameters, loss curve, valid NLL, sample
@@ -1151,6 +1159,21 @@ Deeper documents:
     *decidable* defects from "the formal layer has nothing to say" — otherwise it silently deletes most
     of the card set (evidence §26, §27.1–27.3, gate **G43**).
 
+32. **An artifact that does not record its admission bar cannot reproduce itself.** The gated pipeline's
+    headline false-penalty rate was published as 22.3 % while the README documented `--min-agreement
+    0.65`; the artifact had been produced at **0.63** and recorded no thresholds at all. The bar decides
+    which rules are admitted: `LB_946a24dd25d6` sits at agreement 0.636, so at 0.63 the run reports 8
+    rules / 2,555 labels / 3,907 checks / 22.3 %, and at 0.65 it reports 7 / 1,336 / 1,934 / **16.5 %** —
+    nearly half the labels hinge on a bar that was not written down. Every gated artifact now writes a
+    `protocol` block, and three artifacts exist so the difference is auditable rather than argued
+    (evidence §30.5). Open question for the owner, not mine to settle silently: the published SFT dataset
+    was built at the looser bar, so either reward admission is 0.63 or the dataset must be rebuilt at 0.65.
+33. **A reason that gets retracted can silently restore what it removed.** Four cards were kept out of
+    the reward by a formal unsatisfiability claim; the claim was retracted and the formal filter now
+    removes zero cards. Had the loader kept pointing at that file, every bad actor would have come back
+    with no error. Removals must be justified by a measurement that still exists, and the loader must
+    refuse an evidence file that removes nothing (evidence §30.1–30.3).
+
 ---
 
 ## 13. Troubleshooting
@@ -1170,6 +1193,7 @@ Deeper documents:
 | a smoke metric "drops" after changing the rule set | probably prompt selection, not the rules (§12 item 12); re-score the stored rollout log with `scripts/p1_signal_by_rule.py` before believing it |
 | `nonzero_spread_rate` jumps between runs of the same config | n is small: read `nonzero_spread_rate_ci95`, and use `--prompts-per-rule` so each rule gets its own groups |
 | the gate tally differs from the README (e.g. PASS=27 FAIL=4 instead of 34/3) | the policy-dependent gates need the endpoint: run `scripts/smoke_test.py --cards … --reward-cards … --policy-endpoint http://127.0.0.1:11434/v1 --policy-model gemma3:latest` |
+| a documented command does not reproduce a published number | check the artifact's `protocol` block: the admission bar, quality artifact and reliability table are part of the measurement. Artifacts written before 2026-12-09 record nothing — `gated_condv4_rewardset.json` was produced at `--min-agreement 0.63`, not the documented 0.65 |
 | a mined candidate looks great at stage B | check *which* sample estimated what: stage A (obligatoriness, lift) must be pool statistics on the fit half only, otherwise the held-out certification is measuring candidates that were selected on it. Mining from the ~100-pair rollout corpus alone gives lift≈1 junk (`has → den`) |
 
 ---

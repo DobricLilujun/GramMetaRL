@@ -1058,31 +1058,39 @@ def main() -> int:
              f"hours on training, which is why no DPO run is reported (the smoke already showed "
              f"reference pair accuracy 0.999: no headroom).")
 
-    # --- G43: is the REWARD card set free of cards with a decidable formal defect? --------------
-    # The quarantine existed as a report only; this gate checks the load-time filter that makes it a
-    # filter. Measured cost of not filtering: on 4,000 CC0 pairs the two unsatisfiable cards that fire
-    # govern 47.8 % of pairs and put a negative grammar term on 44.0 % of PROFESSIONAL translations
-    # (per-card penalty rates 0.945 and 0.888), and the unweighted 95-card reward penalises 87.3 % of
-    # professional pairs. Reliability weighting zeroes them (weight 0.0), which is why the gated label
-    # pipeline gives identical numbers filtered vs unfiltered - the exposure is on every path that
-    # forgets --reliability, so the removal happens where cards are chosen.
-    qf = Path("artifacts/audit/formal_quarantine.json")
+    # --- G43: is the REWARD card set free of cards that MEASURE as bad actors? ------------------
+    # The reason changed. This gate used to cite "obligation unsatisfiable in SIGMA*", a claim from
+    # the p6 decidable layer that has since been retracted (zero sound certificates). The removals
+    # are now carried by measurement: over 4,000 CC0 professional references, the excluded cards
+    # penalise 82.9-100 % of the references they decide. Reliability weighting zeroes most of them,
+    # which is why the gated label pipeline is identical filtered vs unfiltered; the exposure is on
+    # every path that forgets --reliability, so the removal happens where cards are chosen.
+    qf = Path("artifacts/audit/reward_bad_actors.json")
     rc = Path(args.reward_cards)
     if not (qf.exists() and rc.exists()):
-        warn("G43 reward card set is free of decidable formal defects",
-             f"missing {'quarantine' if not qf.exists() else rc} - run "
-             "scripts/quarantine_unsatisfiable_cards.py on the formal branch, then re-run the gates")
+        warn("G43 reward card set is free of measured bad actors",
+             f"missing {'bad-actor evidence' if not qf.exists() else rc} - run "
+             "scripts/reward_bad_actors.py, then re-run the gates")
     else:
-        from grammetarl.cards import load_cards_for_reward
+        from grammetarl.cards import bad_actor_ids, load_cards_for_reward
+        ev = json.loads(qf.read_text("utf-8"))
+        measured = bad_actor_ids(qf)
+        formal_only = set(ev.get("removed") or []) - set(measured)
         kept, dropped = load_cards_for_reward(rc, qf)
         pub, pub_dropped = load_cards_for_reward("data/rules/mbg_cards_condv4.jsonl", qf)
-        gate("G43 reward card set is free of decidable formal defects", not dropped,
-             f"{rc.name}: {len(kept)} cards, {len(dropped)} carrying a decidable defect. For "
-             f"reference, the same filter on mbg_cards_condv4.jsonl removes "
-             f"{len(pub_dropped)} of {len(pub) + len(pub_dropped)} "
-             f"({', '.join(sorted(pub_dropped))}) - penalty rates there are "
-             "0.945/0.888 and 44.0% of professional translations are penalised by those cards alone "
-             "(artifacts/audit/formal_defect_exposure.json).")
+        rates = {cid: (rec.get("evidence") or {}).get("penalty_rate")
+                 for cid, rec in (ev.get("removal_evidence") or {}).items()}
+        gate("G43 reward card set is free of measured bad actors",
+             (not dropped) and len(pub_dropped) == len(measured) and not formal_only,
+             f"{rc.name}: {len(kept)} cards, {len(dropped)} measured bad actors left in it. The same "
+             f"filter on mbg_cards_condv4.jsonl removes {len(pub_dropped)} of "
+             f"{len(pub) + len(pub_dropped)} at floor "
+             f"n>={ev['thresholds']['min_governed']}, rate>={ev['thresholds']['min_rate']:.2f} "
+             f"(worst: {max((r for r in rates.values() if r), default=0):.1%}); unweighted the full "
+             f"set penalises {ev['professional_penalty_rate_unweighted_full_set']:.1%} of "
+             f"professional references, and {len(ev.get('watch_list') or [])} thin card(s) are "
+             f"reported but not removed{'; NOTE formal-only reasons present: ' + ', '.join(sorted(formal_only)) if formal_only else ''}"
+             " (artifacts/audit/reward_bad_actors.json).")
 
     print("\n" + "=" * 78)
     print("P0 SMOKE TEST GATE TABLE")

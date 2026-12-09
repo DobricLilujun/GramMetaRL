@@ -2180,3 +2180,87 @@ re-justification is done, main's `formal_quarantine.json` must not be regenerate
 files are not interchangeable.
 
 p6 tests: **108 passed** (5 new in `tests/test_formal_scope.py`). p6 commit `c3acc57`.
+
+---
+
+## 30. The reward filter's reason becomes measurement — and one of my published numbers turns out to be undocumented-protocol (2026-12-09)
+
+### 30.1 Why the reason had to change
+
+Sections 26-27 removed four cards from the reward path citing `obligation unsatisfiable in SIGMA*`.
+Section 29 retracted that class of claim: the decidable layer now reports **zero** sound unsatisfiability
+certificates. The removals were still right — they were measured — but they were *recorded* under a
+reason that no longer exists, and the p6 branch's filter now removes nothing. A loader pointed at that
+file would silently restore every bad actor.
+
+### 30.2 The measurement, with the threshold in the open
+
+`scripts/reward_bad_actors.py` scores every card against the professional references it decides, over
+the whole CC0 pool used by the gated pipeline (8,972 `techgov_lu_en` pairs). Removal requires
+`--min-governed 30` decided checks **and** `--min-rate 0.80` of them penalising the professional.
+
+| card | decided | rate |
+|---|---|---|
+| LB_37643acfef1c | 767 | 0.945 |
+| LB_0007 | 306 | 0.941 |
+| LB_0009 | 257 | 0.930 |
+| LB_9d86392ccf45 | 183 | 0.929 |
+| LB_d24d2597cb78 | 295 | 0.925 |
+| LB_b6ca111c6511 | 321 | 0.888 |
+| LB_473d56626cdb | 131 | 0.863 |
+| LB_POS_v1_forbidden | 49 | 1.000 |
+
+`LB_353e50a17df4` sits at 0.815 on n=27 and is **reported, not removed** — thin support is not evidence.
+Unweighted, the full 95-card set puts a negative on **82.1 %** of professional references.
+Reward card set: `data/rules/mbg_cards_condv4_reward.jsonl`, **95 -> 87**.
+
+Five of the eight were never removed before. Three were removed for the retracted formal reason and now
+stand on measured rates (0.945 / 0.888 / 1.000). Only `LB_POS_v1_forbidden` was already removed by
+measurement (section 27); its 49 decided checks here vs 79 there is sample size, not disagreement -
+this scan runs on the pool the filter documents, the gated artifact scans the full pool, and the rate is
+1.000 in both.
+
+### 30.3 A hazard made structurally impossible
+
+`load_cards_for_reward` now refuses (a) a missing evidence file and (b) an evidence file that records
+**zero** measured removals. (b) is precisely what the p6 formal quarantine is today, so the file that
+would have restored the bad actors now raises instead. Pinned by a test.
+
+### 30.4 Defensive validator change, measured as no-op
+
+A `must_include_regex` / `must_exclude_regex` / `must_include_any_regex` constraint with no pattern
+returned `ok=False`, i.e. the verifier reported a **violation** for a constraint it never checked. It now
+abstains. I first attributed the known false-penalty rates to this; that was wrong - a scan over every
+tracked rule file finds **zero** such constraints, and re-running the gated pipeline at the old
+threshold reproduces the published number bit-exactly (`0.22293577981651377`). The change is a guard,
+not a repair, and a test fails if an empty-pattern constraint ever appears.
+
+### 30.5 The finding that matters more: the admission bar was not in the artifact
+
+Re-running the command the README documents (`--min-agreement 0.65`) did **not** reproduce the headline
+false-penalty rate of 22.3 %. The committed artifact had been produced at `--min-agreement 0.63`, and the
+artifact recorded no thresholds at all.
+
+| protocol | allowed rules | labels | decided checks | FP unweighted | FP weighted |
+|---|---|---|---|---|---|
+| min-agreement **0.63** (what produced the published 22.3 %) | 8 | 2,555 | 3,907 | 22.29 % | 23.88 % |
+| min-agreement **0.65** (the bar the README documents, and the certification bar) | 7 | 1,336 | 1,934 | **16.46 %** | 18.34 % |
+
+The single rule the bar moves is `LB_946a24dd25d6` (possessive), agreement **0.6361** - admitted at 0.63,
+refused at 0.65. It is one of the two rules the paper's teachability table treats as a null, so the bar
+was deciding whether a null rule contributes half the labels.
+
+Fix, not excuse: every gated artifact now writes a `protocol` block (cards path, min_agreement,
+min_precision, quality, reliability, trigger-quality, bad-actor evidence, source filter, rows), and three
+artifacts exist so the comparison is auditable: `gated_condv4_badactor.json` (95 cards + measured filter,
+0.65), `gated_condv4_rewardset_v2.json` (87-card file, 0.65 - identical result, two routes one answer),
+`gated_condv4_rewardset_v2_minagg063.json` (0.63 - reproduces the historical number exactly).
+
+### 30.6 What this changes for the reader
+
+* The reward set is **87 cards**, excluded by measurement with a stated floor.
+* The honest current false-penalty rate at the documented bar is **16.5 %** (weighted 18.3 %), on
+  **1,336 labeled pairs** and **7** rewarded rules. The previously quoted 22.3 % / 2,555 labels remain
+  correct **for the 0.63 protocol** and are now labelled as such.
+* Open decision, not mine to take silently: the published SFT dataset was built at the looser bar.
+  Either the certification bar for *reward admission* is 0.63, or the dataset must be rebuilt at 0.65.

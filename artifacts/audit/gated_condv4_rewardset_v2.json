@@ -1,0 +1,74 @@
+{
+  "cards_total": 87,
+  "protocol": {
+    "cards": "data/rules/mbg_cards_condv4_reward.jsonl",
+    "min_agreement": 0.65,
+    "min_precision": 0.5,
+    "quality": "artifacts/audit/rule_quality_poslite_merged.json",
+    "reliability": "data/rules/reliability_condv4.json",
+    "trigger_quality": "artifacts/audit/trigger_quality_manual.json",
+    "bad_actor_evidence": "artifacts/audit/reward_bad_actors.json",
+    "source_filter": "techgov_lu_en",
+    "rows": 0
+  },
+  "cards_removed_for_measured_bad_actor": [],
+  "bad_actor_evidence": "artifacts/audit/reward_bad_actors.json",
+  "bad_actor_reasons": {},
+  "cards_predicate_validated": 3,
+  "cards_reliability_positive": 19,
+  "cards_allowed": 7,
+  "allowed_card_ids": [
+    "LB_9789dfb15623",
+    "LB_MIN01_comp_that",
+    "LB_MIN02_cond_if",
+    "LB_MIN03_every_each",
+    "LB_MIN04_negation_not",
+    "LB_MIN05_than",
+    "LB_MIN06_without"
+  ],
+  "pairs_scanned": 8972,
+  "pairs_no_decision": 7380,
+  "pairs_scored": 1592,
+  "labeled_pairs": 1336,
+  "distinct_rules_in_labels": 7,
+  "decided_checks": 1934,
+  "per_rule_penalty_load": {
+    "LB_9789dfb15623": {
+      "decided": 310,
+      "penalised_professional": 75,
+      "penalty_rate": 0.24193548387096775
+    },
+    "LB_MIN01_comp_that": {
+      "decided": 326,
+      "penalised_professional": 82,
+      "penalty_rate": 0.25153374233128833
+    },
+    "LB_MIN02_cond_if": {
+      "decided": 281,
+      "penalised_professional": 50,
+      "penalty_rate": 0.17793594306049823
+    },
+    "LB_MIN03_every_each": {
+      "decided": 170,
+      "penalised_professional": 41,
+      "penalty_rate": 0.2411764705882353
+    },
+    "LB_MIN04_negation_not": {
+      "decided": 581,
+      "penalised_professional": 47,
+      "penalty_rate": 0.08089500860585198
+    },
+    "LB_MIN05_than": {
+      "decided": 172,
+      "penalised_professional": 41,
+      "penalty_rate": 0.23837209302325582
+    },
+    "LB_MIN06_without": {
+      "decided": 94,
+      "penalised_professional": 29,
+      "penalty_rate": 0.30851063829787234
+    }
+  },
+  "false_penalty_rate_unweighted": 0.16457286432160803,
+  "false_penalty_rate_weighted": 0.18341708542713567
+}

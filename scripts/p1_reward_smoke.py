@@ -70,10 +70,10 @@ def main() -> None:
                          "minus cards that can only penalise (a positional prohibition has no "
                          "satisfied branch under one-sided evidence). Labels/eval keep full condv4.")
     ap.add_argument("--reliability", default="data/rules/reliability_condv4.json")
-    ap.add_argument("--formal-quarantine", default="artifacts/audit/formal_quarantine.json",
-                    help="formal admission evidence; decidable defects are removed here too, so a "
-                         "stale --cards cannot smuggle them back into the reward")
-    ap.add_argument("--keep-formally-defective", action="store_true",
+    ap.add_argument("--bad-actor-evidence", default="artifacts/audit/reward_bad_actors.json",
+                    help="measurement from scripts/reward_bad_actors.py; bad actors are removed "
+                         "here too, so a stale --cards cannot smuggle them back into the reward")
+    ap.add_argument("--keep-measured-bad-actors", action="store_true",
                     help="escape hatch: score the unfiltered card set")
     ap.add_argument("--quality", default="artifacts/audit/rule_quality_poslite_merged.json",
                     help="three-axis matrix; only usable rules may contribute reward")
@@ -130,11 +130,11 @@ def main() -> None:
                          for l in Path(args.cards).open("r", encoding="utf-8") if l.strip())
              if c.id in usable]
     from grammetarl.cards import load_cards_for_reward
-    _, formal_dropped = load_cards_for_reward(args.cards, args.formal_quarantine,
-                                              strict=not args.keep_formally_defective)
-    cards = [c for c in cards if c.id not in formal_dropped]
-    if formal_dropped:
-        print(f"formal quarantine: {sorted(formal_dropped)} excluded from the reward path")
+    _, bad_dropped = load_cards_for_reward(args.cards, args.bad_actor_evidence,
+                                           strict=not args.keep_measured_bad_actors)
+    cards = [c for c in cards if c.id not in bad_dropped]
+    if bad_dropped:
+        print(f"bad-actor filter: {sorted(bad_dropped)} excluded from the reward path")
     drop = {x.strip() for x in args.exclude_rules.split(",") if x.strip()}
     if drop:
         before = len(cards)
@@ -312,7 +312,8 @@ def main() -> None:
     means = [g["mean"] for g in groups]
     res = {
         "cards_used": sorted(c.id for c in cards),
-        "formal_quarantine_removed": sorted(formal_dropped),
+        "measured_bad_actors_removed": sorted(bad_dropped),
+        "bad_actor_evidence": args.bad_actor_evidence,
         "prompts": n,
         "prompt_selection": {
             "mode": ("cue_targeted" if args.cue_specs

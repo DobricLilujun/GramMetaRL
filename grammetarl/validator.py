@@ -265,7 +265,9 @@ class TranslationVerifier:
     ) -> tuple[bool, str, bool]:
         if c.kind == "must_include_regex":
             if not c.value:
-                return False, "must_include_regex missing value", False
+                # Nothing executable: same convention as source_conditional below and as the deferred
+                # kinds, so an unusable constraint contributes no verdict rather than a negative one.
+                return True, "must_include_regex declares no pattern => undecidable", True
             level = self._resolve_level(c, c.value)
             n, how = self._pattern_hits(c.value, translation, level)
             if n < 0:
@@ -277,7 +279,8 @@ class TranslationVerifier:
 
         if c.kind == "must_exclude_regex":
             if not c.value:
-                return False, "must_exclude_regex missing value", False
+                # An exclusion with no pattern forbids nothing, so it cannot evidence a violation.
+                return True, "must_exclude_regex declares no pattern => undecidable", True
             level = self._resolve_level(c, c.value)
             n_tok, _ = self._pattern_hits(c.value, translation, "token")
             n_str, how = self._pattern_hits(c.value, translation, "sentence")
@@ -373,7 +376,7 @@ class TranslationVerifier:
             if not alts and c.value:
                 alts = [c.value]
             if not alts:
-                return False, "must_include_any_regex has no alternatives", False
+                return True, "must_include_any_regex has no alternatives => undecidable", True
             level = c.level or self._resolve_level(c, alts[0])
             hits = []
             for alt in alts:

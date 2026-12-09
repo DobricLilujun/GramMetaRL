@@ -1319,11 +1319,15 @@ def test_pairwise_placebo_control_is_a_real_placebo_and_the_null_is_zero():
         assert "error_minus_placebo_nats" in v, stack
 
 
-def test_formal_quarantine_is_a_filter_and_only_removes_decidable_defects(tmp_path):
-    """The p6 formal layer proved three cards unsatisfiable; that proof must remove cards from the
-    reward path, not just appear in a report. Pinning: a DECIDABLE reason removes the card, a
-    non-decidable reason ('no machine-checkable constraint' = the formal layer has nothing to say)
-    removes nothing, and a missing evidence file is a hard error rather than a silent no-op."""
+def test_reward_filter_removes_only_measured_reasons(tmp_path):
+    """The reward filter must be driven by measurement, not by the retracted formal claim.
+
+    Pinned: a card listed under a MEASURED class is removed; the same card listed under only a
+    formal reason ('obligation unsatisfiable in SIGMA*', whose certificates the p6 branch retracted)
+    is NOT removed; a missing evidence file is a hard error; and an evidence file that records zero
+    removals is also a hard error, because that is exactly what the p6 formal quarantine now is, and
+    loading it would silently restore every bad actor.
+    """
     import pytest
 
     from grammetarl.cards import load_cards, load_cards_for_reward, save_cards
@@ -1334,18 +1338,29 @@ def test_formal_quarantine_is_a_filter_and_only_removes_decidable_defects(tmp_pa
     mixed = tmp_path / "cards.jsonl"
     save_cards(cards, mixed)
 
-    ev = tmp_path / "q.json"
-    ev.write_text(json.dumps({"removal_reasons":
-                              {"LB_37643acfef1c": ["obligation unsatisfiable in SIGMA*"]}}),
+    ev = tmp_path / "measured.json"
+    ev.write_text(json.dumps({"removal_evidence": {
+        "LB_37643acfef1c": {"class": "measured bad actor",
+                            "reason": "measured bad actor: penalises 94.5% of the 767 professional "
+                                      "references it decides in this pool"}}}),
                   encoding="utf-8")
     kept, dropped = load_cards_for_reward(mixed, ev)
     assert len(kept) == len(cards) - 1 and list(dropped) == ["LB_37643acfef1c"]
+    assert "measured" in dropped["LB_37643acfef1c"]
 
-    ev.write_text(json.dumps({"removal_reasons":
-                              {"LB_9789dfb15623": ["no machine-checkable constraint"]}}),
-                  encoding="utf-8")
-    kept2, dropped2 = load_cards_for_reward(mixed, ev)
-    assert len(kept2) == len(cards) and dropped2 == {}
+    formal = tmp_path / "formal_only.json"
+    formal.write_text(json.dumps({"removal_reasons":
+                                  {"LB_37643acfef1c": ["obligation unsatisfiable in SIGMA*"]}}),
+                      encoding="utf-8")
+    # A formal-only quarantine removes nothing. Loading it would silently restore every measured bad
+    # actor (FP 22.3 % -> 23.7 %, 44 % of professionals penalised), so it is refused outright.
+    with pytest.raises(ValueError):
+        load_cards_for_reward(mixed, formal)
+
+    empty = tmp_path / "empty.json"
+    empty.write_text(json.dumps({"removal_evidence": {}}), encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_cards_for_reward(mixed, empty)
 
     with pytest.raises(FileNotFoundError):
         load_cards_for_reward(mixed, tmp_path / "absent.json")
@@ -1353,48 +1368,109 @@ def test_formal_quarantine_is_a_filter_and_only_removes_decidable_defects(tmp_pa
     assert len(kept3) == len(cards)
 
 
-def test_unsatisfiable_cards_measurably_penalise_professional_translations():
-    """A static unsatisfiability proof has a sampled signature: a card no string can satisfy flags
-    every human translation it governs. The exposure artifact is what justifies filtering at load time
-    instead of relying on reliability weighting alone (weight 0.0 protects only callers that pass a
-    reliability table)."""
-    art = Path(__file__).resolve().parents[1] / "artifacts" / "audit" / "formal_defect_exposure.json"
-    assert art.exists(), "run scripts/formal_defect_exposure.py"
-    d = json.loads(art.read_text("utf-8"))
-    assert d["pairs"] >= 1000 and d["pool"] == "techgov_lu_en"
-    firing = [c for c in d["per_card"].values() if c["governed"] >= 100]
-    assert firing, "at least one unsatisfiable card must actually govern pairs, else the filter is untested"
-    assert all(c["penalty_rate_governed"] > 0.8 for c in firing), \
-        "an unsatisfiable obligation must flag nearly everything it governs"
-    assert d["professional_penalty_rate_these_cards_only"] > 0.3
-    assert d["professional_penalty_rate_unweighted_full_set"] > 0.5, \
-        "the unweighted path must be measurably worse than the filtered one"
-
-
 def test_reward_card_set_equals_condv4_minus_measured_bad_actors():
-    """The reward path now loads a dedicated set. Its composition must be pinned, and each exclusion
-    must be justified by a tracked measurement, not by taste: three cards are provably unsatisfiable
-    (p6 formal layer), one card is CERTIFIED but can only penalise (a positional prohibition has no
-    satisfied branch under one-sided evidence, so it flagged the professional reference in 79/79 checks
-    it decided while producing zero teachable violations on stored rollouts)."""
+    """The reward path loads a dedicated set whose composition must be pinned, and every exclusion
+    must be justified by a tracked MEASUREMENT. Three of these cards were previously removed by a
+    formal unsatisfiability claim that has since been retracted; all eight now stand on measured
+    penalty rates against professional references, with a stated support floor."""
     from grammetarl.cards import load_cards
 
     repo = Path(__file__).resolve().parents[1]
     full = {c.id for c in load_cards(repo / "data" / "rules" / "mbg_cards_condv4.jsonl")}
     reward = {c.id for c in load_cards(repo / "data" / "rules" / "mbg_cards_condv4_reward.jsonl")}
-    assert full - reward == {"LB_37643acfef1c", "LB_8925c39346bf", "LB_b6ca111c6511",
-                             "LB_POS_v1_forbidden"}
-    assert reward <= full and len(reward) == len(full) - 4
 
-    g = json.loads((repo / "artifacts" / "audit" / "gated_condv4_filtered.json").read_text("utf-8"))
-    assert g["cards_removed_for_decidable_formal_defect"] == ["LB_37643acfef1c", "LB_8925c39346bf",
-                                                              "LB_b6ca111c6511"]
-    v1 = g["per_rule_penalty_load"]["LB_POS_v1_forbidden"]
-    assert v1["decided"] >= 30 and v1["penalty_rate"] == 1.0, \
-        "the penalty-only exclusion must stay backed by the measurement"
+    art = json.loads((repo / "artifacts" / "audit" / "reward_bad_actors.json").read_text("utf-8"))
+    assert full - reward == set(art["removed"]) == {
+        "LB_0007", "LB_0009", "LB_37643acfef1c", "LB_473d56626cdb", "LB_9d86392ccf45",
+        "LB_POS_v1_forbidden", "LB_b6ca111c6511", "LB_d24d2597cb78"}
+    assert reward <= full and art["cards_out"] == len(reward)
 
-    r = json.loads((repo / "artifacts" / "audit" / "gated_condv4_rewardset.json").read_text("utf-8"))
-    assert "LB_POS_v1_forbidden" not in r["per_rule_penalty_load"]
-    assert (r["false_penalty_rate_unweighted"] < g["false_penalty_rate_unweighted"]), \
-        ("dropping a penalty-only certified rule must lower the false-penalty rate, else the "
-         "exclusion was not removing noise")
+    floors = art["thresholds"]
+    for cid in art["removed"]:
+        rec = art["removal_evidence"][cid]
+        assert rec["class"] == "measured bad actor", f"{cid}: {rec}"
+        assert "unsatisfiable in SIGMA" not in rec["reason"], \
+            "a retracted formal claim must not be a removal reason"
+        ev = rec["evidence"]
+        assert ev["decided"] >= floors["min_governed"] and ev["penalty_rate"] >= floors["min_rate"]
+
+    # Thin support is reported, never removed: removal on a handful of observations is the mistake
+    # this repo has already made out loud.
+    for w in art["watch_list"]:
+        assert w["card"] not in art["removed"] and w["decided"] < floors["min_governed"]
+
+    # The filter and the published file must be the same decision reached two ways: filtering the
+    # full set, and scoring the pre-filtered reward file.
+    a = json.loads((repo / "artifacts" / "audit" / "gated_condv4_badactor.json").read_text("utf-8"))
+    b = json.loads((repo / "artifacts" / "audit" / "gated_condv4_rewardset_v2.json").read_text("utf-8"))
+    assert a["allowed_card_ids"] == b["allowed_card_ids"]
+    assert abs(a["false_penalty_rate_unweighted"] - b["false_penalty_rate_unweighted"]) < 1e-12
+    assert a["decided_checks"] == b["decided_checks"] == 1934
+    assert b["labeled_pairs"] == 1336 and b["cards_allowed"] == 7
+    assert "LB_POS_v1_forbidden" not in b["per_rule_penalty_load"]
+
+    # The admission bar is part of the measurement, and the artifact must carry it. Re-running at
+    # 0.63 admits the possessive rule (agreement 0.636, just under the 0.65 certification bar) and
+    # reproduces the numbers the previous run published - which is how the mismatch was traced to
+    # an undocumented threshold rather than to the card filter.
+    assert b["protocol"]["min_agreement"] == 0.65, "the published bar must travel with the number"
+    c = json.loads((repo / "artifacts" / "audit"
+                    / "gated_condv4_rewardset_v2_minagg063.json").read_text("utf-8"))
+    assert c["protocol"]["min_agreement"] == 0.63
+    assert c["cards_allowed"] == 8 and c["decided_checks"] == 3907 and c["labeled_pairs"] == 2555
+    assert abs(c["false_penalty_rate_unweighted"] - 0.22293577981651377) < 1e-12
+
+    # Same protocol (0.63), the only difference being the penalty-only certified rule: dropping it
+    # lowers the false-penalty rate and the decided-check count.
+    old = json.loads((repo / "artifacts" / "audit" / "gated_condv4_filtered.json").read_text("utf-8"))
+    assert c["false_penalty_rate_unweighted"] < old["false_penalty_rate_unweighted"]
+    assert c["decided_checks"] < old["decided_checks"], "dropping a penalty-only rule must drop checks"
+
+
+def _empty_pattern_card(kind: str) -> MBGCard:
+    """A card whose only constraint consumes a pattern but supplies none (extraction can emit this)."""
+    return _card({
+        "id": "LB_EMPTY_PROBE", "language": "lb", "scope": "clause", "operation_type": "include",
+        "statement": "Probe card with a pattern-consuming constraint that has no pattern.",
+        "rule_status": "categorical", "confidence": 0.9, "source": SOURCE,
+        "output_constraints": [{"id": "LB_EMPTY_PROBE_c0", "kind": kind,
+                               "description": "no pattern supplied", "value": None}],
+    })
+
+
+@pytest.mark.parametrize("kind", ["must_include_regex", "must_exclude_regex",
+                                   "must_include_any_regex"])
+def test_a_constraint_without_a_pattern_abstains_instead_of_penalising(kind):
+    """A constraint with nothing executable cannot evidence a violation.
+
+    This matches what source_conditional and the deferred kinds already do (verdict `unknown`), and
+    it closes the path where a card extracted without a pattern would subtract from every hypothesis
+    that retrieves it - including a professional translation. Defensive: measured across every
+    tracked rule file, zero constraints currently reach this branch (see the test below), so this
+    pins the semantics rather than repairing a live measurement.
+    """
+    rep = TranslationVerifier(require_applicability=False).verify(
+        "the book is on the table", "d'Buch ass op der Dësch", [_empty_pattern_card(kind)])
+    assert rep.results[0].verdict == "unknown", rep.results[0].messages
+    assert rep.decided == 0
+    assert grammar_reward_verdicts(rep.verdicts()) == 0.0
+
+
+def test_no_tracked_card_currently_needs_the_empty_pattern_branch():
+    """Keep the defensive branch honest: it must not be presented as the explanation for any
+    published penalty rate. If a future extraction does produce an empty constraint, this test
+    fails and says which card, instead of the branch silently becoming load-bearing."""
+    from grammetarl.cards import load_cards
+
+    repo = Path(__file__).resolve().parents[1]
+    offenders = []
+    for path in sorted((repo / "data" / "rules").glob("*.jsonl")):
+        for card in load_cards(path):
+            for cons in card.output_constraints or []:
+                if cons.kind in ("must_include_regex", "must_exclude_regex"):
+                    if not cons.value:
+                        offenders.append((path.name, card.id, cons.kind))
+                elif cons.kind == "must_include_any_regex":
+                    if not [v for v in (cons.values or []) if v] and not cons.value:
+                        offenders.append((path.name, card.id, cons.kind))
+    assert not offenders, f"empty-pattern constraints now exist: {offenders[:5]}"

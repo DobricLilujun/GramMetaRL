@@ -12,12 +12,20 @@ from pathlib import Path
 
 from .schema import MBGCard
 
-# Reasons produced by the formal admission filter (p6 branch, scripts/quarantine_unsatisfiable_cards.py).
-# Only DECIDABLE defects are listed: a card whose obligation cannot be satisfied in SIGMA* penalises
-# every hypothesis that retrieves it, professional translations included. "no machine-checkable
-# constraint" is deliberately absent - that is the formal layer having nothing to say, not a defect.
+# The reward filter used to cite the p6 decidable layer: "obligation unsatisfiable in SIGMA*". That
+# layer has since retracted its own certificates and reports zero sound unsatisfiability proofs, so
+# the reason no longer holds. The removals are now carried by measurement instead (see
+# scripts/reward_bad_actors.py): a card is kept out of the reward because it penalises a measured
+# share of the professional references it governs, at a stated support floor.
+#
+# The formal taxonomy is kept only so that scripts/formal_defect_exposure.py can still price the old
+# claim; it must not be wired back into card selection.
 DECIDABLE_FORMAL_DEFECTS = ("obligation unsatisfiable in SIGMA*", "pattern dead in SIGMA*")
 DEFAULT_FORMAL_QUARANTINE = "artifacts/audit/formal_quarantine.json"
+
+# Removal classes produced by scripts/reward_bad_actors.py.
+MEASURED_BAD_ACTOR_CLASSES = ("measured bad actor", "measured penalty-only")
+DEFAULT_BAD_ACTOR_EVIDENCE = "artifacts/audit/reward_bad_actors.json"
 
 
 def load_cards(path: str | Path) -> list[MBGCard]:
@@ -38,7 +46,11 @@ def save_cards(cards: list[MBGCard], path: str | Path) -> None:
 
 
 def formal_defect_ids(evidence: str | Path) -> dict[str, list[str]]:
-    """card id -> reasons, for cards carrying a DECIDABLE formal defect."""
+    """card id -> reasons, for cards carrying a DECIDABLE formal defect.
+
+    Used by the exposure script to price the OLD justification. The p6 branch now removes zero cards
+    (its certificates were retracted), so a quarantine read from p6 is not a reward filter.
+    """
     data = json.loads(Path(evidence).read_text("utf-8"))
     out: dict[str, list[str]] = {}
     for cid, reasons in (data.get("removal_reasons") or {}).items():
@@ -47,33 +59,59 @@ def formal_defect_ids(evidence: str | Path) -> dict[str, list[str]]:
     return out
 
 
+def bad_actor_ids(evidence: str | Path) -> dict[str, str]:
+    """card id -> reason, for cards excluded by MEASUREMENT.
+
+    Only the measured classes count. A card listed under a formal-only reason is ignored here: that
+    is the p6 quarantine's vocabulary, and its certificates no longer exist.
+    """
+    data = json.loads(Path(evidence).read_text("utf-8"))
+    out: dict[str, str] = {}
+    for cid, rec in (data.get("removal_evidence") or {}).items():
+        klass = rec.get("class") if isinstance(rec, dict) else None
+        if klass in MEASURED_BAD_ACTOR_CLASSES:
+            out[cid] = rec.get("reason") or klass
+    return out
+
+
 def load_cards_for_reward(
     path: str | Path,
-    quarantine: str | Path = DEFAULT_FORMAL_QUARANTINE,
+    evidence: str | Path = DEFAULT_BAD_ACTOR_EVIDENCE,
     *,
     strict: bool = True,
-) -> tuple[list[MBGCard], dict[str, list[str]]]:
-    """Load the card set the reward path is allowed to use, decidable formal defects removed.
+) -> tuple[list[MBGCard], dict[str, str]]:
+    """Load the card set the reward path may use, measured bad actors removed.
 
-    Why this is enforced at load time and not left to weighting: measured on 4,000 CC0 pairs, the two
-    unsatisfiable cards that actually fire govern 47.8 % of pairs and put a negative grammar term on
-    44.0 % of PROFESSIONAL translations (per-card penalty rates 0.945 and 0.888), and the unweighted
-    95-card reward penalises 87.3 % of professional pairs. Reliability weighting already zeroes them
-    (weight 0.0), but every caller that forgets --reliability pays the full penalty, so the removal has
+    Why the removal is enforced at load time rather than left to weighting: measured over 4,000 CC0
+    professional references, eight cards penalise 82.9-100 % of the references they decide. Reliability
+    weighting already zeroes most of them, but every caller that forgets --reliability pays the full
+    penalty (the unweighted 95-card set flags 82.1 % of professional translations), so the removal has
     to happen where cards are chosen and must be visible in the returned count.
 
-    Returns (cards, dropped) so the caller can print exactly what the filter removed. `strict=False`
-    is the escape hatch for runs that intentionally score the unfiltered set.
+    Two hazards are refused rather than documented:
+      * a missing evidence file (a run would silently score the unfiltered set);
+      * an evidence file that removes nothing. The p6 branch's formal quarantine now removes zero
+        cards, so pointing this loader at it would restore every card measured here and move the
+        gated false-penalty rate from 22.3 % back to 23.7 %, with 44 % of professionals penalised
+        by the two high-volume cards alone.
+
+    Returns (cards, dropped) where dropped maps card id -> the measured reason, so a run prints what
+    it removed and why. `strict=False` is the escape hatch for scoring the unfiltered set.
     """
     cards = load_cards(path)
-    q = Path(quarantine)
-    if not q.exists():
+    ev = Path(evidence)
+    if not ev.exists():
         if strict:
             raise FileNotFoundError(
-                f"no formal quarantine at {q}; pass --keep-formally-defective to score the "
-                "unfiltered card set, or --formal-quarantine PATH to point at one")
+                f"no bad-actor evidence at {ev}; run scripts/reward_bad_actors.py, or pass "
+                "--keep-measured-bad-actors to score the unfiltered card set")
         return cards, {}
-    defects = formal_defect_ids(q)
+    bad = bad_actor_ids(ev)
+    if not bad:
+        raise ValueError(
+            f"{ev} records no measured bad actor; refusing to load a reward card set with no "
+            "filter. If this file came from the p6 formal quarantine, that is the bug: it removes "
+            "zero cards. Re-run scripts/reward_bad_actors.py against professional references.")
     present = {c.id for c in cards}
-    dropped = {cid: defects[cid] for cid in sorted(defects) if cid in present}
+    dropped = {cid: bad[cid] for cid in sorted(bad) if cid in present}
     return [c for c in cards if c.id not in dropped], dropped
