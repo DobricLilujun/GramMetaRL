@@ -21,7 +21,11 @@ echo "bibitems: $(grep -c bibitem AnonymousSubmission2027.bbl)"
 echo "body ends on page: $(grep -ao 'newlabel{endbody}{{}{[0-9]*}' AnonymousSubmission2027.aux | grep -o '[0-9]*')"
 echo "last-page fill (pt, page goal ~538): $(grep -a FILLPROBE AnonymousSubmission2027.log | tail -1 | grep -o '[0-9.]*pt')"
 echo "overfull: $(grep -acE 'Overfull' AnonymousSubmission2027.log)"
-echo "undefined: $(grep -acE 'undefined' AnonymousSubmission2027.log)"
+# Count only the failures that matter. A bare 'undefined' grep also catches the
+# tectonic/XeTeX font-shape warning (TU/pcr/m/n) that the sed-patched style causes and
+# that real pdfTeX does not have -- counting it here hides real breakage under noise.
+echo "undefined refs/cites: $(grep -acE '(Reference|Citation) .* undefined' AnonymousSubmission2027.log)"
+echo "(font-shape warnings ignored: $(grep -acE 'Font shape .* undefined' AnonymousSubmission2027.log))"
 /raid/yewei/.venvs/gm-lite/bin/python -c "
 import re,zlib
 d=open('AnonymousSubmission2027.pdf','rb').read(); t=b''

@@ -258,7 +258,7 @@ def fig_placebo() -> None:
     ax.set_xticks(range(len(names)))
     ax.set_xticklabels(["base policy", "policy + SFT"][: len(names)])
     ax.set_ylabel("log-likelihood margin, nats\n(reference $-$ candidate)")
-    ax.set_ylim(0, 190)
+    ax.set_ylim(0, 205)
     ax.grid(axis="y", lw=0.4, c="#DDDDDD")
     ax.set_axisbelow(True)
     despine(ax)
@@ -267,8 +267,10 @@ def fig_placebo() -> None:
     ax.legend(handles=h, loc="upper left", frameon=False, ncol=1, handlelength=1.0,
               labelspacing=0.25)
     d0 = stacks[names[0]]["error_minus_placebo_nats"]
-    ax.text(0.98, 0.02, f"error $-$ placebo = {d0:+.0f} nats", transform=ax.transAxes,
-            ha="right", fontsize=7, color=C["drop"])
+    # Top-right headroom: the tallest bar (159 nats) sits in the left group, so the
+    # annotation cannot collide with any bar or value label.
+    ax.text(1.0, 0.99, f"error $-$ placebo = {d0:+.0f} nats", transform=ax.transAxes,
+            ha="right", va="top", fontsize=7, color=C["drop"])
     fig.savefig(FIG / "fig_placebo.pdf")
     plt.close(fig)
     DATA["placebo"] = {name: {k: v["margins"][kk]["mean_margin"]
