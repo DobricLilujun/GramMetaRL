@@ -98,7 +98,7 @@ DATA: dict = {}
 # --------------------------------------------------------------------------------------
 def fig_certification() -> None:
     q = load(AUD / "rule_quality_poslite_merged.json")
-    fig, ax = plt.subplots(figsize=(3.35, 2.5))
+    fig, ax = plt.subplots(figsize=(3.35, 1.9))
     classes = {"usable": ([], [], []), "provisional": ([], [], []),
                "cannot-bite": ([], [], []), "self-restating": ([], [], []),
                "below-floor": ([], [], [])}
@@ -202,7 +202,7 @@ def fig_teachability() -> None:
                      "policy": pol, "reference": ref})
     rows.sort(key=lambda r: (r["gap"] if r["gap"] is not None else -99), reverse=True)
 
-    fig, ax = plt.subplots(figsize=(3.35, 2.9))
+    fig, ax = plt.subplots(figsize=(3.35, 2.2))
     ys = list(range(len(rows)))
     for i, r in enumerate(rows):
         for d, col, mk in (("policy", C["keep"], "o"), ("reference", C["drop"], "s")):
@@ -242,7 +242,7 @@ def fig_placebo() -> None:
     order = [("identity", "identity\n(no edit)"), ("error", "grammar error\n(V1 fronting)"),
              ("placebo", "placebo\n(word shuffle)")]
     names = list(stacks.keys())
-    fig, ax = plt.subplots(figsize=(3.35, 2.3))
+    fig, ax = plt.subplots(figsize=(3.35, 1.85))
     w = 0.36
     for j, (key, label) in enumerate(order):
         vals, err = [], []
@@ -288,7 +288,7 @@ def fig_penalty_load() -> None:
     fp = full["per_rule_penalty_load"]
     removed = sorted(set(fp) - set(kp), key=lambda c: -fp[c]["penalty_rate"])
     keep = sorted(kp, key=lambda c: -kp[c]["penalty_rate"])
-    fig, ax = plt.subplots(figsize=(6.85, 2.35))
+    fig, ax = plt.subplots(figsize=(6.85, 1.85))
     xs, vals, cols, notes = [], [], [], []
     i = 0
     for cid in keep:
@@ -309,12 +309,14 @@ def fig_penalty_load() -> None:
         ax.text(x, v + 0.012, f"{v:.2f}", ha="center", fontsize=6.4, color=C["grey"])
         ax.text(x, 0.012, f"n={n}", ha="center", fontsize=5.8, color="white")
     ax.axvline(gap_at + 0.5, lw=0.8, c=C["grey"], ls=(0, (3, 2)))
-    ax.text(gap_at + 0.6, 0.93, "kept out of the reward", fontsize=6.8, color=C["drop"])
-    ax.text(0.2, 0.93, "rewarded rules", fontsize=6.8, color=C["keep"])
+    # Group labels sit in the headroom above every bar and value label, clear of the 1.00 bar.
+    ax.text(len(xs) - 1, 1.13, "kept out of the reward", fontsize=6.8, color=C["drop"],
+            ha="right", va="center")
+    ax.text(0, 1.13, "rewarded rules", fontsize=6.8, color=C["keep"], ha="left", va="center")
     ax.set_xticks(range(len(xs)))
     ax.set_xticklabels(xs, rotation=42, ha="right", fontsize=6.6)
     ax.set_ylabel("share of governed pairs where the rule\npenalises the professional reference")
-    ax.set_ylim(0, 1.05)
+    ax.set_ylim(0, 1.22)
     ax.grid(axis="y", lw=0.4, c="#DDDDDD")
     ax.set_axisbelow(True)
     despine(ax)
@@ -341,7 +343,7 @@ def fig_coverage() -> None:
         ("reward_smoke_gemma3_latest_breadth80.json", "Ollama gemma3:latest \u00b7 card-independent"),
         ("reward_smoke_qwen2.5-3b-16k_latest_breadth80.json", "weak 3B policy \u00b7 card-independent"),
     ]
-    fig, ax = plt.subplots(figsize=(3.35, 2.45))
+    fig, ax = plt.subplots(figsize=(3.35, 1.9))
     rows = []
     for i, (fn, label) in enumerate(spec):
         d = load(P1 / fn)
@@ -358,8 +360,11 @@ def fig_coverage() -> None:
                      "ci95": ci, "verifier_coverage": cov, "identical_verdict_rate": iv})
     ax.set_yticks(range(len(spec)))
     ax.set_yticklabels([r["label"] for r in rows][::-1], fontsize=6.6)
-    ax.set_xlabel("share of rollout groups with a non-zero grammar advantage")
-    ax.set_xlim(0, 0.30)
+    ax.set_xlabel("share of rollout groups with a non-zero grammar advantage\n"
+                  "(dot: advantage spread, tick: rule-set verdict coverage)")
+    # Coverage ticks reach 0.31+; a fixed 0.30 limit silently clipped every tick.
+    hi = max([r["ci95"][1] for r in rows] + [r["verifier_coverage"] or 0.0 for r in rows])
+    ax.set_xlim(0, min(1.02, 1.06 * hi))
     ax.tick_params(axis="y", length=0)
     ax.grid(axis="x", lw=0.4, c="#DDDDDD")
     ax.set_axisbelow(True)
@@ -367,7 +372,7 @@ def fig_coverage() -> None:
     h = [Line2D([], [], marker="o", ls="none", ms=4.4, color=C["keep"], label="advantage spread"),
          Line2D([], [], marker="|", ls="none", ms=10, mew=1.4, color=C["drop"],
                 label="rule-set verdict coverage")]
-    ax.legend(handles=h, loc="upper right", frameon=False, handlelength=1.0, labelspacing=0.25,
+    ax.legend(handles=h, loc="lower right", frameon=False, handlelength=1.0, labelspacing=0.25,
               fontsize=6.6)
     fig.savefig(FIG / "fig_coverage.pdf")
     plt.close(fig)
