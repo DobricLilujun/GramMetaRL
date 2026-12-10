@@ -2264,3 +2264,72 @@ artifacts exist so the comparison is auditable: `gated_condv4_badactor.json` (95
   correct **for the 0.63 protocol** and are now labelled as such.
 * Open decision, not mine to take silently: the published SFT dataset was built at the looser bar.
   Either the certification bar for *reward admission* is 0.63, or the dataset must be rebuilt at 0.65.
+
+
+
+---
+
+## 31. Relevance: the axis the verifier, the three certification axes, and the Lean kernel all miss (2026-12-10)
+
+Asked while opening the P6 (kernel-checked rules / code-RL) line: does the formal layer certify anything
+linguistically useful? Two things came out of checking what it certifies today.
+
+### 31.1 What the kernel actually proves
+
+`artifacts/lean_condv4/summary.txt`: 95 cards, 136 constraints, **60 ok / 65 out_of_fragment** (58 of
+those simply "not a regex constraint"), `cards_with_formalizable_obligation = 15`, `lean_cases = 30`,
+`kernel_pass = 30`. So the kernel currently proves properties of **regex automata only** - a minority of
+the constraint population.
+
+And one emitted claim is `witness='null'`, for a card whose constraint value is the literal string
+`null` (`LB_0004`, `must_exclude_regex`). The kernel correctly proved that a string exists matching the
+pattern `null`. In production the rule is "penalise any translation containing the substring *null*",
+which never fires. **Kernel-valid is not meaningful**, exactly the "vacuity by construction" risk P6 §6
+predicted, arriving as a data defect that passes every check.
+
+### 31.2 The audit (`scripts/relevance_audit.py`)
+
+For every pattern-consuming constraint in the reward set: does its pattern match anything in the 8,972 CC0
+professional targets? Over 52 constraints: **47 live, 4 inert obligations, 1 toothless guard**.
+
+| card | kind | pattern | why it cannot fire |
+|---|---|---|---|
+| LB_8925c39346bf | must_include | `adjective_suffix == '-em'` | a code predicate stored where a regex belongs |
+| LB_e934783fef93 | must_include | `d'\s+[A-Z]\w+ \| dat\s+\w+\s+[A-Z]\w+` | `[A-Z]` can never match: `normalize_text` casefolds |
+| LB_55952182c95e | must_include_any | `^dënn-en$` | that word form is absent from this corpus |
+| LB_bf1449011785 | must_include_any | `\bmof\b` | that loanword is absent from this corpus |
+| LB_20ad587cbb47 | must_exclude | `^(den\|d'\|dem\|der)\s+[a-z]+\s+[a-z]+$` | whole-string anchor: only a 3-token sentence can match |
+
+An **inert obligation** is the dangerous one: an inclusion that can never be satisfied is a constant that
+guarantees a false penalty on every pair it ever governs. A **toothless guard** looks harmless and is not
+(§31.3).
+
+No existing axis sees either class: agreement, the false-penalty rate and discrimination are all computed
+over checks that *fired*, and `is_empty` in the formal layer is non-emptiness over a corpus-derived
+alphabet, not "matches real text". The new `reward_bad_actors.py` filter also misses them by construction -
+it removes cards that penalise professionals too *often*, and a rule that cannot fire penalises nothing.
+
+### 31.3 The Goodhart this exposes in the reliability table
+
+| card | governed | violated | weight |
+|---|---|---|---|
+| **LB_20ad587cbb47** | 31 | **0** | **0.8857** |
+
+It is the only exclusion-only card in the reward set with a weight above 0.5, and it is the card the
+relevance audit flags as unable to fire. Mechanism: reliability weight is `clamp(2p-1,0,1)` on the
+precision of decided checks; an exclusion that cannot match is **100% precise by construction**, so the
+rule that does least earns the most confidence in its group. This is the mirror image of the
+`LB_d121073f582e` case in §11 (an always-firing check hiding behind a fake 0.39% false-penalty rate):
+there a rule could not *fail* to penalise, here a rule cannot *be able* to penalise.
+
+Same card, third signal: it is the hub of **all 5** remaining formal pair conflicts
+(`LB_20ad587cbb47` x 5, `artifacts/lean_condv4/summary.txt`). Whatever those conflicts mean formally, they
+concern a constraint that is inert on real text.
+
+### 31.4 Why this is the right entrance to the code-synthesis line
+
+For the P3/P6 route (a policy writes rule programs, a checker admits them) this is not a side issue, it is
+the admission test that makes the reward non-gameable: a generated predicate must make its **positives
+pass and its negatives fail**, and a pattern that never matches fails its positives. So witness-based
+admission kills this class automatically, without a corpus scan - which is the strongest concrete argument
+in this repo for building rules as programs rather than editing regexes by hand.

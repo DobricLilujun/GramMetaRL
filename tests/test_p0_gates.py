@@ -722,6 +722,32 @@ def test_concordance_scorer_direction_for_required_and_exclusion_constraints():
     assert e2["concordant"] == 1 and e2["discordant"] == 0
 
 
+def test_relevance_audit_names_the_rules_that_cannot_fire():
+    """Relevance is a measured axis, not a comment: some rewarded constraints match nothing at all.
+
+    Agreement, the false-penalty rate and discrimination are all computed over checks that FIRED, and
+    the formal layer proves non-emptiness over a corpus-derived alphabet - none of them asks whether a
+    pattern ever matches real text. Pinned here because the consequence is asymmetric: an inclusion
+    that never matches is a constant that guarantees a false penalty wherever it governs, while an
+    exclusion that never matches is 100% precise by construction and therefore gets the HIGHEST
+    reliability weight in its group (LB_20ad587cbb47: 31 governed, 0 violated, weight 0.8857).
+    """
+    repo = Path(__file__).resolve().parents[1]
+    a = json.loads((repo / "artifacts" / "audit" / "relevance_audit.json").read_text("utf-8"))
+    assert a["targets"] == 8972 and a["constraints_measured"] == 52
+    assert a["live"] == 47 and a["inert_obligation"] == 4 and a["toothless_guard"] == 1
+
+    inert = {r["card"] for r in a["rows"] if r["verdict"] == "inert_obligation"}
+    assert {"LB_8925c39346bf", "LB_e934783fef93"} <= inert, "a dead obligation returned to the reward set"
+
+    rel = json.loads((repo / "data" / "rules" / "reliability_condv4.json").read_text("utf-8"))
+    rules = rel.get("rules") or rel
+    tooth = {r["card"] for r in a["rows"] if r["verdict"] == "toothless_guard"}
+    assert tooth == {"LB_20ad587cbb47"}
+    assert rules["LB_20ad587cbb47"]["weight"] == 0.8857, \
+        "the toothless guard's weight moved; re-check whether the Goodhart in section 31.3 still holds"
+
+
 def test_every_script_in_scripts_parses():
     """A careless edit once merged two statements in scripts/smoke_test.py into one line, which is a
     SyntaxError only visible when the file is actually imported. Gate the whole directory instead."""

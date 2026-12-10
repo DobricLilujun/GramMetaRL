@@ -1,0 +1,685 @@
+{
+  "cards": 87,
+  "targets": 8972,
+  "constraints_measured": 52,
+  "inert_obligation": 4,
+  "toothless_guard": 1,
+  "live": 47,
+  "cause_tally": {
+    "serialization artifact used as a pattern": 1,
+    "code predicate stored where a pattern belongs": 1,
+    "whole-string anchor: only a sentence of exactly that shape can match": 2,
+    "capital-class pattern under a casefolding normaliser": 1
+  },
+  "rows": [
+    {
+      "card": "LB_0004",
+      "kind": "must_exclude_regex",
+      "patterns": [
+        "null"
+      ],
+      "level": "sentence",
+      "targets_matched": 5,
+      "match_rate": 0.000557,
+      "verdict": "live",
+      "causes": [
+        "serialization artifact used as a pattern"
+      ]
+    },
+    {
+      "card": "LB_094bd032b36c",
+      "kind": "must_exclude_regex",
+      "patterns": [
+        "(?:^|\\s)(?:lf|rm|rn)(?:\\s|$)"
+      ],
+      "level": "token",
+      "targets_matched": 5,
+      "match_rate": 0.000557,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_af4c109319bd",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "^kanner$",
+        "^biller$"
+      ],
+      "level": "token",
+      "targets_matched": 100,
+      "match_rate": 0.011146,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_430c8fe9970a",
+      "kind": "must_include_regex",
+      "patterns": [
+        "den|en"
+      ],
+      "level": "sentence",
+      "targets_matched": 7695,
+      "match_rate": 0.857668,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_d121073f582e",
+      "kind": "must_include_regex",
+      "patterns": [
+        "^.*en$"
+      ],
+      "level": "token",
+      "targets_matched": 6434,
+      "match_rate": 0.71712,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_3ed3f92988a1",
+      "kind": "must_include_regex",
+      "patterns": [
+        "^.*er$"
+      ],
+      "level": "token",
+      "targets_matched": 5984,
+      "match_rate": 0.666964,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_6b1343e99ac4",
+      "kind": "must_include_regex",
+      "patterns": [
+        "^.*er$"
+      ],
+      "level": "token",
+      "targets_matched": 5984,
+      "match_rate": 0.666964,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_60a8ad9a179d",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "^fans$",
+        "^fannen$"
+      ],
+      "level": "token",
+      "targets_matched": 37,
+      "match_rate": 0.004124,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_55952182c95e",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "^dënn-en$",
+        "^dënn-en$"
+      ],
+      "level": "token",
+      "targets_matched": 0,
+      "match_rate": 0.0,
+      "verdict": "inert_obligation",
+      "causes": []
+    },
+    {
+      "card": "LB_8925c39346bf",
+      "kind": "must_include_regex",
+      "patterns": [
+        "adjective_suffix == '-em'"
+      ],
+      "level": "sentence",
+      "targets_matched": 0,
+      "match_rate": 0.0,
+      "verdict": "inert_obligation",
+      "causes": [
+        "code predicate stored where a pattern belongs"
+      ]
+    },
+    {
+      "card": "LB_28068bea6d91",
+      "kind": "must_include_regex",
+      "patterns": [
+        "\\b\\w+t\\b"
+      ],
+      "level": "phrase",
+      "targets_matched": 7830,
+      "match_rate": 0.872715,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_9789dfb15623",
+      "kind": "source_conditional",
+      "patterns": [
+        "\\bméi\\s+[a-zà-ÿ]+\\b"
+      ],
+      "level": "phrase",
+      "targets_matched": 629,
+      "match_rate": 0.070107,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_2e47463db059",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "^besser$",
+        "^manner$",
+        "^léiwer$"
+      ],
+      "level": "token",
+      "targets_matched": 145,
+      "match_rate": 0.016161,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_0c9c0e28da81",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "^deen$",
+        "^déin$",
+        "^d\\\\'"
+      ],
+      "level": "token",
+      "targets_matched": 3271,
+      "match_rate": 0.364579,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_20ad587cbb47",
+      "kind": "must_exclude_regex",
+      "patterns": [
+        "^(den|d'|dem|der)\\s+[a-z]+\\s+[a-z]+$"
+      ],
+      "level": "sentence",
+      "targets_matched": 0,
+      "match_rate": 0.0,
+      "verdict": "toothless_guard",
+      "causes": [
+        "whole-string anchor: only a sentence of exactly that shape can match"
+      ]
+    },
+    {
+      "card": "LB_34e781490e7b",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "^dat$",
+        "^d$",
+        "^den$"
+      ],
+      "level": "token",
+      "targets_matched": 4857,
+      "match_rate": 0.541351,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_34e781490e7b",
+      "kind": "must_exclude_regex",
+      "patterns": [
+        "(^|\\s)(d|den|de)\\s+\\w+\\s+\\w+(\\s|$)"
+      ],
+      "level": "sentence",
+      "targets_matched": 2821,
+      "match_rate": 0.314423,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_ab00cf7fe49b",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "(^|\\s)den\\s+[a-zà-ÿ]+(\\s|$)",
+        "(^|\\s)de\\s+[a-zà-ÿ]+(\\s|$)",
+        "(^|\\s)d\\s+[a-zà-ÿ]+(\\s|$)"
+      ],
+      "level": "phrase",
+      "targets_matched": 3174,
+      "match_rate": 0.353767,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_e934783fef93",
+      "kind": "must_include_regex",
+      "patterns": [
+        "d'\\s+[A-Z]\\w+|dat\\s+\\w+\\s+[A-Z]\\w+"
+      ],
+      "level": "sentence",
+      "targets_matched": 0,
+      "match_rate": 0.0,
+      "verdict": "inert_obligation",
+      "causes": [
+        "capital-class pattern under a casefolding normaliser"
+      ]
+    },
+    {
+      "card": "LB_b8a95b630126",
+      "kind": "must_include_regex",
+      "patterns": [
+        "(dee|déi|dësen|dës|dëst)"
+      ],
+      "level": "sentence",
+      "targets_matched": 3182,
+      "match_rate": 0.354659,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_363a21684c8f",
+      "kind": "source_conditional",
+      "patterns": [
+        "^\\s*\\*?\\s*(een|ee\\(n\\)|e\\(n\\))\\b"
+      ],
+      "level": "phrase",
+      "targets_matched": 5,
+      "match_rate": 0.000557,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_dbe36dff4e9f",
+      "kind": "must_include_regex",
+      "patterns": [
+        "keen"
+      ],
+      "level": "sentence",
+      "targets_matched": 66,
+      "match_rate": 0.007356,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_e51077fe7961",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "^ech$",
+        "^mech$",
+        "^mir$"
+      ],
+      "level": "token",
+      "targets_matched": 4884,
+      "match_rate": 0.54436,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_27c64c1f7e4b",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "^dir$",
+        "^der$",
+        "^iech$"
+      ],
+      "level": "token",
+      "targets_matched": 1993,
+      "match_rate": 0.222136,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_5fbe2620aac1",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "^si$",
+        "^hir$",
+        "^hatt$"
+      ],
+      "level": "token",
+      "targets_matched": 714,
+      "match_rate": 0.079581,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_946a24dd25d6",
+      "kind": "source_conditional",
+      "patterns": [
+        "\\beis(e|en|em|er)?\\b"
+      ],
+      "level": "token",
+      "targets_matched": 541,
+      "match_rate": 0.060299,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_baf7cca40aa2",
+      "kind": "must_include_regex",
+      "patterns": [
+        "säin"
+      ],
+      "level": "sentence",
+      "targets_matched": 66,
+      "match_rate": 0.007356,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_baf7cca40aa2",
+      "kind": "must_exclude_regex",
+      "patterns": [
+        "hir"
+      ],
+      "level": "sentence",
+      "targets_matched": 399,
+      "match_rate": 0.044472,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_44a8fa6bbb3a",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "^däint$"
+      ],
+      "level": "token",
+      "targets_matched": 1,
+      "match_rate": 0.000111,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_8e8c0ac9bf52",
+      "kind": "must_include_regex",
+      "patterns": [
+        "(^|\\s)(dem|der)(\\s+[^\\s]+){1,3}\\s+([a-zäéëüîôâöä]+)\\s"
+      ],
+      "level": "sentence",
+      "targets_matched": 1774,
+      "match_rate": 0.197726,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_8e8c0ac9bf52",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "^dem$",
+        "^der$"
+      ],
+      "level": "token",
+      "targets_matched": 2178,
+      "match_rate": 0.242755,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_57f18e8973cc",
+      "kind": "must_include_regex",
+      "patterns": [
+        "^däers$"
+      ],
+      "level": "token",
+      "targets_matched": 3,
+      "match_rate": 0.000334,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_478dad078661",
+      "kind": "must_include_regex",
+      "patterns": [
+        "^där$"
+      ],
+      "level": "token",
+      "targets_matched": 167,
+      "match_rate": 0.018613,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_c6523b2803ed",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "där",
+        "der"
+      ],
+      "level": "sentence",
+      "targets_matched": 2790,
+      "match_rate": 0.310967,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_e24e4b54cb59",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "däers",
+        "es"
+      ],
+      "level": "sentence",
+      "targets_matched": 4319,
+      "match_rate": 0.481387,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_7541967ff8cf",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "^op\\s",
+        "^an\\s"
+      ],
+      "level": "phrase",
+      "targets_matched": 493,
+      "match_rate": 0.054949,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_26d36eb1e29b",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "^zu\\s",
+        "^an\\s"
+      ],
+      "level": "phrase",
+      "targets_matched": 408,
+      "match_rate": 0.045475,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_7ba71aa6e282",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "^mam$",
+        "^beim$",
+        "^um$"
+      ],
+      "level": "token",
+      "targets_matched": 602,
+      "match_rate": 0.067098,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_4748b3f93481",
+      "kind": "must_exclude_regex",
+      "patterns": [
+        "^(?!zur).*der$"
+      ],
+      "level": "sentence",
+      "targets_matched": 32,
+      "match_rate": 0.003567,
+      "verdict": "live",
+      "causes": [
+        "whole-string anchor: only a sentence of exactly that shape can match"
+      ]
+    },
+    {
+      "card": "LB_89efbbfdabf2",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "^iwwert$"
+      ],
+      "level": "token",
+      "targets_matched": 131,
+      "match_rate": 0.014601,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_15af0fc3dca0",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "^iwwer$"
+      ],
+      "level": "token",
+      "targets_matched": 235,
+      "match_rate": 0.026193,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_374581869ba8",
+      "kind": "must_include_regex",
+      "patterns": [
+        "^.*en$"
+      ],
+      "level": "token",
+      "targets_matched": 6434,
+      "match_rate": 0.71712,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_7af453fdf249",
+      "kind": "must_exclude_regex",
+      "patterns": [
+        "^(?:.*(?:tt|dd|ss|zz))$"
+      ],
+      "level": "token",
+      "targets_matched": 3703,
+      "match_rate": 0.412728,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_3432e8148f68",
+      "kind": "must_include_regex",
+      "patterns": [
+        "^.*(?:[ptkfs])$"
+      ],
+      "level": "token",
+      "targets_matched": 8611,
+      "match_rate": 0.959764,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_12f8711db9e4",
+      "kind": "must_include_regex",
+      "patterns": [
+        ".*t$"
+      ],
+      "level": "token",
+      "targets_matched": 7829,
+      "match_rate": 0.872604,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_9a1ce174385f",
+      "kind": "source_conditional",
+      "patterns": [
+        "\\b(hat[a-z()']*|hatten|haten|hueten|hueren|hätt|w[aä]r[a-z()']*|waren|wiren)\\b[^.]{0,120}\\b(ge[a-zà-ÿ']+|[a-zà-ÿ]{4,}(éiert|iert)|gaangen|hat)\\b"
+      ],
+      "level": "phrase",
+      "targets_matched": 306,
+      "match_rate": 0.034106,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_73a7f3d6dede",
+      "kind": "source_conditional",
+      "patterns": [
+        "\\bgéif\\w*\\b"
+      ],
+      "level": "token",
+      "targets_matched": 240,
+      "match_rate": 0.02675,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_3c542bb77f7d",
+      "kind": "must_include_regex",
+      "patterns": [
+        "\\w*éieren\\b"
+      ],
+      "level": "token",
+      "targets_matched": 587,
+      "match_rate": 0.065426,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_55471d5dc4b4",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "^bonjour$",
+        "^voilà$",
+        "^awar$"
+      ],
+      "level": "token",
+      "targets_matched": 1,
+      "match_rate": 0.000111,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_2ebda66afe75",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "\\btatta\\b",
+        "\\bmonni\\b",
+        "\\bfils\\b"
+      ],
+      "level": "sentence",
+      "targets_matched": 21,
+      "match_rate": 0.002341,
+      "verdict": "live",
+      "causes": []
+    },
+    {
+      "card": "LB_bf1449011785",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "\\bmof\\b",
+        "\\bbeige\\b"
+      ],
+      "level": "sentence",
+      "targets_matched": 0,
+      "match_rate": 0.0,
+      "verdict": "inert_obligation",
+      "causes": []
+    },
+    {
+      "card": "LB_6939ba4e39e5",
+      "kind": "must_include_any_regex",
+      "patterns": [
+        "\\bauswiel\\b",
+        "\\bwiel\\b",
+        "\\bregierung\\b"
+      ],
+      "level": "sentence",
+      "targets_matched": 127,
+      "match_rate": 0.014155,
+      "verdict": "live",
+      "causes": []
+    }
+  ],
+  "verdict_definitions": {
+    "inert_obligation": "inclusion whose pattern matches nothing: constant, and a guaranteed false penalty on every pair it governs",
+    "toothless_guard": "forbidden form whose pattern matches nothing: can never penalise"
+  }
+}
