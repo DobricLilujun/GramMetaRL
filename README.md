@@ -15,7 +15,7 @@ cannot be measured are reported as undecidable and abstain instead of producing 
 
 | item | value | where it comes from |
 |---|---|---|
-| Gate table | **PASS=36 FAIL=3 WARN=16** | `scripts/smoke_test.py` |
+| Gate table | **PASS=37 FAIL=3 WARN=16** | `scripts/smoke_test.py` |
 | Unit tests | **66 passed** | `tests/` |
 | Cards: 87 book-extracted + 6 corpus-mined (+2 structural POS-lite) | **95** in `mbg_cards_condv4.jsonl` (93 in `mbg_cards_condv3.jsonl`) | `data/rules/mbg_cards_condv4.jsonl` |
 | **Reward** card set (what the reward path loads) | **81** = 95 − 14 **measured** removals: 9 bad actors + 4 **inert obligations** + 1 **toothless guard** | `data/rules/mbg_cards_condv4_reward.jsonl`, `artifacts/audit/reward_bad_actors.json`, gate **G43** |
@@ -23,7 +23,7 @@ cannot be measured are reported as undecidable and abstain instead of producing 
 | Rules certified on the CC BY-NC pool (reported separately) | **2** (a *different* pair — see §5) | `artifacts/audit/rule_quality_condonly_luxalign.json` |
 | Labeled pairs (certified rules only, 100% CC0) | **2,555** | `data/processed/labeled_condv3.jsonl` |
 | SFT/RL dataset (train / valid / rule-level held-out) | **2,183 / 243 / 129** (1 of 8 rules held out) | `data/processed/gated_condv3/` |
-| Honest false-penalty rate (professional translations penalized) | **16.5%** at bar 0.65 (weighted 18.3%) / **22.3%** at bar 0.63 (weighted 23.9%) — both bars are first-class, see §7.1 | `artifacts/audit/gated_condv4_rewardset_v2.json` |
+| Honest false-penalty rate (professional translations penalized) | **22.3%** unweighted / **23.5%** weighted — and **both admission bars now give the identical result** (8 rules / 2,555 labels / 3,907 checks). The old 0.65-vs-0.63 split was a stale reliability weight, not a protocol choice (§7.1, evidence §34) | `artifacts/audit/gated_condv4_freshreliability_minagg065.json`, `_minagg063.json` |
 | GRPO advantage coverage, stratified prompt set | **11.9%** of groups [CI 5.2–25.0] | `artifacts/p1/reward_smoke_gemma3_12b_strat.json` |
 | GRPO advantage coverage, **card-independent** prompt set (80 prompts × 3 rollouts) | **6.2%** [CI 2.7–13.8] | `artifacts/p1/reward_smoke_gemma3_12b_breadth3.json` |
 | Rollouts on which at least one certified rule reaches a verdict (same unbiased set) | **31.2%**; **68.8%** of prompts have no rule firing at all | `artifacts/p1/signal_condv3_breadth3.json` |
@@ -47,7 +47,7 @@ cannot be measured are reported as undecidable and abstain instead of producing 
 | **Do the structural cards catch the error when it exists?** (`scripts/structural_bite_probe.py`, errors injected by MOVEMENT) | `LB_POS_v1_forbidden`: bite rate **0.887** (47/53 injected) with **0.000** false-bite on 80 professional references; `LB_POS_negation_after_finite`: bite 1.000 but false-bite 0.333 → stays out of the reward | `artifacts/audit/structural_bite_probe.json`, gate **G37** |
 | **Pairwise route CLOSED by a placebo control** (`scripts/pairwise_placebo_control.py`, 250 pairs, base + SFT stack) | a random word shuffle is rejected HARDER than the grammar error: placebo **+158.5 nats** vs error **+50.2** (delta **−108.3**), while the card fires on 10.4% of shuffles and 100% of injected errors. DPO here would teach fluency, not the rule. DPO smoke beforehand: starting-policy pair accuracy **0.999**, margin **+22.1 nats** on 710 held-out pairs = no headroom; the training run was stopped before burning GPU hours | `artifacts/audit/pairwise_placebo_control.json`, `artifacts/dpo/smoke_metrics.json`, gate **G40** |
 | **Pairwise negative asset built** (`scripts/make_structure_negatives.py`, operator `grammetarl/rewrites.py`) | `LB_POS_v1_forbidden` **4,808 pairs** at 95.6% admission (chosen = professional the rule does not flag; rejected = same sentence with V1 fronting injected by MOVEMENT; CC0 only); `negation_after_finite` 188 pairs. The first version admitted 0 pairs because it demanded `chosen=satisfied`, which an exclusion card can never return | `artifacts/audit/grammar_pairs.json`, gate **G39 PASS** |
-| **Exposure of the withheld cards, on the full pool** (`scripts/withheld_card_exposure.py`) | the 14 withheld cards alone penalise **65.4%** of professional references; the unfiltered 95-card set **76.5%**; the filtered 81-card reward set still **57.4%** unweighted (weighted per decided check: 16.5% false-penalty) | `artifacts/audit/withheld_card_exposure.json` |
+| **Exposure of the withheld cards, on the full pool** (`scripts/withheld_card_exposure.py`) | the 14 withheld cards alone penalise **65.4%** of professional references; the unfiltered 95-card set **76.5%**; the filtered 81-card reward set still **57.4%** unweighted (weighted, per decided check: 23.5% false-penalty) | `artifacts/audit/withheld_card_exposure.json` |
 | **Relevance: does the pattern ever match real text?** | of 89 measurable constraints: **84 live, 4 inert obligations, 1 toothless guard, 0 dead source guards**; 33 kinds not measurable are reported as rows | `artifacts/audit/relevance_audit_condv4.json`, gate **G43b** |
 | **Rule-program synthesis (P6.2b) is CLOSED at k=6, with one amendment** | 4-7 admitted programs of 204 per regime; binary spread 0.0-11.8% vs the translator objective's 6.2%; admission is all-or-nothing per card so every GRPO group has zero advantage; the binding failure is the **examples** axis (140/204). Amendment: one repair turn raises that axis **+9.3 pp (12B) / +6.9 pp (30B)** at 2.1-2.4x the calls, but admission and spread do not follow; leaking held-out positives helps the 12B and *hurts* the 30B | `artifacts/p62b_spread_*.json`, gate **G44** |
 | **Movement operator fixed: punctuation belongs to the slot, punctuation-bearing words never move** | V1 bite rate **0.887 → 0.981** (53/54) with false-penalty still 0.000; `not_a_pure_permutation` failures 3,939 → 24 | `artifacts/audit/structural_bite_probe.json`, G37 |
@@ -92,7 +92,7 @@ cd /raid/yewei/projects_yewei/GramMetaRL
 $PY -m pytest tests/ -q                                   # 66 passed
 $PY scripts/smoke_test.py --cards data/rules/mbg_cards_condv4.jsonl \
     --reward-cards data/rules/mbg_cards_condv4_reward.jsonl \
-    --policy-endpoint http://127.0.0.1:11434/v1 --policy-model gemma3:latest   # 门控表 PASS=36 FAIL=3 WARN=16
+    --policy-endpoint http://127.0.0.1:11434/v1 --policy-model gemma3:latest   # 门控表 PASS=37 FAIL=3 WARN=16
 ```
 
 训练/SFT 用另一个环境（`/raid/yewei/.venvs/gm-sft`：torch 2.7.1+cu128、transformers 4.53.2、peft、bnb），
@@ -441,7 +441,7 @@ applicable and discriminating but violates nobody on this corpus.
 # section 31/32). Labels/eval may use full condv4; this is what the reward path sees.
 $PY scripts/gated_pipeline_measurement.py \
     --cards data/rules/mbg_cards_condv4_reward.jsonl \
-    --reliability data/rules/reliability_condv4.json \
+    --reliability data/rules/reliability_condv4_v2.json \
     --quality artifacts/audit/rule_quality_poslite_merged.json --min-agreement 0.65 \
     --rows 0 --source-filter techgov_lu_en \
     --labeled-out data/processed/labeled_condv4_rewardset.jsonl \
@@ -452,10 +452,14 @@ $PY scripts/gated_pipeline_measurement.py \
 # then: grammetarl/training/build_dataset.py --from-cards data/rules/mbg_cards_condv4_reward.jsonl \
 #         --external-tagged data/processed/labeled_condv4_rel_minagg063.jsonl \
 #         --out-dir gated_condv4_rel_minagg063 --no-lexicon
-# -> at --min-agreement 0.65: labeled_pairs 1,336 / decided_checks 1,934 / false_penalty 16.5%
+# -> at --min-agreement 0.65 (reliability v2): 8 rules / 2,555 labels / 3,907 checks / FP 22.294%
+#    ...identical at 0.63. With the pre-2026-12-13 table, 0.65 gave 7 rules / 1,336 / 16.5% — that
+#    difference was a stale agreement estimate for one rule, not a bar choice (evidence §34).
 #    (weighted 18.3%), 7 rewarded rules. THE BAR IS PART OF THE NUMBER: at 0.63 the same command
 #    returns the previously published 2,555 / 3,907 / 22.3% (weighted 23.9%) and 8 rules, because
-#    LB_946a24dd25d6 sits at agreement 0.636. Every gated artifact now writes a `protocol` block.
+#    LB_946a24dd25d6 sits at agreement 0.636 IN THE OLD TABLE; measured by the current verifier over
+#    the full pool it is 0.697 at n=1,973, and the two bars agree. Every gated artifact writes a
+#    `protocol` block naming the reliability file it used.
 #    + per_rule_penalty_load: the rewarded rules sit between 0.081 and 0.309, i.e. no single rule
 #      dominates the grammar term (evidence §27, §30.5).
 
@@ -517,36 +521,54 @@ The filter prints each removal with its rate, and raises if the evidence file is
 nothing** (`--keep-measured-bad-actors` is the escape hatch). Gate **G43** audits the set; gate **G43b**
 checks the two independent artifacts agree (`artifacts/audit/relevance_audit_condv4.json`).
 
-**Measured effect on the published label path: zero.** Both admission bars reproduce bit-exactly after
-the filtering — 1,336 labels / 1,934 checks / 16.457 % at 0.65, and 2,555 / 3,907 / 22.294 % at 0.63 —
-because a card that never fires never contributed a decided check. Relevance filtering protects the
-unweighted default reward and the reliability table; it is **not** a correction to the published
+**Measured effect on the published label path: zero.** Re-running the gated pipeline after the relevance
+filtering reproduced the label counts bit-exactly, because a card that never fires never contributed a
+decided check. Relevance filtering protects the unweighted default reward and the reliability table; it is
+**not** a correction to the published
 numbers, and must not be presented as one.
 
-**Both bars are first-class, deliberately.** `0.65` is the certification bar; `0.63` is the bar the
-published SFT dataset was built at. Datasets exist for both, and the 0.63 one reproduces the published
-split exactly (train 2,183 / valid 243 / rule-heldout 129), while 0.65 gives 722 / 80 / **534** — at 7
-rules, holding one rule out is 40 % of the data, so the two held-out columns are not comparable.
+**Both bars are first-class, and now indistinguishable.** With a reliability table re-measured by the
+verifier that runs (§7.1a), `0.65` and `0.63` admit the **same eight rules** and produce identical
+labels (2,555), checks (3,907) and false-penalty rates (0.22294 unweighted / 0.23486 weighted). The
+earlier divergence — 7 rules / 1,336 labels / 16.457 % at 0.65 — was not a protocol choice: it was one
+rule's agreement estimate (0.6361 from a subset audit, 0.6965 at n=1,973 measured now) straddling the
+bar. Both dataset builds are kept (`gated_condv4_rel_minagg065`, `gated_condv4_rel_minagg063`), and the
+0.63 one reproduces the published split exactly: train 2,183 / valid 243 / rule-heldout 129
 
-**The reason changed, the removals did not.** This filter used to cite `obligation unsatisfiable in
-SIGMA*`. That claim is retracted (evidence §29) and the p6 filter now removes zero cards, so the same
-exclusions are carried by penalty rate instead: 0.945 / 0.941 / 0.930 / 0.929 / 0.925 / 0.888 / 0.863 /
-1.000. Five of the eight had never been removed before. `LB_353e50a17df4` (0.815, n=27) is reported but
-**not** removed — thin support is not evidence.
+### 7.1a The reliability table is a measurement, and it goes stale
 
-Why filter when weighting already zeroes the worst of those cards (`weight 0.0`): unweighted, the
-95-card set puts a negative on **82.1 %** of professional references, and `LB_37643acfef1c` alone
-penalises 94.5 % of the 767 it decides. Weighting protects only callers that pass `--reliability`; card
-selection protects everyone.
+A weight is `clamp(2p-1,0,1)` on an agreement estimate — and agreement is produced by `_check_constraint`.
+When the verifier's decision semantics change, the table does not change with them. Two of ours were
+measurements of a verifier that no longer exists:
 
-Among the eight is a card that **passed all three certification axes**: `LB_POS_v1_forbidden`
-penalises the professional reference in **100 %** of the checks it decides while producing **0**
-teachable violations on 707 stored policy hypotheses. A positional prohibition has no `satisfied` branch
-under one-sided evidence, so inside a reward it can only subtract.
+| card | stale weight | same card, current verifier | why |
+|---|---|---|---|
+| `LB_20ad587cbb47` | **0.8857** (31 checks, 0 violations) | **decides 0 checks** in 8,972 pairs | its exclusion matches nothing, and an unmatched exclusion used to certify `satisfied`; precision weighting then crowned the one rule that cannot act |
+| `LB_POS_v1_forbidden` | **0.9838** (agreement 0.993 / 11,981) | **weight 0** — decides 79, violates **79/79** | that agreement predates the one-sided-evidence fix, which removed a prohibition's satisfied branch |
 
-Per-rule penalty load is now printed by the gated pipeline (`per_rule_penalty_load` in
-`artifacts/audit/gated_condv4_rewardset.json`) because an aggregate FP rate hides concentration: eight
-rewarded rules sit between **0.081 and 0.309**, so no single rule dominates the term.
+Whole-table result: **7 of 22 positive weights decide nothing today; 11 of 22 fail a 0.15 tolerance.**
+So the table is reproducible-or-fail, not trusted:
+
+```bash
+# rebuild the table from a full-pool audit with the RUNNING verifier
+$PY scripts/predicate_gated_audit.py --cards data/rules/mbg_cards_condv4.jsonl --rows 0 --sample 0 \
+    --source-filter techgov_lu_en --out artifacts/audit/precision_condv4_currentvalidator.json
+$PY scripts/build_reliability_table.py --audit artifacts/audit/precision_condv4_currentvalidator.json \
+    --extra-measured artifacts/audit/rule_quality_poslite_merged.json \
+    --out data/rules/reliability_condv4_v2.json
+#   -> support floor: a weight earned on <30 decided checks is zeroed (--min-weight-support)
+#   -> relevance gate: a card whose patterns never fire is zeroed (--relevance, gate G43b)
+#   -> REFUSES the pre-one-sided-fix agreement artifact; use --from-current-scan instead
+
+# then prove the table is still true of the code that runs (gate G45 reads this artifact)
+$PY scripts/reliability_staleness_check.py --reliability data/rules/reliability_condv4_v2.json \
+    --out artifacts/audit/reliability_staleness_reliability_condv4_v2.json
+```
+
+G45 refuses the artifact if `validator_sha256` no longer matches `grammetarl/validator.py` — otherwise the
+gate would certify a claim about a verifier that has since changed. `data/rules/reliability_condv4.json`
+(11 stale weights by this test) is kept for provenance only; **commands now name `reliability_condv4_v2.json`**
+(evidence §34).
 
 **Correction (2026-12-07, evidence §29).** The phrase "provably unsatisfiable" above no longer holds.
 On the p6 branch a guard now replays every "no string can satisfy this card" verdict against real

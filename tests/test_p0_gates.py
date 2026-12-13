@@ -1540,3 +1540,99 @@ def test_no_tracked_card_currently_needs_the_empty_pattern_branch():
                     if not [v for v in (cons.values or []) if v] and not cons.value:
                         offenders.append((path.name, card.id, cons.kind))
     assert not offenders, f"empty-pattern constraints now exist: {offenders[:5]}"
+
+def test_the_reliability_table_survives_a_remeasurement_by_the_current_verifier():
+    """A reliability weight is a measurement, and two of ours were measurements of a verifier that no
+    longer exists. This pins the staleness audit and the rebuilt table together, so a future edit cannot
+    quietly reintroduce a weight that the running verifier cannot reproduce.
+    """
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    fresh = json.loads((root / "artifacts/audit/reliability_staleness_reliability_condv4_v2.json"
+                        ).read_text("utf-8"))
+    legacy = json.loads((root / "artifacts/audit/reliability_staleness_reliability_condv4.json")
+                        .read_text("utf-8"))
+
+    # the current table must be reproducible; the legacy one is kept precisely because it is not
+    assert fresh["stale"] == [], fresh["stale"]
+    assert fresh["silent_now"] == []
+    assert len(legacy["stale"]) >= 10 and len(legacy["silent_now"]) >= 7
+    # the two named defects: a toothless guard crowned by precision weighting, and a penalty-only
+    # prohibition whose agreement predates the one-sided-evidence fix
+    assert "LB_20ad587cbb47" in legacy["silent_now"]
+    assert legacy["rules"]["LB_20ad587cbb47"]["table_weight"] > 0.8
+    assert legacy["rules"]["LB_POS_v1_forbidden"]["table_weight"] > 0.9
+
+    v2 = json.loads((root / "data/rules/reliability_condv4_v2.json").read_text("utf-8"))
+    assert v2["relevance_gate"] is True
+    assert "LB_20ad587cbb47" not in v2["rules"], "the toothless guard must not survive re-measurement"
+    # support floor: no positive weight earned on fewer than 30 decided checks
+    assert all(r["weight"] == 0.0 or r["applicable"] >= 30 for r in v2["rules"].values())
+    # the possessive rule is what settled the admission-bar question
+    p = v2["rules"]["LB_946a24dd25d6"]
+    assert p["applicable"] == 1973 and p["raw_agreement"] > 0.65
+
+
+def test_the_admission_bars_agree_once_the_weights_are_re_measured():
+    """0.63 and 0.65 used to disagree because ONE rule's agreement estimate was stale (0.6361 from a
+    subset audit; 0.6965 measured by the current verifier over the full pool). Re-measured, both floors
+    admit the same eight rules and produce the same labels, so the open protocol question was an
+    artifact. Pinned so a future table rebuild that reopens the gap is noticed, not silently published.
+    """
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    a = json.loads((root / "artifacts/audit/gated_condv4_freshreliability_minagg065.json")
+                   .read_text("utf-8"))
+    b = json.loads((root / "artifacts/audit/gated_condv4_freshreliability_minagg063.json")
+                   .read_text("utf-8"))
+    assert sorted(a["allowed_card_ids"]) == sorted(b["allowed_card_ids"])
+    assert len(a["allowed_card_ids"]) == 8
+    for k in ("labeled_pairs", "decided_checks", "false_penalty_rate_unweighted",
+              "false_penalty_rate_weighted"):
+        assert a[k] == b[k], (k, a[k], b[k])
+    assert a["labeled_pairs"] == 2555 and a["decided_checks"] == 3907
+    assert round(a["false_penalty_rate_unweighted"], 5) == 0.22294
+
+
+def test_a_failed_program_carries_every_aggregated_key():
+    """The repair path compares candidates on `admitted`; a candidate that is an invalid regex used to
+    return a dict WITHOUT that key and crashed a multi-hour k=16 run with KeyError. A failed rollout is
+    a first-class measurement, so it must be schema-complete."""
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location(
+        "p62b", Path(__file__).resolve().parents[1] / "scripts" / "p62b_program_spread.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    class A:
+        level_mode = "both"
+        corpus_token_subsample = 50
+        max_pattern_len = 120
+        min_example_hit = 1.0
+        min_heldout_hit = 0.5
+        max_corpus_fire = 0.05
+        min_corpus_fire = 0.002
+        require_heldout = True
+        max_minimal_fire = 0.10
+
+    card = {"targets": ["ginn ech gutt"], "heldout": ["eng gutt Léisung"], "minimals": ["gutt"]}
+    required = {"ok", "admitted", "reward_binary", "reward_graded", "pattern", "why",
+                "example_hit", "heldout_hit", "heldout_n", "pattern_len"}
+    res = mod.score_candidate("(", card, ["eng gutt Léisung"], A())
+    assert res["ok"] is False and res["admitted"] is False
+    assert required <= set(res), sorted(required - set(res))
+    good = mod.score_candidate("gutt", card, ["eng gutt Léisung"], A())
+    assert required <= set(good), sorted(required - set(good))
+    # the repair comparator must tolerate a broken candidate instead of raising
+    assert (res.get("admitted", False), res.get("example_hit") or 0.0,
+            res.get("reward_graded", 0.0)) <= (good.get("admitted", False),
+                                               good.get("example_hit") or 0.0,
+                                               good.get("reward_graded", 0.0))
+
+

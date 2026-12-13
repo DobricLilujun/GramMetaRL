@@ -2548,3 +2548,84 @@ Cost of a real test of that candidate, measured rather than guessed: 436 model c
 with no GPU used. Raising it to k=16 over all 44 relevance-live cards is ~3,000 calls, roughly 30
 minutes on one trux core - it does **not** need the 4xH100 box. What would need H100 is the next step
 after a positive spread: an actual optimization run over programs (policy + reference + k rollouts).
+
+
+
+---
+
+## 34. The reliability table was a stale measurement, and that — not the admission bar — was deciding the label path (2026-12-13)
+
+I was asked whether relevance should reshape the reliability weights. The honest answer turned out to be
+sharper: **the weights were measured by a verifier that no longer exists**, and fixing that changed the
+published headline. `scripts/reliability_staleness_check.py` re-derives every positive weight with the
+*current* verifier over a strided sample of the CC0 pool and compares.
+
+### 34.1 What staleness looks like
+
+| card | weight in `reliability_condv4.json` | same card, measured now | why the old number existed |
+|---|---|---|---|
+| `LB_20ad587cbb47` | **0.8857** (31 checks, 0 violations) | **decides nothing** — 0 checks in 8,972 pairs | its exclusion pattern matches no real text, and at the time an unmatched exclusion certified `satisfied`. Precision weighting then crowned the one rule that cannot act |
+| `LB_POS_v1_forbidden` | **0.9838** (agreement 0.993 over 11,981) | **weight 0** — decides 79, violates **79/79** | the `agreement_via_verifier` number predates the one-sided-evidence fix: a positional prohibition's *absence* used to count as satisfied. Today only its violations are decidable, and they are all against professionals |
+| 5 more cards | positive weight | 0 decided checks | same class |
+
+Across the whole table, **7 of 22 positive-weight rules decide nothing under the verifier that runs**, and
+11 of 22 fail a 0.15 tolerance on re-derivation. That is what `G45` now fails on for the legacy table and
+passes on the rebuilt one.
+
+Relevance and staleness agree on `LB_20ad587cbb47` from opposite directions — relevance says *the pattern
+never fires*, the re-derivation says *so it decides nothing* — and they are complementary: relevance can
+see an inert obligation (`LB_8925c39346bf`, a code predicate stored where a regex belongs) that a
+low-support audit row hides, while re-derivation catches a rule whose verdict *semantics* changed. Both are
+now enforced: `build_reliability_table.py --relevance` zeroes the relevance-inert cards, and G45 catches
+everything else.
+
+### 34.2 Two bugs I introduced while building the fix, both silent
+
+1. **A missing `continue` in an `elif` chain.** The branch that *refuses* a pre-fix agreement number fell
+   through into the code that writes the row, so the refused card inherited the **previous iteration's**
+   `applicable`/`satisfied`. It fabricated `LB_POS_v1_forbidden` a weight of 0.2727 with statistics
+   belonging to another card. Diagnosed by printing every row the builder writes.
+2. **A prefix sample passed off as a subsample.** My first staleness check read the first 2,000 pairs of a
+   pool that is ordered by provenance, then compared them to a full-pool table: `LB_946a24dd25d6` measured
+   0.12 on that prefix against 0.39 over the pool, so the check "found" 8 stale rules in a table built
+   minutes earlier. Sampling is now strided, and a delta only counts as staleness when the re-derivation
+   has ≥50 decided checks — below that a difference is sampling noise, which is now reported separately
+   from staleness instead of failing the gate.
+
+Both were silent: exit 0 and a confident table. That is the recurring failure mode in this project, and it
+is why the gate, not my reading of the output, is what has to be green.
+
+### 34.3 The consequence: the admission-bar question was an artifact
+
+The open decision was whether the reward bar is 0.63 or 0.65, because `LB_946a24dd25d6` (possessive) sat
+between them — 0.6361 admitted at 0.63, refused at 0.65 — and it carries half the labels. Measured with
+the current verifier over the full pool instead of the subset audit that produced the old number, its
+agreement is **0.6965 at n=1,973** (support 793 → 1,973). It clears 0.65.
+
+| | old table | rebuilt table (`reliability_condv4_v2.json`) |
+|---|---|---|
+| bar 0.65 | 7 rules, 1,336 labels, FP 0.16457 / 0.18342 | **8 rules, 2,555 labels, FP 0.22294 / 0.23486** |
+| bar 0.63 | 8 rules, 2,555 labels, FP 0.22294 / 0.23884 | **8 rules, 2,555 labels, FP 0.22294 / 0.23486** |
+
+The two bars now give **identical** rule sets, labels and false-penalty rates: the discrepancy was never a
+protocol choice, it was the stale agreement estimate for one rule. Consequences stated plainly:
+
+* **The headline number changes.** The paper currently claims 1,336 labeled pairs at 16.5% false-penalty
+  rate as the 0.65-floor result. That figure came from the stale table. The current measurement is
+  **2,555 labeled pairs at 22.3% unweighted / 23.5% weighted**, at both bars, and the paper is being
+  corrected back to it — with the mechanism reported, since it is the same class of defect as §30
+  (an artifact that did not record its admission bar) and §29 (a formal claim that disagreed with the
+  verifier).
+* **No dataset rebuild is required.** The published 2,183/243/129 split is the split the current code
+  produces at either bar, so the earlier "either the bar or the dataset" dilemma does not arise.
+* **Three weights are zeroed by support floor** (`--min-weight-support 30`, same floor as the
+  certification gate): a weight earned on one decided check is not an estimate, and it was enough to make
+  the staleness check fail and to move a weighted reward by a fifth of a point.
+
+### 34.4 Standing rule
+
+**A reliability weight is a measurement, not an attribute.** Any artifact whose values were produced by
+`_check_constraint` must either be regenerated when the verifier's decision semantics change, or be
+carried with an explicit marker that it predates them. `--extra-measured` now *refuses* the
+pre-one-sided-fix quality artifact (`agreement_via_verifier`) instead of importing it, and tells you to
+use `--from-current-scan` — which takes the counts from a scan actually run with the current verifier.

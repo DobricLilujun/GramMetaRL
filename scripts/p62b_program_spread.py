@@ -261,12 +261,19 @@ def score_candidate(pattern: str, c: dict, corpus: list[str], args) -> dict:
         ho = max(sc(c["heldout"], "token"), sc(c["heldout"], "sentence")) if c["heldout"] else 0
         mi = max(sc(c["minimals"], "token"), sc(c["minimals"], "sentence")) if c["minimals"] else 0
     bad = [x for x in (pos, cf_hits, ho, mi) if x < 0]
+    # A failed candidate still has to carry EVERY key the aggregation reads. A repaired candidate that
+    # is an invalid regex crashed the k=16 run with KeyError: 'admitted' - the early-return dicts were
+    # the only place where the program schema was not closed.
     if -2 in bad:
-        return {"ok": False, "reward_binary": 0.0, "reward_graded": 0.0, "pattern": pattern,
+        return {"ok": False, "admitted": False, "reward_binary": 0.0, "reward_graded": 0.0,
+                "pattern": pattern, "example_hit": None, "heldout_hit": None,
+                "heldout_n": len(c["heldout"]), "pattern_len": len(pattern),
                 "why": "regex budget exceeded (catastrophic backtracking)",
                 "_axes": {}, "_examples_failed": False}
     if bad:
-        return {"ok": False, "reward_binary": 0.0, "reward_graded": 0.0, "pattern": pattern,
+        return {"ok": False, "admitted": False, "reward_binary": 0.0, "reward_graded": 0.0,
+                "pattern": pattern, "example_hit": None, "heldout_hit": None,
+                "heldout_n": len(c["heldout"]), "pattern_len": len(pattern),
                 "why": "invalid regex (production matcher)", "_axes": {}, "_examples_failed": False}
     cf = cf_hits / max(1, cf_base)
     mf = (mi / len(c["minimals"])) if c["minimals"] else 0.0
@@ -302,6 +309,7 @@ def score_candidate(pattern: str, c: dict, corpus: list[str], args) -> dict:
 
 
 def main() -> int:
+    import hashlib  # noqa: F401 - also imported near the fingerprint below; harmless
     ap = argparse.ArgumentParser()
     ap.add_argument("--cards", default="data/rules/mbg_cards_condv4_reward.jsonl")
     ap.add_argument("--relevance", default="artifacts/audit/relevance_audit_condv4.json")
@@ -420,10 +428,10 @@ def main() -> int:
                     continue
                 res2 = score_candidate(p2["pattern"], c, corpus, args)
                 res2["level"], res2["side"] = p2["level"], p2["side"]
-                if (res2["admitted"], res2.get("example_hit", 0.0) or 0.0,
-                        res2["reward_graded"]) > (best["admitted"],
-                                                  best.get("example_hit", 0.0) or 0.0,
-                                                  best["reward_graded"]):
+                if (res2.get("admitted", False), res2.get("example_hit") or 0.0,
+                        res2.get("reward_graded", 0.0)) > (best.get("admitted", False),
+                                                           best.get("example_hit") or 0.0,
+                                                           best.get("reward_graded", 0.0)):
                     best = res2
                 if best["admitted"]:
                     break
@@ -439,7 +447,8 @@ def main() -> int:
         vb = [p["reward_binary"] for p in progs]
         vg = [p["reward_graded"] for p in progs]
         adm = sum(1 for v in vb if v > 0)
-        rows.append({"card": c["id"], "heldout_n": len(c["heldout"]),
+        rows.append({"card": c["id"], "prompt_sha1": hashlib.sha1(user.encode("utf-8")).hexdigest()[:12],
+                     "heldout_n": len(c["heldout"]),
                      "has_heldout": c["has_heldout"], "minimals_n": len(c["minimals"]),
                      "programs": progs, "admitted": adm,
                      "spread_binary": len(set(vb)) > 1, "spread_graded": len(set(vg)) > 1,

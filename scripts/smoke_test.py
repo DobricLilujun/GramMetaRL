@@ -1125,6 +1125,44 @@ def main() -> int:
              "unweighted default reward and the reliability weight of a rule that cannot fire "
              "(LB_20ad587cbb47: 0 violations on 31 decided checks, weight 0.8857).")
 
+    # --- G45: is the reliability table still true of the verifier that runs? ----------------------
+    # Two weights in this project's own table were earned under semantics that no longer exist:
+    # LB_20ad587cbb47 carried 0.8857 for 31 "satisfied" absence checks that the one-sided-evidence fix
+    # turned into `unknown` (it now decides nothing at all), and LB_POS_v1_forbidden carried 0.9838 from
+    # an agreement of 0.993 measured when a prohibition's absence certified satisfaction - the same card
+    # decides 79 checks today and violates 79 of them. Precision weighting cannot see either failure, so
+    # the check is reproducibility: re-derive every positive weight with the current verifier and compare.
+    rel = Path(args.reliability_table) if hasattr(args, "reliability_table") else \
+        Path("data/rules/reliability_condv4_v2.json")
+    stale_art = Path("artifacts/audit/reliability_staleness_reliability_condv4_v2.json")
+    if not stale_art.exists():
+        warn("G45 reliability table is reproducible by the current verifier",
+             f"no {stale_art} - run scripts/reliability_staleness_check.py --reliability {rel}")
+    else:
+        st = json.loads(stale_art.read_text("utf-8"))
+        n_stale, n_silent, n_thin = len(st.get("stale", [])), len(st.get("silent_now", [])), \
+            len(st.get("thin_support", []))
+        # The artifact can be older than the code it claims to test. If the verifier changed since it was
+        # written, "0 stale" is a claim about a verifier that no longer exists - the exact defect G45
+        # exists to catch, so the gate refuses to trust it.
+        import hashlib
+        import inspect
+        from grammetarl import validator as _vm
+        now_sha = hashlib.sha256(Path(inspect.getfile(_vm)).read_bytes()).hexdigest()[:16]
+        then_sha = st.get("validator_sha256")
+        if then_sha != now_sha:
+            gate("G45 reliability table is reproducible by the current verifier", False,
+                 f"artifact predates the verifier: recorded validator_sha256={then_sha}, current "
+                 f"{now_sha} - re-run scripts/reliability_staleness_check.py")
+            n_stale = max(1, n_stale)
+        gate("G45 reliability table is reproducible by the current verifier", n_stale == 0,
+             f"{rel.name}: {len(st.get('rules', {}))} positive weights re-derived on "
+             f"{st.get('rows')} professional references; stale {n_stale} {st.get('stale', [])[:3]}, "
+             f"of which {n_silent} decide nothing today; thin support (<{st.get('min_applicable', 30)} "
+             f"checks) {n_thin}. The legacy table data/rules/reliability_condv4.json measures 11 stale "
+             "weights by the same test - including LB_20ad587cbb47 (0.8857, decides nothing) and "
+             "LB_POS_v1_forbidden (0.9838, violates 79/79 today) - so it is kept for provenance only.")
+
     # --- G44: is the rule-PROGRAM objective any less degenerate than the translator objective? ----
     # P6.2 proposed training a policy to WRITE rule predicates, on the theory that a program reward
     # does not depend on the translator spontaneously making an error. Measured (evidence section 33):
