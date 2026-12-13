@@ -1215,7 +1215,8 @@ Deeper documents:
     headline false-penalty rate was published as 22.3 % while the README documented `--min-agreement
     0.65`; the artifact had been produced at **0.63** and recorded no thresholds at all. The bar decides
     which rules are admitted: `LB_946a24dd25d6` sits at agreement 0.636, so at 0.63 the run reports 8
-    rules / 2,555 labels / 3,907 checks / 22.3 %, and at 0.65 it reports 7 / 1,336 / 1,934 / **16.5 %** —
+    rules / 2,555 labels / 3,907 checks / 22.3 %; the 0.65 run once reported 7 / 1,336 / 1,934 / 16.5 %,
+    which was produced by a stale reliability table and is superseded (see §7.1a and evidence §34) —
     nearly half the labels hinge on a bar that was not written down. Every gated artifact now writes a
     `protocol` block, and three artifacts exist so the difference is auditable rather than argued
     (evidence §30.5). Open question for the owner, not mine to settle silently: the published SFT dataset

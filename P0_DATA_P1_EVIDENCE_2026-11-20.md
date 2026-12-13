@@ -2259,6 +2259,12 @@ artifacts exist so the comparison is auditable: `gated_condv4_badactor.json` (95
 ### 30.6 What this changes for the reader
 
 * The reward set is **87 cards**, excluded by measurement with a stated floor.
+> **SUPERSEDED (2026-12-13, see §34).** The 0.65 row in this section was produced by a reliability table
+> whose agreement values predate the current verifier. Re-measured, `LB_946a24dd25d6` is 0.6965 at
+> n=1,973, not 0.6361 at n=793, so it is admitted at 0.65 and **both floors give 8 rules / 2,555 labels /
+> 3,907 checks / FP 0.22294**. The numbers in §30 are kept exactly as they were published so the
+> supersession is auditable; they are not the current headline.
+
 * The honest current false-penalty rate at the documented bar is **16.5 %** (weighted 18.3 %), on
   **1,336 labeled pairs** and **7** rewarded rules. The previously quoted 22.3 % / 2,555 labels remain
   correct **for the 0.63 protocol** and are now labelled as such.
