@@ -52,6 +52,17 @@ INCLUSION = {"must_include_regex", "must_include_any_regex", "source_conditional
 VERIFIER = TranslationVerifier(require_applicability=False)
 SYSTEM = ("You write machine-checkable grammar constraints for Luxembourgish (lb) translations. "
           "You answer with ONE JSON object and nothing else.")
+REPAIR_TMPL = """Your previous pattern did not match the target sentences it was supposed to cover.
+
+Rule: {statement}
+
+Your pattern: {failed}
+
+It must match ALL of these target sentences:
+{examples}
+
+Return ONE corrected JSON object, same format as before: {{"pattern": "...", "level": "token|sentence", "side": "target"}}. Keep it short and anchored at the level you choose."""
+
 USER_TMPL = """Rule: the lb translation must contain the shape described here.
 {statement}
 
@@ -220,6 +231,76 @@ def prepare_cards(args, pool: list[dict], live: set[str]) -> list[dict]:
     return cards
 
 
+def score_candidate(pattern: str, c: dict, corpus: list[str], args) -> dict:
+    """Score one candidate program on all four axes. Shared by the first pass and every repair pass,
+    so a repaired candidate is measured by exactly the same ruler as an unrepaired one.
+
+    Returns the artifact fields plus `_axes` (raw counts) and `_examples_failed`, which is the signal
+    the repair loop keys on: §33.3 found `examples` to be the binding failure (140/204 programs do not
+    match the sentences printed in their own prompt), so a repair loop must attack that axis and be
+    measured against it, not against the vacuity axes.
+    """
+    def sc(texts: list[str], level: str) -> int:
+        return safe_hits(pattern, texts, level)
+
+    if args.level_mode == "sentence":
+        pos = sc(c["targets"], "sentence")
+        cf_hits = sc(corpus, "sentence")
+        cf_base = len(corpus)
+        ho = sc(c["heldout"], "sentence") if c["heldout"] else 0
+        mi = sc(c["minimals"], "sentence") if c["minimals"] else 0
+    else:
+        # The corpus axis at token level is the expensive one (a fullmatch per token over the whole
+        # pool), so token level is measured on a fixed subsample and each level is normalised by its
+        # own base; the rate is the max over levels. The sample size is recorded in the protocol
+        # block, and the same procedure applies to every candidate, which keeps the band comparable.
+        sub = corpus[:args.corpus_token_subsample]
+        pos = max(sc(c["targets"], "token"), sc(c["targets"], "sentence"))
+        ct, cs = sc(sub, "token"), sc(corpus, "sentence")
+        cf_hits, cf_base = max(ct, cs), (len(sub) if ct >= cs else len(corpus))
+        ho = max(sc(c["heldout"], "token"), sc(c["heldout"], "sentence")) if c["heldout"] else 0
+        mi = max(sc(c["minimals"], "token"), sc(c["minimals"], "sentence")) if c["minimals"] else 0
+    bad = [x for x in (pos, cf_hits, ho, mi) if x < 0]
+    if -2 in bad:
+        return {"ok": False, "reward_binary": 0.0, "reward_graded": 0.0, "pattern": pattern,
+                "why": "regex budget exceeded (catastrophic backtracking)",
+                "_axes": {}, "_examples_failed": False}
+    if bad:
+        return {"ok": False, "reward_binary": 0.0, "reward_graded": 0.0, "pattern": pattern,
+                "why": "invalid regex (production matcher)", "_axes": {}, "_examples_failed": False}
+    cf = cf_hits / max(1, cf_base)
+    mf = (mi / len(c["minimals"])) if c["minimals"] else 0.0
+    ex_hit = pos / len(c["targets"])
+    ho_hit = (ho / len(c["heldout"])) if c["heldout"] else None
+    too_long = len(pattern) > args.max_pattern_len
+    fails = []
+    if ex_hit < args.min_example_hit:
+        fails.append(f"examples {pos}/{len(c['targets'])}")
+    if ho_hit is not None and ho_hit < args.min_heldout_hit:
+        fails.append(f"held-out {ho}/{len(c['heldout'])}")
+    if cf > args.max_corpus_fire:
+        fails.append(f"corpus too high {cf:.3f}")
+    elif cf < args.min_corpus_fire:
+        fails.append(f"corpus too low {cf:.3f} (inert obligation)")
+    if ho_hit is None and args.require_heldout:
+        fails.append("no held-out positives: admission unverifiable")
+    if mf > args.max_minimal_fire:
+        fails.append(f"minimal {mf:.3f}")
+    if too_long:
+        fails.append(f"length {len(pattern)}")
+    admitted = not fails
+    graded = round(min(ex_hit, 1.0) * (ho_hit if ho_hit is not None else ex_hit)
+                   * (1.0 - min(1.0, cf / max(args.max_corpus_fire, 1e-9))) * (1.0 - mf), 6)
+    return {"ok": True, "pattern": pattern, "example_hit": round(ex_hit, 6),
+            "heldout_hit": (round(ho_hit, 6) if ho_hit is not None else None),
+            "heldout_n": len(c["heldout"]), "corpus_fire_rate": round(cf, 6),
+            "minimal_fire_rate": round(mf, 6), "pattern_len": len(pattern),
+            "admitted": admitted, "reward_binary": 1.0 if admitted else 0.0,
+            "reward_graded": graded, "why": "; ".join(fails),
+            "_axes": {"pos": pos, "cf": round(cf, 6), "ho_hit": ho_hit, "mf": round(mf, 6)},
+            "_examples_failed": f"examples" in " ".join(fails) or any(f.startswith("examples") for f in fails)}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cards", default="data/rules/mbg_cards_condv4_reward.jsonl")
@@ -252,6 +333,12 @@ def main() -> int:
                     help="texts scanned at token level for the corpus axis (the rest at sentence "
                          "level); recorded in the protocol block")
     ap.add_argument("--rollouts", type=int, default=6)
+    ap.add_argument("--show-heldout", type=int, default=0,
+                    help="print up to N held-out positives in the prompt (second named lever in "
+                         "§33.4: the model is currently graded on 40 sentences it never sees). NOTE: "
+                         "in that regime the held-out axis is no longer a generalization test")
+    ap.add_argument("--repair", type=int, default=0,
+                    help="follow-up calls per rollout when the EXAMPLES axis fails (0 = plain probe)")
     ap.add_argument("--temperature", type=float, default=0.9)
     ap.add_argument("--max-tokens", type=int, default=512)
     ap.add_argument("--timeout", type=int, default=900)
@@ -280,12 +367,19 @@ def main() -> int:
     prompts: list[str] = []
     for i, c in enumerate(cards, 1):
         ex = "\n".join(f"  EN: {s}\n  LB: {t}" for s, t in list(zip(c["sources"], c["targets"]))[:4])
+        if args.show_heldout:
+            # Deliberate leakage of the held-out positives: the axis stops being a generalization test
+            # in this regime and the protocol block says so. The corpus band and the minimal negatives
+            # remain independent, so anti-vacuity is still measured.
+            ex += "\n  (the rule must also cover these:)\n" + "\n".join(
+                f"  LB: {t}" for t in c["heldout"][:args.show_heldout])
         user = USER_TMPL.format(statement=c["statement"], examples=ex)
         prompts.append(f"{c['id']}\x00{user}")
         progs = []
         for _k in range(args.rollouts):
             err = ""
             raw = ""
+            calls = 1
             try:
                 raw = chat(args.endpoint, args.model, user, args.temperature, args.max_tokens,
                            args.timeout)
@@ -296,70 +390,52 @@ def main() -> int:
                 p, err = None, f"transport/parse error {type(e).__name__}: {e}"
             if p is None:
                 progs.append({"ok": False, "reward_binary": 0.0, "reward_graded": 0.0,
-                              "why": err, "raw": raw[:300]})
+                              "why": err, "raw": raw[:300], "model_calls": calls,
+                              "first_pass_example_hit": None, "first_pass_admitted": False})
                 continue
-            def sc(texts: list[str], level: str) -> int:
-                return safe_hits(p["pattern"], texts, level)
-
-            if args.level_mode == "sentence":
-                pos = sc(c["targets"], "sentence")
-                cf_hits = sc(corpus, "sentence")
-                cf_base = len(corpus)
-                ho = sc(c["heldout"], "sentence") if c["heldout"] else 0
-                mi = sc(c["minimals"], "sentence") if c["minimals"] else 0
-            else:
-                # The corpus axis at token level is the expensive one (a fullmatch per token over the
-                # whole pool), so token level is measured on a fixed subsample and each level is
-                # normalised by its own base; the rate is the max over levels. The sample size is
-                # recorded in the protocol block, and the same procedure applies to every candidate,
-                # which is what keeps the band comparable.
-                sub = corpus[:args.corpus_token_subsample]
-                pos = max(sc(c["targets"], "token"), sc(c["targets"], "sentence"))
-                ct, cs = sc(sub, "token"), sc(corpus, "sentence")
-                cf_hits, cf_base = max(ct, cs), (len(sub) if ct >= cs else len(corpus))
-                ho = max(sc(c["heldout"], "token"), sc(c["heldout"], "sentence")) if c["heldout"] else 0
-                mi = max(sc(c["minimals"], "token"), sc(c["minimals"], "sentence")) if c["minimals"] else 0
-            bad = [x for x in (pos, cf_hits, ho, mi) if x < 0]
-            if -2 in bad:
-                progs.append({"ok": False, "reward_binary": 0.0, "reward_graded": 0.0,
-                              "pattern": p["pattern"],
-                              "why": "regex budget exceeded (catastrophic backtracking)"})
-                continue
-            if bad:
-                progs.append({"ok": False, "reward_binary": 0.0, "reward_graded": 0.0,
-                              "pattern": p["pattern"], "why": "invalid regex (production matcher)"})
-                continue
-            cf = cf_hits / max(1, cf_base)
-            mf = (mi / len(c["minimals"])) if c["minimals"] else 0.0
-            ex_hit = pos / len(c["targets"])
-            ho_hit = (ho / len(c["heldout"])) if c["heldout"] else None
-            too_long = len(p["pattern"]) > args.max_pattern_len
-            fails = []
-            if ex_hit < args.min_example_hit:
-                fails.append(f"examples {pos}/{len(c['targets'])}")
-            if ho_hit is not None and ho_hit < args.min_heldout_hit:
-                fails.append(f"held-out {ho}/{len(c['heldout'])}")
-            if cf > args.max_corpus_fire:
-                fails.append(f"corpus too high {cf:.3f}")
-            elif cf < args.min_corpus_fire:
-                fails.append(f"corpus too low {cf:.3f} (inert obligation)")
-            if ho_hit is None and args.require_heldout:
-                fails.append("no held-out positives: admission unverifiable")
-            if mf > args.max_minimal_fire:
-                fails.append(f"minimal {mf:.3f}")
-            if too_long:
-                fails.append(f"length {len(p['pattern'])}")
-            admitted = not fails
-            graded = round(min(ex_hit, 1.0) * (ho_hit if ho_hit is not None else ex_hit)
-                           * (1.0 - min(1.0, cf / max(args.max_corpus_fire, 1e-9)))
-                           * (1.0 - mf), 6)
-            progs.append({"ok": True, "pattern": p["pattern"], "level": p["level"], "side": p["side"],
-                          "example_hit": round(ex_hit, 6),
-                          "heldout_hit": (round(ho_hit, 6) if ho_hit is not None else None),
-                          "heldout_n": len(c["heldout"]), "corpus_fire_rate": round(cf, 6),
-                          "minimal_fire_rate": round(mf, 6), "pattern_len": len(p["pattern"]),
-                          "admitted": admitted, "reward_binary": 1.0 if admitted else 0.0,
-                          "reward_graded": graded, "why": "; ".join(fails)})
+            res = score_candidate(p["pattern"], c, corpus, args)
+            res["level"] = p["level"]
+            res["side"] = p["side"]
+            first = {"example_hit": res.get("example_hit"), "admitted": res.get("admitted", False),
+                     "reward_binary": res["reward_binary"], "reward_graded": res["reward_graded"]}
+            # Bounded, single-turn repair: the failed pattern and the examples it missed go back into
+            # one follow-up prompt. It is NOT an agent loop, and the extra model calls are recorded so
+            # the comparison is never presented as free.
+            best = res
+            repairs = 0
+            while (args.repair and repairs < args.repair and res["_examples_failed"]
+                   and not best["admitted"]):
+                miss = [t for t in c["targets"]][:4]
+                ruser = REPAIR_TMPL.format(statement=c["statement"], failed=best["pattern"],
+                                           examples="\n".join(f"  LB: {t}" for t in miss))
+                repairs += 1
+                calls += 1
+                try:
+                    raw2 = chat(args.endpoint, args.model, ruser, args.temperature,
+                                args.max_tokens, args.timeout)
+                    p2 = parse(raw2)
+                except Exception:  # noqa: BLE001
+                    p2 = None
+                if p2 is None:
+                    continue
+                res2 = score_candidate(p2["pattern"], c, corpus, args)
+                res2["level"], res2["side"] = p2["level"], p2["side"]
+                if (res2["admitted"], res2.get("example_hit", 0.0) or 0.0,
+                        res2["reward_graded"]) > (best["admitted"],
+                                                  best.get("example_hit", 0.0) or 0.0,
+                                                  best["reward_graded"]):
+                    best = res2
+                if best["admitted"]:
+                    break
+            for k in ("_axes", "_examples_failed"):
+                best.pop(k, None)
+            best["model_calls"] = calls
+            best["repairs"] = repairs
+            best["first_pass_example_hit"] = first["example_hit"]
+            best["first_pass_admitted"] = first["admitted"]
+            best["first_pass_reward_binary"] = first["reward_binary"]
+            best["first_pass_reward_graded"] = first["reward_graded"]
+            progs.append(best)
         vb = [p["reward_binary"] for p in progs]
         vg = [p["reward_graded"] for p in progs]
         adm = sum(1 for v in vb if v > 0)
@@ -385,9 +461,27 @@ def main() -> int:
                  "cards_with_minimals": sum(1 for r in rows if r["minimals_n"]),
                  "programs_total": progs_total,
                  "programs_admitted": sum(r["admitted"] for r in rows),
+                 # Repair effect, measured inside ONE run: every program stores its first-pass verdict
+                 # as well as its post-repair verdict, so the with/without comparison uses identical
+                 # rollouts rather than two runs of a stochastic sampler.
+                 "programs_admitted_first_pass": sum(
+                     1 for r in rows for pg in r["programs"] if pg.get("first_pass_admitted")),
+                 "model_calls_total": sum(pg.get("model_calls", 1) for r in rows
+                                          for pg in r["programs"]),
+                 "examples_axis_pass_rate_first_pass": round(
+                     sum(1 for r in rows for pg in r["programs"]
+                         if (pg.get("first_pass_example_hit") or 0) >= args.min_example_hit)
+                     / max(1, progs_total), 6),
+                 "examples_axis_pass_rate_after_repair": round(
+                     sum(1 for r in rows for pg in r["programs"]
+                         if (pg.get("example_hit") or 0) >= args.min_example_hit)
+                     / max(1, progs_total), 6),
+                 "programs_with_repair": sum(1 for r in rows for pg in r["programs"]
+                                             if pg.get("repairs")),
                  "parsable_rate": round(sum(1 for r in rows for p in r["programs"] if p["ok"])
                                         / max(1, progs_total), 6),
-                 "protocol": {"axes": ["examples", "heldout", "corpus", "minimal"],
+                 "protocol": {"repair_rounds": args.repair, "heldout_shown_in_prompt": args.show_heldout,
+                              "heldout_axis_is_generalization": args.show_heldout == 0, "axes": ["examples", "heldout", "corpus", "minimal"],
                               "min_example_hit": args.min_example_hit,
                               "min_heldout_hit": args.min_heldout_hit,
                               "max_corpus_fire": args.max_corpus_fire,

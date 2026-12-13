@@ -86,6 +86,13 @@ done
 wait
 ```
 
+`p62b_program_spread.py` gained two regimes measured on 2026-12-12: `--repair N` (single-turn repair
+when the examples axis fails) and `--show-heldout N` (print held-out positives in the prompt). Both
+**change the prompt fingerprint**, so they are separate regimes and must not be pooled with the plain
+probe; `--show-heldout` also sets `heldout_axis_is_generalization=false` in the protocol block, because
+an axis the model was shown is no longer a generalization test. On trux, sharding by `--card-ids` across
+the four cards is still the right shape - the probe itself is HTTP plus regex scoring.
+
 (b) assumes a vLLM/OpenAI-compatible server per GPU (`vllm serve /scratch/models/Qwen3-Coder-30B
 --port 800$M --gpu-memory-utilization 0.9`). The probe script needs no GPU itself - it is HTTP +
 regex scoring - so sharding by card list is the cheap way to use four cards: pass `--card-ids` per
