@@ -2333,3 +2333,179 @@ the admission test that makes the reward non-gameable: a generated predicate mus
 pass and its negatives fail**, and a pattern that never matches fails its positives. So witness-based
 admission kills this class automatically, without a corpus scan - which is the strongest concrete argument
 in this repo for building rules as programs rather than editing regexes by hand.
+
+
+
+---
+
+## 32. Relevance wired into card selection, and both admission bars kept first-class (2026-12-10)
+
+Two owner decisions were taken explicitly, not silently: (a) keep measuring **both** agreement floors
+(0.63 and 0.65) instead of picking one; (b) let the **relevance** measurement of §31 enter card
+selection.
+
+### 32.1 The filter now has four measured classes
+
+`scripts/reward_bad_actors.py` gained a third block fed by `scripts/relevance_audit.py`:
+
+| class | definition | catches |
+|---|---|---|
+| measured bad actor | penalises >= 80% of the professional references it decides, n >= 30 | rules that are not grammar the references obey |
+| measured penalty-only | as above, and no stored policy hypothesis commits the error | one-sided terms that can only subtract |
+| **measured inert obligation** | its inclusion pattern matched **0 of 8,972** professional targets | constants that guarantee a false penalty |
+| **measured toothless guard** | its exclusion pattern matched 0 targets | rules that cannot penalise yet collect a weight |
+
+Result on the full CC0 pool: **14 removals, 95 -> 81 cards.** The five relevance-class removals are
+`LB_55952182c95e`, `LB_8925c39346bf`, `LB_bf1449011785`, `LB_e934783fef93` (inert obligations) and
+`LB_20ad587cbb47` (the toothless guard that had earned reliability weight **0.8857**).
+`grammetarl/cards.py:MEASURED_BAD_ACTOR_CLASSES` now contains all four classes, and G43b checks that
+the two independent artifacts agree instead of trusting one filter's vocabulary.
+
+### 32.2 Raising the sample changed the removal list - and that is the point
+
+The previous scan used the script's default `--rows 4000`. Re-measured over **all 8,972** pairs:
+
+| | 4,000-pair sample | full 8,972-pool |
+|---|---|---|
+| removals | 8 | **14** |
+| unweighted full-set professional penalty rate | 82.1% | **76.5%** |
+| `LB_353e50a17df4` | WATCH at 0.815 / n=27 | **REMOVED** at 0.900 / n=70 |
+| `LB_0007` / `LB_0009` | 0.941 / 0.930 | 1.000 / 1.000 |
+
+A card that had been deliberately **watch-listed rather than removed** for thin support crossed the bar
+once support grew. The floor did its job: the same evidence that refused a removal at n=27 granted it at
+n=70. Any quoted bad-actor rate must now name the pool size, and the artifact records `pairs`.
+
+### 32.3 The measured effect of relevance filtering on the published label path is **zero**
+
+Both bars were re-run against the new 81-card reward set and reproduced bit-exactly:
+
+| bar | rules | labels | decided checks | false-penalty (unweighted / weighted) |
+|---|---|---|---|---|
+| 0.65 | 7 | 1,336 | 1,934 | **0.16457286432160803** / 0.18341708542713567 |
+| 0.63 | 8 | 2,555 | 3,907 | **0.22293577981651377** / 0.23883792048929664 |
+
+Identical to the 87-card run, because a card that never fires never contributed a decided check. So
+relevance filtering is **hygiene for the unweighted reward path and for the reliability table**, not a
+correction to the published labels. Stating it the other way round would have sold a card-set change as
+a quality improvement.
+
+### 32.4 Both datasets now exist, and the 0.63 one reproduces the published asset
+
+```
+data/processed/gated_condv4_rel_minagg065   train 722 / valid 80 / valid_rules_heldout 534
+data/processed/gated_condv4_rel_minagg063   train 2183 / valid 243 / valid_rules_heldout 129
+```
+
+`063` matches the published `gated_condv3` split exactly (2,183 / 243 / 129), so the published SFT asset
+is reproducible from the current card set. Note the inversion in the 0.65 split: at 7 rules, holding one
+whole rule out is 534 rows = 40% of the data. Rule-level held-out at a small rule count is not a small
+slice, and a "held-out" number computed on it is not comparable to the 0.63 one.
+
+### 32.5 The relevance audit itself had a coverage hole, and fixing it changed the axis
+
+`patterns_of()` read only `cons.value`, but a `source_conditional` constraint carries its target
+patterns in `cons.values` and has `value = null`. The six corpus-mined rules - the ones that carry half
+the labels in §27 - were therefore **never measured at all**, and a constraint that is skipped reads
+exactly like one that was found clean. Fixed:
+
+* all `values` lists are read, for every pattern kind;
+* `source_conditional` now also measures its **source guard** against professional *sources*, with a
+  third verdict `dead_source_guard` (the cue never appears, so the rule is never applicable);
+* constraint kinds this ruler cannot measure (`pos_conditional`, `llm_check`, ...) are emitted as
+  `not_measured` rows instead of being skipped, so coverage is auditable.
+
+Re-measured over the 95-card set: **122 rows, 117 live, 4 inert obligations, 1 toothless guard,
+0 dead source guards, 33 not_measured.** The hole was real; nothing bad was hiding in it. The earlier
+"52 constraints / 47 live" figures were measured on the 87-card reward set and are superseded by the
+95-card run (`artifacts/audit/relevance_audit_condv4.json`).
+
+
+
+---
+
+## 33. P6.2b - rule-program synthesis measured against the same bar: the fifth closure (2026-12-12)
+
+The proposal (P6 plan §7) was to stop scoring translations and start scoring **regex programs written
+by the policy**, because a program's reward does not depend on the translator spontaneously making an
+error. Two stacks, identical prompt fingerprint `77ea5d1467d0`, k=6 rollouts × 34 cards = 204 programs
+each. `scripts/p62b_program_spread.py`, artifacts `artifacts/p62b_spread_*.json`.
+
+### 33.1 The oracle needed three fixes before it could be trusted, and each was a gaming mode I created
+
+1. **Example-copying.** The first oracle (positives + vacuity) was gamed immediately: gemma3 returned a
+   400-character alternation of the card's own example phrases - perfect on the examples, ~0 corpus
+   firing, admissible. Fixed by **held-out positives**: corpus pairs that the card's own live pattern
+   matches, which its examples do not contain, independent of the candidate.
+2. **An inert obligation admitted.** The corpus axis was an upper bound, so a program with corpus firing
+   **0.000** was admitted - exactly the class §31 removed from the reward set. Fixed: the axis is a
+   **band** (`0.002 <= fire <= 0.05`), plus `--require-heldout` so a card without held-out positives is
+   reported as unverifiable rather than admittable.
+3. **Scoring at one level only.** Every candidate was scored at sentence level, which fails anchored
+   token patterns (`^mäin$`) that a human would read as token-level. 27.3% of the programs that failed
+   the examples axis were anchored. Fixed with `--level-mode both`. **The fix does not change the
+   verdict** (gemma3: 4/204 admitted and binary spread 2.9% at either convention), so the negative is
+   not an instrument artifact.
+
+A fourth failure was operational: one model-supplied regex backtracked catastrophically and held the
+probe for **2h53m** on a single card. `safe_hits` now bounds every pattern/text-set (3 s) and reports a
+budget blow-up as a failed rollout. An unguarded scorer turns a measurement into an outage, and a
+pattern's runtime is part of the input distribution when the input is written by a model.
+
+### 33.2 The measurement
+
+| stack | level | binary spread [95% CI] | graded spread | programs admitted | cards with **zero** admitted programs |
+|---|---|---|---|---|---|
+| qwen3-coder:30b | sentence | 5.9% [1.6-19.1] | 38.2% | 6 / 204 | 32 / 34 |
+| qwen3-coder:30b (rerun) | sentence | **0.0%** [0.0-10.2] | 32.4% | 6 / 204 | 33 / 34 |
+| gemma3:latest (12B) | sentence | 2.9% [0.5-14.9] | 20.6% | 4 / 204 | 33 / 34 |
+| gemma3:latest (12B) | both | 2.9% [0.5-14.9] | 17.6% | 4 / 204 | 33 / 34 |
+
+Reference point, from the translator objective at the same protocol: advantage coverage **6.2%
+[2.7-13.8]** (§15.1).
+
+Three things kill it:
+
+* **Admission is all-or-nothing per card.** Where programs get admitted, they get admitted on one card
+  (6 admitted / 6 rollouts on the same card), which makes that group's advantage exactly zero, while 32-33
+  of 34 cards yield nothing. A GRPO group over k=6 programs therefore has zero advantage in every
+  measured regime - the same degenerate group structure that closed the four translator routes.
+* **Run-to-run instability at this resolution.** The same stack and settings gave 5.9% then 0.0% binary
+  spread. Quoting either point would have been indefensible; the CI is what matters, and it covers the
+  translator's number.
+* **The graded reward does not rescue it.** Graded spread looks better (17.6-38.2%), but
+  `scripts/p62b_reward_consistency.py` re-scores every stored program on two disjoint halves of the
+  evidence: the Kendall tau is **undefined on 32 of 34 cards** because the graded rewards are all zero,
+  and the split-half binary agreement of 1.000 is agreement on *rejecting everything*. A reward that is
+  zero on nearly every program has no ranking to be consistent about.
+
+### 33.3 The diagnostic that is worth more than the verdict
+
+Failure tally over 204 programs (gemma3, both levels): **examples 140**, corpus 43, unparsable 16,
+invalid regex 1. The dominant failure is not grammar, and not the vacuity axes: **the model's own regex
+does not match the 2-4 target sentences printed in its own prompt.** A 30B code model writes ~15 regexes
+per 204 that are syntactically invalid under the production matcher, and copies surface strings rather
+than the shape (`tatta|monni|cousin|cou...`, `bonjour|voilà`).
+
+So the binding constraint on the rule-program line is **basic instruction-following over a formal
+artifact**, which is a capability problem, not a signal-density problem. It also explains §32 of the
+P6.2a result: the oracle admits nothing for 29 of 44 live cards not because the DSL is too small, but
+because nothing in the pipeline proposes a candidate that satisfies even the first axis.
+
+### 33.4 What this does and does not close
+
+Closed: **GRPO/Best-of-N over policy-written regex programs at k=6, with these models and this oracle.**
+Recorded as gate **G44** so it stays next to the coverage number rather than disappearing into a plan.
+
+Not closed, and now cheaply testable in order:
+1. **Few-shot/repair-in-the-loop**: feed the failing examples back and let the model patch its own
+   regex; the examples axis is the wall, so a repair loop attacks the actual bottleneck.
+2. **Give the model the held-out positives** (as constraints, not as a hidden test). It is currently
+   being graded on 40 sentences it never sees.
+3. **A different program space** (finite-state templates with slots, or the POS-lite serialisation of
+   §18) where matching the examples is easy by construction, so the experiment measures grammar rather
+   than regex writing.
+
+If a repair loop cannot move the examples axis above ~80%, the code-synthesis line is closed on
+capability grounds and the honest conclusion is the one §9 of the paper already states: the verifiable
+object is not the trainable one.

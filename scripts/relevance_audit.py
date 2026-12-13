@@ -38,16 +38,26 @@ from grammetarl.validator import TranslationVerifier
 
 OBLIGATIONS = ("must_include_regex", "must_include_any_regex", "source_conditional")
 GUARDS = ("must_exclude_regex",)
+# Kinds this ruler cannot measure (they consume something other than a target-side regex). They are
+# emitted as `not_measured` rows so coverage is auditable instead of silently absent: an audit that
+# skips a constraint kind reads exactly like an audit that found it clean.
+UNMEASURABLE = ("pos_conditional", "llm_check", "equivalence", "optionality", "word_order",
+                "morphology", "register")
 
 
 def patterns_of(v: TranslationVerifier, cons) -> tuple[list[str], str]:
-    """Executable patterns for a constraint, plus the level they are evaluated at."""
-    if cons.kind == "must_include_any_regex" and cons.values:
+    """Executable patterns for a constraint, plus the level they are evaluated at.
+
+    `source_conditional` carries its TARGET patterns in `values` (and `value` is null) - reading only
+    `value` silently skips the six corpus-mined rules, which is how this audit first missed half the
+    labelled dataset.
+    """
+    if cons.values:
         pats = [p for p in cons.values if isinstance(p, str) and p.strip()]
-    elif cons.kind == "source_conditional":
-        pats = [cons.value] if cons.value else []
+    elif isinstance(cons.value, str) and cons.value.strip():
+        pats = [cons.value]
     else:
-        pats = [cons.value] if isinstance(cons.value, str) and cons.value.strip() else []
+        pats = []
     if not pats:
         return [], "none"
     return pats, v._resolve_level(cons, pats[0])
@@ -64,6 +74,7 @@ def main() -> None:
 
     v = TranslationVerifier()
     targets: list[str] = []
+    sources: list[str] = []
     for line in Path(args.pairs).read_text(encoding="utf-8").splitlines():
         r = json.loads(line)
         lic = r.get("license", "")
@@ -72,8 +83,11 @@ def main() -> None:
         if args.source_filter and r.get("source") != args.source_filter:
             continue
         tgt = r.get("tgt_ref") or r.get("tgt")
+        src = r.get("src") or r.get("src_ref")
         if tgt:
             targets.append(v.normalize_text(tgt))
+        if src:
+            sources.append(v.normalize_text(src))
         if args.rows and len(targets) >= args.rows:
             break
     if not targets:
@@ -84,10 +98,17 @@ def main() -> None:
     for c in cards:
         for cons in c.get("output_constraints") or []:
             kind = cons.get("kind")
-            if kind not in OBLIGATIONS + GUARDS:
+            if kind in UNMEASURABLE:
+                # Explicit, not silent: this ruler measures target-side regex firing only.
+                rows.append({"card": c["id"], "kind": kind, "patterns": [], "level": "n/a",
+                             "targets_matched": None, "match_rate": None, "verdict": "not_measured",
+                             "causes": ["kind consumes something other than a target-side regex"]})
                 continue
             pats, level = patterns_of(v, _C(cons))
             if not pats:
+                rows.append({"card": c["id"], "kind": kind, "patterns": [], "level": "none",
+                             "targets_matched": None, "match_rate": None, "verdict": "no_pattern",
+                             "causes": ["declares no pattern: the validator abstains on it"]})
                 continue
             hits = 0
             for t in targets:
@@ -114,29 +135,65 @@ def main() -> None:
                          "targets_matched": hits, "match_rate": round(frac, 6),
                          "verdict": verdict, "causes": causes})
 
+            # A source_conditional also has an applicability guard on the SOURCE side. Its death is a
+            # third failure mode: the rule never applies anywhere, so it contributes no checks while
+            # looking like a live inclusion.
+            sp = cons.get("source_pattern")
+            if kind == "source_conditional" and sp:
+                shits = 0
+                for s in sources:
+                    m, _how = v._pattern_hits(sp, s, "sentence")
+                    if m:
+                        shits += 1
+                rows.append({"card": c["id"], "kind": "source_guard", "patterns": [sp],
+                             "level": "sentence", "targets_matched": shits,
+                             "match_rate": round(shits / max(1, len(sources)), 6),
+                             "verdict": "live" if shits else "dead_source_guard",
+                             "causes": ([] if shits else
+                                        ["source cue absent from every professional source: the rule "
+                                         "is never applicable"])})
+
     inert = [r for r in rows if r["verdict"] == "inert_obligation"]
     tooth = [r for r in rows if r["verdict"] == "toothless_guard"]
-    out = {"cards": len(cards), "targets": len(targets), "constraints_measured": len(rows),
+    deadsrc = [r for r in rows if r["verdict"] == "dead_source_guard"]
+    out = {"cards": len(cards), "targets": len(targets), "sources": len(sources),
+           "constraints_measured": len(rows),
            "inert_obligation": len(inert), "toothless_guard": len(tooth),
-           "live": len(rows) - len(inert) - len(tooth),
+           "dead_source_guard": len(deadsrc),
+           "not_measured": sum(1 for r in rows if r["verdict"] == "not_measured"),
+           "no_pattern": sum(1 for r in rows if r["verdict"] == "no_pattern"),
+           # `not_measured` and `no_pattern` rows are NEITHER live nor dead: counting them as live is
+           # how an audit over-reports coverage.
+           "live": sum(1 for r in rows if r["verdict"] == "live"),
+           "measurable": sum(1 for r in rows if r["verdict"] not in ("not_measured", "no_pattern")),
            "cause_tally": {}, "rows": rows,
            "verdict_definitions": {
                "inert_obligation": "inclusion whose pattern matches nothing: constant, and a "
                                    "guaranteed false penalty on every pair it governs",
-               "toothless_guard": "forbidden form whose pattern matches nothing: can never penalise"}}
+               "toothless_guard": "forbidden form whose pattern matches nothing: can never penalise",
+               "dead_source_guard": "source-derived applicability cue absent from every professional "
+                                    "source: the constraint is never applicable, so it contributes no "
+                                    "check while its target pattern looks live",
+               "not_measured": "constraint kind outside this ruler (pos_conditional, llm_check, ...): "
+                               "reported so skipped kinds are not mistaken for clean kinds"}}
     for r in rows:
         for cs in r["causes"]:
             out["cause_tally"][cs] = out["cause_tally"].get(cs, 0) + 1
 
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"targets={len(targets)} constraints={len(rows)} live={out['live']} "
-          f"inert_obligation={len(inert)} toothless_guard={len(tooth)}")
+    print(f"targets={len(targets)} sources={len(sources)} constraints={len(rows)} "
+          f"measurable={out['measurable']} live={out['live']} "
+          f"inert_obligation={len(inert)} toothless_guard={len(tooth)} "
+          f"dead_source_guard={len(deadsrc)} not_measured={out['not_measured']} "
+          f"no_pattern={out['no_pattern']}")
     for r in inert:
         print(f"  INERT  {r['card']:16s} {r['kind']:22s} {r['patterns'][0][:46]!r} "
               f"{'| ' + '; '.join(r['causes']) if r['causes'] else ''}")
     for r in tooth:
         print(f"  TOOTH  {r['card']:16s} {r['kind']:22s} {r['patterns'][0][:46]!r}")
+    for r in deadsrc:
+        print(f"  DEADSRC {r['card']:16s} source_pattern {r['patterns'][0][:40]!r}")
     print(f"causes: {out['cause_tally']}")
     print(f"-> {args.out}")
 

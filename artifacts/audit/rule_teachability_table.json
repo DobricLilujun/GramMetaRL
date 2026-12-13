@@ -234,7 +234,7 @@
             "reference": 4,
             "total": 19
           },
-          "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
+          "verdict": "TEACHABLE (policy errs more; prompt-level p<0.05)"
         }
       },
       "combined": {
@@ -263,7 +263,7 @@
           "reference": 7,
           "total": 28
         },
-        "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
+        "verdict": "TEACHABLE (policy errs more; prompt-level p<0.05)"
       },
       "headline": {
         "policy": {
@@ -467,7 +467,7 @@
             "reference": 20,
             "total": 70
           },
-          "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
+          "verdict": "policy-favoured (per-check Wilson lower bound clears the reference rate; prompt-level test not significant)"
         },
         "cue_targeted": {
           "policy": {
@@ -552,7 +552,7 @@
           "reference": 20,
           "total": 70
         },
-        "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
+        "verdict": "policy-favoured (per-check Wilson lower bound clears the reference rate; prompt-level test not significant)"
       },
       "per_log": {
         "rollouts_gemma3_12b.jsonl": {
@@ -728,7 +728,7 @@
             "reference": 1,
             "total": 13
           },
-          "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
+          "verdict": "policy-favoured (per-check Wilson lower bound clears the reference rate; prompt-level test not significant)"
         },
         "cue_targeted": {
           "policy": {
@@ -813,7 +813,7 @@
           "reference": 1,
           "total": 13
         },
-        "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
+        "verdict": "policy-favoured (per-check Wilson lower bound clears the reference rate; prompt-level test not significant)"
       },
       "per_log": {
         "rollouts_gemma3_12b.jsonl": {
@@ -989,7 +989,7 @@
             "reference": 1,
             "total": 8
           },
-          "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
+          "verdict": "policy-favoured (per-check Wilson lower bound clears the reference rate; prompt-level test not significant)"
         },
         "cue_targeted": {
           "policy": {
@@ -1017,7 +1017,7 @@
             "reference": 4,
             "total": 17
           },
-          "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
+          "verdict": "policy-favoured (per-check Wilson lower bound clears the reference rate; prompt-level test not significant)"
         }
       },
       "combined": {
@@ -1046,7 +1046,7 @@
           "reference": 4,
           "total": 21
         },
-        "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
+        "verdict": "policy-favoured (per-check Wilson lower bound clears the reference rate; prompt-level test not significant)"
       },
       "headline": {
         "policy": {
@@ -1074,7 +1074,7 @@
           "reference": 1,
           "total": 8
         },
-        "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
+        "verdict": "policy-favoured (per-check Wilson lower bound clears the reference rate; prompt-level test not significant)"
       },
       "per_log": {
         "rollouts_gemma3_12b.jsonl": {
@@ -1250,7 +1250,7 @@
             "reference": 1,
             "total": 5
           },
-          "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
+          "verdict": "policy-favoured (per-check Wilson lower bound clears the reference rate; prompt-level test not significant)"
         },
         "cue_targeted": {
           "policy": {
@@ -1335,7 +1335,7 @@
           "reference": 1,
           "total": 5
         },
-        "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
+        "verdict": "policy-favoured (per-check Wilson lower bound clears the reference rate; prompt-level test not significant)"
       },
       "per_log": {
         "rollouts_gemma3_12b.jsonl": {
@@ -1772,7 +1772,7 @@
             "reference": 1,
             "total": 9
           },
-          "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
+          "verdict": "policy-favoured (per-check Wilson lower bound clears the reference rate; prompt-level test not significant)"
         },
         "cue_targeted": {
           "policy": {
@@ -1857,7 +1857,7 @@
           "reference": 1,
           "total": 9
         },
-        "verdict": "TEACHABLE (policy errs more; CI-separated or p<0.05)"
+        "verdict": "policy-favoured (per-check Wilson lower bound clears the reference rate; prompt-level test not significant)"
       },
       "per_log": {
         "rollouts_gemma3_12b.jsonl": {
@@ -2529,7 +2529,8 @@
     }
   },
   "summary": {
-    "teachable": [
+    "teachable": [],
+    "policy_favoured_not_significant": [
       "LB_946a24dd25d6",
       "LB_MIN01_comp_that",
       "LB_MIN02_cond_if",
@@ -2542,6 +2543,6 @@
       "LB_POS_v1_forbidden"
     ],
     "rules_measured": 9,
-    "note": "headline = card_independent corpora only"
+    "note": "headline = card_independent corpora only; 'teachable' requires the prompt-level test, 'policy-favoured' is a per-check CI statement only and must not be quoted as significance"
   }
 }

@@ -733,12 +733,28 @@ def test_relevance_audit_names_the_rules_that_cannot_fire():
     reliability weight in its group (LB_20ad587cbb47: 31 governed, 0 violated, weight 0.8857).
     """
     repo = Path(__file__).resolve().parents[1]
-    a = json.loads((repo / "artifacts" / "audit" / "relevance_audit.json").read_text("utf-8"))
-    assert a["targets"] == 8972 and a["constraints_measured"] == 52
-    assert a["live"] == 47 and a["inert_obligation"] == 4 and a["toothless_guard"] == 1
+    a = json.loads((repo / "artifacts" / "audit" / "relevance_audit_condv4.json").read_text("utf-8"))
+    assert a["targets"] == 8972 == a["sources"]
+    assert a["constraints_measured"] == 122
+    # not_measured/no_pattern rows are neither live nor dead: an earlier tally folded them into
+    # `live` and over-reported coverage by 33 constraints.
+    assert a["measurable"] == 89 and a["live"] == 84
+    assert a["inert_obligation"] == 4 and a["toothless_guard"] == 1
+    assert a["not_measured"] == 33, "kinds this ruler cannot measure must be rows, not gaps"
+
+    # The coverage hole this audit used to have: `source_conditional` stores its target patterns in
+    # `values` with `value = null`, so reading only `value` skipped the six corpus-mined rules - the
+    # rules that carry half the labelled dataset - and a skipped constraint reads like a clean one.
+    mined = {r["card"] for r in a["rows"] if r["card"].startswith("LB_MIN")}
+    assert mined == {f"LB_MIN0{i}_" + n for i, n in enumerate(
+        ("comp_that", "cond_if", "every_each", "negation_not", "than", "without"), 1)}, sorted(mined)
+    guards = {r["card"] for r in a["rows"] if r["kind"] == "source_guard" and r["verdict"] == "live"}
+    assert mined <= guards, sorted(mined - guards)
+    assert len(guards) == 14 and a["dead_source_guard"] == 0, \
+        "a source cue that never appears in a professional source makes its rule inapplicable"
 
     inert = {r["card"] for r in a["rows"] if r["verdict"] == "inert_obligation"}
-    assert {"LB_8925c39346bf", "LB_e934783fef93"} <= inert, "a dead obligation returned to the reward set"
+    assert {"LB_8925c39346bf", "LB_e934783fef93"} <= inert, "a dead obligation returned to the set"
 
     rel = json.loads((repo / "data" / "rules" / "reliability_condv4.json").read_text("utf-8"))
     rules = rel.get("rules") or rel
@@ -746,6 +762,12 @@ def test_relevance_audit_names_the_rules_that_cannot_fire():
     assert tooth == {"LB_20ad587cbb47"}
     assert rules["LB_20ad587cbb47"]["weight"] == 0.8857, \
         "the toothless guard's weight moved; re-check whether the Goodhart in section 31.3 still holds"
+
+    # The wiring: relevance is a card-SELECTION decision, not only a report. The ruler keeps its
+    # weight (the reliability table is unchanged), but the card may not reach the reward path.
+    from grammetarl.cards import load_cards
+    reward = {c.id for c in load_cards(repo / "data" / "rules" / "mbg_cards_condv4_reward.jsonl")}
+    assert not (reward & (inert | tooth)), sorted(reward & (inert | tooth))
 
 
 def test_every_script_in_scripts_parses():
@@ -1204,7 +1226,8 @@ def test_teachability_table_never_pools_prompt_regimes_into_the_headline():
     assert v1["policy"]["violated"] == 0 and v1["policy"]["governed"] > 500
     assert v1["verdict"].startswith("verifier-only")
     # the verdict vocabulary is closed; a future run cannot invent a softer label
-    allowed = ("TEACHABLE", "weak differential", "ANTI-PROFESSIONAL", "weak anti-differential",
+    allowed = ("TEACHABLE", "policy-favoured", "weak differential", "ANTI-PROFESSIONAL",
+               "weak anti-differential",
                "verifier-only", "no differential")
     for cid, rec in d["rules"].items():
         assert rec["headline"]["verdict"].startswith(allowed), (cid, rec["headline"]["verdict"])
@@ -1396,9 +1419,10 @@ def test_reward_filter_removes_only_measured_reasons(tmp_path):
 
 def test_reward_card_set_equals_condv4_minus_measured_bad_actors():
     """The reward path loads a dedicated set whose composition must be pinned, and every exclusion
-    must be justified by a tracked MEASUREMENT. Three of these cards were previously removed by a
-    formal unsatisfiability claim that has since been retracted; all eight now stand on measured
-    penalty rates against professional references, with a stated support floor."""
+    must be justified by a tracked MEASUREMENT with a stated floor. None of these exclusions rests on
+    the retracted formal unsatisfiability claim. Two removal classes come from a different ruler
+    (scripts/relevance_audit.py): a constraint whose pattern matches nothing in the professional pool.
+    Measured over the FULL pool (8,972 pairs), not the 4,000-pair sample an earlier artifact used."""
     from grammetarl.cards import load_cards
 
     repo = Path(__file__).resolve().parents[1]
@@ -1406,24 +1430,40 @@ def test_reward_card_set_equals_condv4_minus_measured_bad_actors():
     reward = {c.id for c in load_cards(repo / "data" / "rules" / "mbg_cards_condv4_reward.jsonl")}
 
     art = json.loads((repo / "artifacts" / "audit" / "reward_bad_actors.json").read_text("utf-8"))
+    assert art["pairs"] == 8972, "the bad-actor ruler must be the whole CC0 pool, not a sample"
     assert full - reward == set(art["removed"]) == {
-        "LB_0007", "LB_0009", "LB_37643acfef1c", "LB_473d56626cdb", "LB_9d86392ccf45",
-        "LB_POS_v1_forbidden", "LB_b6ca111c6511", "LB_d24d2597cb78"}
+        "LB_0007", "LB_0009", "LB_353e50a17df4", "LB_37643acfef1c", "LB_473d56626cdb",
+        "LB_9d86392ccf45", "LB_POS_v1_forbidden", "LB_b6ca111c6511", "LB_d24d2597cb78",
+        # non-firing, from the relevance audit:
+        "LB_20ad587cbb47", "LB_55952182c95e", "LB_8925c39346bf", "LB_bf1449011785",
+        "LB_e934783fef93"}
     assert reward <= full and art["cards_out"] == len(reward)
 
     floors = art["thresholds"]
+    rate_classes = ("measured bad actor", "measured penalty-only")
     for cid in art["removed"]:
         rec = art["removal_evidence"][cid]
-        assert rec["class"] == "measured bad actor", f"{cid}: {rec}"
+        assert rec["class"] in rate_classes + ("measured inert obligation",
+                                               "measured toothless guard"), f"{cid}: {rec}"
         assert "unsatisfiable in SIGMA" not in rec["reason"], \
             "a retracted formal claim must not be a removal reason"
         ev = rec["evidence"]
-        assert ev["decided"] >= floors["min_governed"] and ev["penalty_rate"] >= floors["min_rate"]
+        if rec["class"] in rate_classes:
+            assert ev["decided"] >= floors["min_governed"] and ev["penalty_rate"] >= floors["min_rate"]
+        else:
+            # The whole point of the relevance ruler: the pattern never matches a professional target.
+            assert all(c["targets_matched"] == 0 for c in ev["constraints"]), f"{cid}: {ev}"
 
-    # Thin support is reported, never removed: removal on a handful of observations is the mistake
-    # this repo has already made out loud.
+    # A removed card must never also sit on the watch list, and thin support is never removed on its
+    # own: removal on a handful of observations is the mistake this repo has already made out loud.
     for w in art["watch_list"]:
         assert w["card"] not in art["removed"] and w["decided"] < floors["min_governed"]
+
+    # The certified rules that DO carry the labelled dataset must survive the filter, or the label
+    # path and the reward path would be describing different rule sets.
+    certified = {"LB_946a24dd25d6", "LB_9789dfb15623", "LB_MIN01_comp_that", "LB_MIN02_cond_if",
+                 "LB_MIN03_every_each", "LB_MIN04_negation_not", "LB_MIN05_than", "LB_MIN06_without"}
+    assert certified <= reward, sorted(certified - reward)
 
     # The filter and the published file must be the same decision reached two ways: filtering the
     # full set, and scoring the pre-filtered reward file.

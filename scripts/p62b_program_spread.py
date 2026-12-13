@@ -1,0 +1,454 @@
+"""P6.2b - can a policy WRITE rule predicates with a non-degenerate reward?
+
+The four closed routes to a grammar gradient all needed the translator to commit a rule-visible error
+(0/707 structural errors; advantage coverage 6.2% [2.7-13.8], evidence section 15.1). This probe changes
+the scored object: a rollout is a REGEX PROGRAM, and the reward is whether it makes its positives pass
+and its negatives fail. Non-degeneracy then becomes a design property, not a hope about error rates.
+
+FOUR AXES, because the first version of this oracle was gamed on the spot: gemma3 returned a 400+
+character disjunction of its own example phrases - perfect on the examples, near-zero corpus firing,
+and it would have been admitted by a positives+vacuity oracle. That is memorisation, not grammar. So:
+
+  examples        the card's own example targets (IPA notes stripped): must ALL match
+  held-out        corpus pairs that the card's OWN live pattern matches, which the card's examples do
+                  not contain: must match a majority. This is the axis that kills example-copying, and
+                  it is independent of the candidate program
+  corpus          unrelated professional targets: firing rate <= --max-corpus-fire. The anti-vacuity
+                  test the reliability table failed (a guard that cannot match earned weight 0.8857,
+                  section 31.3)
+  minimal         corruption of the held-out positives via the shared instance-breaking operator
+                  (`verifier_discrimination.corrupt_all`, min_instances=1): must NOT match
+
+Cards with no live pattern have no held-out positives and no minimal negatives; that is reported per
+card and in the artifact, never silently passed.
+
+Headline: `nonzero_spread_rate` with a Wilson interval - the share of cards whose k programs take at
+least two distinct reward values, i.e. the share of GRPO groups that would carry a non-zero advantage.
+Reported for the binary admission reward AND for a graded reward, plus decisive-pair counts, because
+spread scales k(k-1)/2 (section 16.6 power law).
+
+Nothing here trains. Nothing touches Strata.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import time
+import urllib.request
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from grammetarl.validator import TranslationVerifier  # noqa: E402
+from verifier_discrimination import corrupt_all  # noqa: E402
+
+NOTE = re.compile(r"\s*\[[^\]]*\]\s*")
+INCLUSION = {"must_include_regex", "must_include_any_regex", "source_conditional"}
+VERIFIER = TranslationVerifier(require_applicability=False)
+SYSTEM = ("You write machine-checkable grammar constraints for Luxembourgish (lb) translations. "
+          "You answer with ONE JSON object and nothing else.")
+USER_TMPL = """Rule: the lb translation must contain the shape described here.
+{statement}
+
+Examples, English source -> Luxembourgish target:
+{examples}
+
+Write ONE Python regular expression that captures the SHAPE, not the example sentences.
+Hard requirements:
+- text is matched after NFKC normalisation and casefolding, so never use [A-Z]
+- no lookbehind, no backreferences, no anchors inside a group
+- AT MOST 60 characters. Do not enumerate the example phrases: a long alternation of example
+  word forms is worthless, one shared morpheme or function word is what is wanted
+- it must NOT match ordinary Luxembourgish that has nothing to do with this rule
+Answer JSON only: {{"pattern": "...", "level": "token" or "sentence", "side": "target" or "source"}}
+"""
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    if n == 0:
+        return (0.0, 0.0)
+    p = k / n
+    d = 1 + z * z / n
+    c = p + z * z / (2 * n)
+    h = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5)
+    return (max(0.0, (c - h) / d), min(1.0, (c + h) / d))
+
+
+def safe_hits(pattern: str, texts: list[str], level: str, budget_s: float = 3.0) -> int:
+    """`n_hits` with a wall-clock guard. A model-supplied regex can backtrack catastrophically: one
+    such pattern held this probe for 2h53m on a single card, turning a measurement into an outage.
+    Returns -1 for an invalid regex and -2 for a pattern that blew its time budget; both are reported
+    as failed rollouts, never silently scored as zero."""
+    n, t0 = 0, time.time()
+    for t in texts:
+        got, _how = VERIFIER._pattern_hits(pattern, VERIFIER.normalize_text(t), level)
+        if got < 0:
+            return -1
+        if got:
+            n += 1
+        if time.time() - t0 > budget_s:
+            return -2
+    return n
+
+
+def n_hits(pattern: str, texts: list[str], level: str) -> int:
+    """Count texts matching `pattern`, via the PRODUCTION matcher so this probe cannot drift from what
+    the reward would actually do."""
+    return safe_hits(pattern, texts, level)
+
+
+def hit_any_level(pattern: str, texts: list[str]) -> int:
+    """Budget-guarded variant of `n_hits` at EITHER level (token fullmatch or sentence search), which is how a human reads an
+    anchored token pattern like `^mäin$`. Scoring only at sentence level failed 27% of the programs
+    that failed the examples axis, so a spread measured that way would be part instrument. The same
+    convention is applied to positives, held-out positives and the corpus, so the band stays
+    comparable across candidates."""
+    a = safe_hits(pattern, texts, "token")
+    b = safe_hits(pattern, texts, "sentence")
+    if a < 0 or b < 0:
+        return min(a, b)
+    return max(a, b)
+
+
+def card_patterns(card: dict) -> list[str]:
+    out: list[str] = []
+    for con in card.get("output_constraints") or []:
+        if con.get("kind") not in INCLUSION:
+            continue
+        out += [v for v in (con.get("values") or []) if v]
+        if con.get("value"):
+            out.append(con["value"])
+    return out
+
+
+def chat(endpoint: str, model: str, user: str, temperature: float, max_tokens: int,
+         timeout: int) -> str:
+    body = json.dumps({"model": model, "messages": [{"role": "system", "content": SYSTEM},
+                                                    {"role": "user", "content": user}],
+                       "temperature": temperature, "max_tokens": max_tokens,
+                       "stream": False}).encode()
+    req = urllib.request.Request(endpoint.rstrip("/") + "/chat/completions", data=body,
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        d = json.loads(r.read())
+    msg = d["choices"][0].get("message") or d["choices"][0]
+    return (msg.get("content") or msg.get("reasoning_content") or "").strip()
+
+
+def parse(text: str) -> dict | None:
+    """First JSON object carrying a usable pattern. Brace matching respects strings and escapes, so
+    a `}` inside a regex (e.g. `\\s{1,3}`) does not truncate the object."""
+    t = re.sub(r"^```[a-zA-Z]*\s*|\s*```$", "", text.strip())
+    starts = [i for i, ch in enumerate(t) if ch == "{"]
+    for s in starts:
+        depth, in_str, esc = 0, False, False
+        for j in range(s, len(t)):
+            ch = t[j]
+            if in_str:
+                if esc:
+                    esc = False
+                elif ch == "\\":
+                    esc = True
+                elif ch == '"':
+                    in_str = False
+            elif ch == '"':
+                in_str = True
+            elif ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    try:
+                        o = json.loads(t[s:j + 1])
+                    except json.JSONDecodeError:
+                        break
+                    p = o.get("pattern")
+                    if isinstance(p, str) and p.strip():
+                        return {"pattern": p, "level": o.get("level") or "sentence",
+                                "side": o.get("side") or "target"}
+                    break
+    return None
+
+
+def prepare_cards(args, pool: list[dict], live: set[str]) -> list[dict]:
+    """Build the oracle inputs per card: example positives, held-out positives, minimal negatives.
+
+    Split out of main() so an offline re-scorer (scripts/p62b_reward_consistency.py) uses the SAME
+    construction; two copies of this logic are the classic way for a re-measurement to drift.
+    """
+    cards: list[dict] = []
+    for line in Path(args.cards).read_text("utf-8").splitlines():
+        if not line.strip():
+            continue
+        c = json.loads(line)
+        if args.card_ids and c["id"] not in args.card_ids.split(","):
+            continue
+        tg = [NOTE.sub(" ", e.get("target_sentence") or "").strip()
+              for e in (c.get("examples") or [])]
+        tg = [t for t in tg if t]
+        src = [(e.get("source_sentence") or "").strip() for e in (c.get("examples") or [])]
+        src = [s for s in src if s]
+        pats = card_patterns(c)
+        if not pats or len(tg) < 2 or c["id"] not in live:
+            continue
+        # held-out positives: corpus pairs the card's OWN pattern matches, excluding its examples.
+        # Independent of any candidate, which is what makes example-copying fail.
+        ex_norm = {VERIFIER.normalize_text(t) for t in tg}
+        held: list[str] = []
+        for r in pool:
+            t = r["tgt_ref"]
+            if VERIFIER.normalize_text(t) in ex_norm:
+                continue
+            if any(n_hits(p, [t], "sentence") > 0 for p in pats):
+                held.append(t)
+            if len(held) >= args.heldout_max:
+                break
+        minimals: list[str] = []
+        for t in held[:24]:
+            corrupted, _ = corrupt_all(VERIFIER, t, pats, seed=0, min_instances=1)
+            if corrupted and corrupted != t:
+                minimals.append(corrupted)
+        cards.append({"id": c["id"], "statement": (c.get("statement") or "")[:400],
+                      "targets": tg, "sources": src, "heldout": held, "patterns": pats,
+                      "minimals": minimals,
+                      "has_heldout": len(held) >= args.min_heldout})
+    return cards
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--cards", default="data/rules/mbg_cards_condv4_reward.jsonl")
+    ap.add_argument("--relevance", default="artifacts/audit/relevance_audit_condv4.json")
+    ap.add_argument("--pairs", default="data/external/pairs_en_lb.jsonl")
+    ap.add_argument("--source-filter", default="techgov_lu_en")
+    ap.add_argument("--corpus", type=int, default=2000, help="unrelated professional targets")
+    ap.add_argument("--heldout-max", type=int, default=40)
+    ap.add_argument("--min-heldout", type=int, default=5,
+                    help="below this a card has no usable held-out axis and is reported as such")
+    ap.add_argument("--min-example-hit", type=float, default=1.0)
+    ap.add_argument("--min-heldout-hit", type=float, default=0.5)
+    ap.add_argument("--max-corpus-fire", type=float, default=0.05)
+    ap.add_argument("--min-corpus-fire", type=float, default=0.002,
+                    help="the corpus axis is a BAND, not an upper bound: a candidate that fires on "
+                         "nothing is an inert obligation, the class removed from the reward set in "
+                         "section 31. The first version of this probe admitted one (cf=0.000).")
+    ap.add_argument("--require-heldout", action="store_true", default=True,
+                    help="a card with no held-out positives cannot be ADMITTED, only reported as "
+                         "unverifiable; without that axis, example-copying is not detectable")
+    ap.add_argument("--max-minimal-fire", type=float, default=0.10)
+    ap.add_argument("--max-pattern-len", type=int, default=120,
+                    help="longer programs are rejected as example-enumeration, the mode observed in "
+                         "the first smoke run")
+    ap.add_argument("--level-mode", choices=("both", "sentence"), default="both",
+                    help="`both` matches at token or sentence level (how a human reads an anchored "
+                         "token pattern); `sentence` reproduces the first run, which failed 27% of "
+                         "examples-axis programs for level reasons")
+    ap.add_argument("--corpus-token-subsample", type=int, default=500,
+                    help="texts scanned at token level for the corpus axis (the rest at sentence "
+                         "level); recorded in the protocol block")
+    ap.add_argument("--rollouts", type=int, default=6)
+    ap.add_argument("--temperature", type=float, default=0.9)
+    ap.add_argument("--max-tokens", type=int, default=512)
+    ap.add_argument("--timeout", type=int, default=900)
+    ap.add_argument("--endpoint", default="http://127.0.0.1:11434/v1")
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--card-ids", default="")
+    ap.add_argument("--out", default="")
+    args = ap.parse_args()
+
+    audit = json.loads(Path(args.relevance).read_text("utf-8"))
+    live = {r["card"] for r in audit.get("rows", []) if r["verdict"] == "live"}
+    pool = [json.loads(l) for l in Path(args.pairs).read_text("utf-8").splitlines()
+            if l.strip() and json.loads(l).get("source") == args.source_filter]
+    corpus = [r["tgt_ref"] for r in pool][:args.corpus]
+    print(f"pool={args.source_filter} corpus={len(corpus)} live_cards_in_audit={len(live)}")
+
+    cards = prepare_cards(args, pool, live)
+
+    print(f"eligible (live pattern + >=2 examples)={len(cards)}  "
+          f"with >= {args.min_heldout} held-out positives="
+          f"{sum(1 for c in cards if c['has_heldout'])}  "
+          f"with minimal negatives={sum(1 for c in cards if c['minimals'])}")
+
+    rows: list[dict] = []
+    t0 = time.time()
+    prompts: list[str] = []
+    for i, c in enumerate(cards, 1):
+        ex = "\n".join(f"  EN: {s}\n  LB: {t}" for s, t in list(zip(c["sources"], c["targets"]))[:4])
+        user = USER_TMPL.format(statement=c["statement"], examples=ex)
+        prompts.append(f"{c['id']}\x00{user}")
+        progs = []
+        for _k in range(args.rollouts):
+            err = ""
+            raw = ""
+            try:
+                raw = chat(args.endpoint, args.model, user, args.temperature, args.max_tokens,
+                           args.timeout)
+                p = parse(raw)
+                if p is None:
+                    err = "no parsable JSON object"
+            except Exception as e:  # noqa: BLE001 - a failed rollout is a measurement, not a crash
+                p, err = None, f"transport/parse error {type(e).__name__}: {e}"
+            if p is None:
+                progs.append({"ok": False, "reward_binary": 0.0, "reward_graded": 0.0,
+                              "why": err, "raw": raw[:300]})
+                continue
+            def sc(texts: list[str], level: str) -> int:
+                return safe_hits(p["pattern"], texts, level)
+
+            if args.level_mode == "sentence":
+                pos = sc(c["targets"], "sentence")
+                cf_hits = sc(corpus, "sentence")
+                cf_base = len(corpus)
+                ho = sc(c["heldout"], "sentence") if c["heldout"] else 0
+                mi = sc(c["minimals"], "sentence") if c["minimals"] else 0
+            else:
+                # The corpus axis at token level is the expensive one (a fullmatch per token over the
+                # whole pool), so token level is measured on a fixed subsample and each level is
+                # normalised by its own base; the rate is the max over levels. The sample size is
+                # recorded in the protocol block, and the same procedure applies to every candidate,
+                # which is what keeps the band comparable.
+                sub = corpus[:args.corpus_token_subsample]
+                pos = max(sc(c["targets"], "token"), sc(c["targets"], "sentence"))
+                ct, cs = sc(sub, "token"), sc(corpus, "sentence")
+                cf_hits, cf_base = max(ct, cs), (len(sub) if ct >= cs else len(corpus))
+                ho = max(sc(c["heldout"], "token"), sc(c["heldout"], "sentence")) if c["heldout"] else 0
+                mi = max(sc(c["minimals"], "token"), sc(c["minimals"], "sentence")) if c["minimals"] else 0
+            bad = [x for x in (pos, cf_hits, ho, mi) if x < 0]
+            if -2 in bad:
+                progs.append({"ok": False, "reward_binary": 0.0, "reward_graded": 0.0,
+                              "pattern": p["pattern"],
+                              "why": "regex budget exceeded (catastrophic backtracking)"})
+                continue
+            if bad:
+                progs.append({"ok": False, "reward_binary": 0.0, "reward_graded": 0.0,
+                              "pattern": p["pattern"], "why": "invalid regex (production matcher)"})
+                continue
+            cf = cf_hits / max(1, cf_base)
+            mf = (mi / len(c["minimals"])) if c["minimals"] else 0.0
+            ex_hit = pos / len(c["targets"])
+            ho_hit = (ho / len(c["heldout"])) if c["heldout"] else None
+            too_long = len(p["pattern"]) > args.max_pattern_len
+            fails = []
+            if ex_hit < args.min_example_hit:
+                fails.append(f"examples {pos}/{len(c['targets'])}")
+            if ho_hit is not None and ho_hit < args.min_heldout_hit:
+                fails.append(f"held-out {ho}/{len(c['heldout'])}")
+            if cf > args.max_corpus_fire:
+                fails.append(f"corpus too high {cf:.3f}")
+            elif cf < args.min_corpus_fire:
+                fails.append(f"corpus too low {cf:.3f} (inert obligation)")
+            if ho_hit is None and args.require_heldout:
+                fails.append("no held-out positives: admission unverifiable")
+            if mf > args.max_minimal_fire:
+                fails.append(f"minimal {mf:.3f}")
+            if too_long:
+                fails.append(f"length {len(p['pattern'])}")
+            admitted = not fails
+            graded = round(min(ex_hit, 1.0) * (ho_hit if ho_hit is not None else ex_hit)
+                           * (1.0 - min(1.0, cf / max(args.max_corpus_fire, 1e-9)))
+                           * (1.0 - mf), 6)
+            progs.append({"ok": True, "pattern": p["pattern"], "level": p["level"], "side": p["side"],
+                          "example_hit": round(ex_hit, 6),
+                          "heldout_hit": (round(ho_hit, 6) if ho_hit is not None else None),
+                          "heldout_n": len(c["heldout"]), "corpus_fire_rate": round(cf, 6),
+                          "minimal_fire_rate": round(mf, 6), "pattern_len": len(p["pattern"]),
+                          "admitted": admitted, "reward_binary": 1.0 if admitted else 0.0,
+                          "reward_graded": graded, "why": "; ".join(fails)})
+        vb = [p["reward_binary"] for p in progs]
+        vg = [p["reward_graded"] for p in progs]
+        adm = sum(1 for v in vb if v > 0)
+        rows.append({"card": c["id"], "heldout_n": len(c["heldout"]),
+                     "has_heldout": c["has_heldout"], "minimals_n": len(c["minimals"]),
+                     "programs": progs, "admitted": adm,
+                     "spread_binary": len(set(vb)) > 1, "spread_graded": len(set(vg)) > 1,
+                     "pairs_total": len(vb) * (len(vb) - 1) // 2,
+                     "decisive_pairs": adm * (len(vb) - adm)})
+        print(f"[{i:2d}/{len(cards)}] {c['id']:22s} held-out {len(c['heldout']):3d} "
+              f"admitted {adm}/{len(vb)} "
+              f"{[p.get('pattern', '<unparsable>')[:22] for p in progs]}")
+
+    n = len(rows)
+    progs_total = sum(len(r["programs"]) for r in rows)
+    # Prompt fingerprint: two stacks are only comparable if the prompt set is byte-identical. This is
+    # the lesson of scripts/stack_replication.py (gate G34 refuses to compare otherwise).
+    import hashlib
+    fingerprint = hashlib.sha1("\x01".join(prompts).encode("utf-8")).hexdigest()[:12]
+    out: dict = {"model": args.model, "endpoint": args.endpoint, "rollouts": args.rollouts,
+                 "temperature": args.temperature, "cards": n, "prompt_fingerprint": fingerprint,
+                 "cards_with_heldout": sum(1 for r in rows if r["has_heldout"]),
+                 "cards_with_minimals": sum(1 for r in rows if r["minimals_n"]),
+                 "programs_total": progs_total,
+                 "programs_admitted": sum(r["admitted"] for r in rows),
+                 "parsable_rate": round(sum(1 for r in rows for p in r["programs"] if p["ok"])
+                                        / max(1, progs_total), 6),
+                 "protocol": {"axes": ["examples", "heldout", "corpus", "minimal"],
+                              "min_example_hit": args.min_example_hit,
+                              "min_heldout_hit": args.min_heldout_hit,
+                              "max_corpus_fire": args.max_corpus_fire,
+                              "min_corpus_fire": args.min_corpus_fire,
+                              "require_heldout": args.require_heldout,
+                              "max_minimal_fire": args.max_minimal_fire,
+                              "max_pattern_len": args.max_pattern_len,
+                              "corpus": len(corpus), "corpus_token_subsample": args.corpus_token_subsample,
+                              "level_scored_at": args.level_mode,
+                              "cards_in": args.cards, "relevance": args.relevance,
+                              "pairs": args.pairs, "source_filter": args.source_filter},
+                 "elapsed_s": round(time.time() - t0, 1), "rows": rows}
+    for tag, key in (("binary", "spread_binary"), ("graded", "spread_graded")):
+        k = sum(1 for r in rows if r[key])
+        lo, hi = wilson(k, n)
+        out[f"nonzero_spread_rate_{tag}"] = round(k / n, 6) if n else None
+        out[f"nonzero_spread_rate_{tag}_ci95"] = [round(lo, 4), round(hi, 4)]
+    out["all_admitted_cards"] = sum(1 for r in rows if r["admitted"] == len(r["programs"]))
+    out["all_rejected_cards"] = sum(1 for r in rows if r["admitted"] == 0)
+    # Stratify the headline: cards without held-out positives cannot be admitted at all under
+    # --require-heldout, so pooling them would report the oracle's blind spot as model failure.
+    for strat in ("with_heldout", "without_heldout"):
+        sub = [r for r in rows if r["has_heldout"] == (strat == "with_heldout")]
+        k = sum(1 for r in sub if r["spread_binary"])
+        lo, hi = wilson(k, len(sub))
+        out[f"nonzero_spread_rate_binary_{strat}"] = round(k / len(sub), 6) if sub else None
+        out[f"nonzero_spread_rate_binary_{strat}_ci95"] = [round(lo, 4), round(hi, 4)]
+        out[f"cards_{strat}"] = len(sub)
+    out["decisive_pairs_total"] = sum(r["decisive_pairs"] for r in rows)
+    out["pairs_total"] = sum(r["pairs_total"] for r in rows)
+    out["failure_reason_tally"] = dict(Counter(
+        p["why"].split(";")[0].split(" ")[0] for r in rows for p in r["programs"]
+        if p["why"]).most_common(10))
+    out["compare_to"] = ("translator objective advantage coverage 6.2% [2.7-13.8] "
+                         "(evidence section 15.1). Go if well above it; record as the fifth closure "
+                         "if it is not.")
+    out["limitation"] = ("held-out positives are DERIVED from the card's own live pattern, so they "
+                         "inherit its over-matching (w\u00e9i means both 'than' and 'how', section 28): "
+                         "a candidate that copies the human pattern scores perfectly here. The probe "
+                         "measures reward non-degeneracy and whether programs can beat the human "
+                         "pattern on the same axes, not whether the human pattern is correct.")
+    out["why_four_axes"] = ("positives+vacuity alone was gamed on the first smoke by a 400-char "
+                            "alternation of the card's own example phrases; held-out positives, and "
+                            "the length cap that mode makes unnecessary, are what close it. The "
+                            "corpus axis is a band for the mirror reason: the first version admitted "
+                            "a program with corpus firing 0.000, which is an inert obligation - the "
+                            "class section 31 removed from the reward set")
+    dest = Path(args.out or f"artifacts/p62b_spread_{re.sub(r'[^a-z0-9]', '_', args.model.lower())}.json")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    for tag in ("binary", "graded"):
+        lo, hi = out[f"nonzero_spread_rate_{tag}_ci95"]
+        print(f"nonzero_spread_rate[{tag}] = {out[f'nonzero_spread_rate_{tag}']:.3f} "
+              f"[{lo:.3f}-{hi:.3f}] over {n} cards x {args.rollouts}")
+    print(f"parsable={out['parsable_rate']:.3f} admitted={out['programs_admitted']}/{progs_total} "
+          f"all_admitted={out['all_admitted_cards']} all_rejected={out['all_rejected_cards']} "
+          f"decisive_pairs={out['decisive_pairs_total']}/{out['pairs_total']} ({out['elapsed_s']}s)")
+    print(f"failure reasons: {out['failure_reason_tally']}")
+    print(f"-> {dest}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

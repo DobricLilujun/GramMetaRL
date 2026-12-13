@@ -218,8 +218,16 @@ def main() -> None:
         p_val = fisher_two_sided(len(ph), len(allp) - len(ph), len(pr_), len(allp) - len(pr_))
         hr, rr = hv / max(1, hn), rv / max(1, rn)
         gap, ci = hr - rr, wilson(hv, hn)
-        if gap > 0.05 and (p_val < 0.05 or ci[0] > rr):
-            verdict = "TEACHABLE (policy errs more; CI-separated or p<0.05)"
+        # Two different tests, two different units, and they DISAGREE: the Wilson test is per CHECK
+        # (a policy rate whose lower bound clears the reference point estimate), the Fisher test is at
+        # PROMPT level (rollouts of one prompt are not independent, the conservative unit we chose).
+        # A single label calling a rule TEACHABLE while its prompt-level p is 1.0 reads as a
+        # significance claim it never earned, so the two cases get different verdicts.
+        if gap > 0.05 and p_val < 0.05:
+            verdict = "TEACHABLE (policy errs more; prompt-level p<0.05)"
+        elif gap > 0.05 and ci[0] > rr:
+            verdict = ("policy-favoured (per-check Wilson lower bound clears the reference rate; "
+                       "prompt-level test not significant)")
         elif gap > 0.02:
             verdict = "weak differential (direction not established)"
         elif gap < -0.05 and p_val < 0.05:
@@ -295,15 +303,20 @@ def main() -> None:
         return [k for k, v in out["rules"].items() if pred(v["headline"]["verdict"])]
 
     teach = cls(lambda x: x.startswith("TEACHABLE"))
+    favoured = cls(lambda x: x.startswith("policy-favoured"))
     anti = cls(lambda x: "ANTI-PROFESSIONAL" in x)
     none_ = cls(lambda x: x.startswith(("no differential", "verifier-only")))
-    out["summary"] = {"teachable": teach, "anti_professional": anti,
+    out["summary"] = {"teachable": teach, "policy_favoured_not_significant": favoured,
+                      "anti_professional": anti,
                       "no_differential_or_verifier_only": none_,
                       "rules_measured": len(out["rules"]),
-                      "note": "headline = card_independent corpora only"}
-    print(f"HEADLINE summary (card-independent prompts): teachable {len(teach)} "
-          f"{teach} | anti-professional {len(anti)} {anti} | "
-          f"nothing-to-teach {len(none_)} {none_} of {len(out['rules'])} usable rules")
+                      "note": "headline = card_independent corpora only; 'teachable' requires the "
+                              "prompt-level test, 'policy-favoured' is a per-check CI statement only "
+                              "and must not be quoted as significance"}
+    print(f"HEADLINE summary (card-independent prompts): prompt-level-significant TEACHABLE "
+          f"{len(teach)} {teach} | policy-favoured but NOT significant {len(favoured)} {favoured} | "
+          f"anti-professional {len(anti)} {anti} | nothing-to-teach {len(none_)} {none_} "
+          f"of {len(out['rules'])} usable rules")
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"-> {args.out}")

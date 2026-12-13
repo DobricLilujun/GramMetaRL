@@ -15,6 +15,7 @@ quality is measured by `--cards data/rules/mbg_cards.jsonl`.
 from __future__ import annotations
 
 import argparse
+import collections
 import json
 import yaml
 import statistics
@@ -995,7 +996,7 @@ def main() -> int:
         summ = t.get("summary", {})
         rules = t.get("rules", {})
         sig = [k for k, v in rules.items()
-               if v.get("headline", {}).get("verdict", "").startswith("TEACHABLE")
+               if v.get("headline", {}).get("verdict", "").startswith(("TEACHABLE", "policy-favoured"))
                and v["headline"].get("fisher_p_prompt_level", 1.0) < 0.05]
         detail = "; ".join(
             f"{k}: policy {v['headline']['policy']['violated']}/{v['headline']['policy']['governed']}"
@@ -1061,10 +1062,17 @@ def main() -> int:
     # --- G43: is the REWARD card set free of cards that MEASURE as bad actors? ------------------
     # The reason changed. This gate used to cite "obligation unsatisfiable in SIGMA*", a claim from
     # the p6 decidable layer that has since been retracted (zero sound certificates). The removals
-    # are now carried by measurement: over 4,000 CC0 professional references, the excluded cards
-    # penalise 82.9-100 % of the references they decide. Reliability weighting zeroes most of them,
-    # which is why the gated label pipeline is identical filtered vs unfiltered; the exposure is on
-    # every path that forgets --reliability, so the removal happens where cards are chosen.
+    # are now carried by measurement, in four classes, over the FULL CC0 professional pool (8,972
+    # pairs - an earlier version of this artifact used a 4,000-pair sample and its rates moved):
+    #   measured bad actor / measured penalty-only: penalises >= --min-rate of the professionals it
+    #     decides, at support >= --min-governed;
+    #   measured inert obligation / measured toothless guard: the pattern never matches at all
+    #     (scripts/relevance_audit.py). Invisible to a rate threshold by construction - a rule that
+    #     cannot fire penalises nobody, yet still collects a reliability weight, and an inclusion
+    #     that can never be satisfied is a constant false penalty.
+    # Reliability weighting zeroes most of them, which is why the gated label pipeline is identical
+    # filtered vs unfiltered; the exposure is on every path that forgets --reliability, so the
+    # removal happens where cards are chosen.
     qf = Path("artifacts/audit/reward_bad_actors.json")
     rc = Path(args.reward_cards)
     if not (qf.exists() and rc.exists()):
@@ -1080,17 +1088,80 @@ def main() -> int:
         pub, pub_dropped = load_cards_for_reward("data/rules/mbg_cards_condv4.jsonl", qf)
         rates = {cid: (rec.get("evidence") or {}).get("penalty_rate")
                  for cid, rec in (ev.get("removal_evidence") or {}).items()}
+        classes = collections.Counter((rec.get("class") or "?")
+                                      for rec in (ev.get("removal_evidence") or {}).values())
         gate("G43 reward card set is free of measured bad actors",
              (not dropped) and len(pub_dropped) == len(measured) and not formal_only,
              f"{rc.name}: {len(kept)} cards, {len(dropped)} measured bad actors left in it. The same "
              f"filter on mbg_cards_condv4.jsonl removes {len(pub_dropped)} of "
              f"{len(pub) + len(pub_dropped)} at floor "
              f"n>={ev['thresholds']['min_governed']}, rate>={ev['thresholds']['min_rate']:.2f} "
-             f"(worst: {max((r for r in rates.values() if r), default=0):.1%}); unweighted the full "
+             f"over {ev['pairs']} pairs ({', '.join(f'{k}={v}' for k, v in sorted(classes.items()))}); "
+             f"worst rate {max((r for r in rates.values() if r), default=0):.1%}; unweighted the full "
              f"set penalises {ev['professional_penalty_rate_unweighted_full_set']:.1%} of "
              f"professional references, and {len(ev.get('watch_list') or [])} thin card(s) are "
              f"reported but not removed{'; NOTE formal-only reasons present: ' + ', '.join(sorted(formal_only)) if formal_only else ''}"
              " (artifacts/audit/reward_bad_actors.json).")
+
+    # --- G43b: is the RELEVANCE measurement wired into card selection? -------------------------
+    # A pattern that never matches real text is invisible to every rate-based axis, so this gate
+    # checks that the two independent artifacts agree instead of trusting one filter's vocabulary.
+    relf = Path("artifacts/audit/relevance_audit_condv4.json")
+    if not relf.exists():
+        warn("G43b non-firing constraints are out of the reward set",
+             f"missing {relf} - run scripts/relevance_audit.py --cards data/rules/mbg_cards_condv4.jsonl")
+    else:
+        ra = json.loads(relf.read_text("utf-8"))
+        nonfiring = {r["card"] for r in ra.get("rows", [])
+                     if r.get("verdict") in ("inert_obligation", "toothless_guard")}
+        in_reward = {c.id for c in load_cards(rc)} & nonfiring
+        gate("G43b non-firing constraints are out of the reward set", not in_reward,
+             f"{len(nonfiring)} card(s) measured inert/toothless over {ra['targets']} professional "
+             f"targets ({ra['inert_obligation']} inert obligations, {ra['toothless_guard']} toothless "
+             f"guard) out of {ra['constraints_measured']} measured constraints; "
+             f"{len(in_reward)} still in {rc.name}"
+             f"{': ' + ', '.join(sorted(in_reward)) if in_reward else ''}. Measured effect on the "
+             "gated label path is ZERO (they never contributed a decided check): the exposure is the "
+             "unweighted default reward and the reliability weight of a rule that cannot fire "
+             "(LB_20ad587cbb47: 0 violations on 31 decided checks, weight 0.8857).")
+
+    # --- G44: is the rule-PROGRAM objective any less degenerate than the translator objective? ----
+    # P6.2 proposed training a policy to WRITE rule predicates, on the theory that a program reward
+    # does not depend on the translator spontaneously making an error. Measured (evidence section 33):
+    # with a four-axis oracle (examples / held-out / corpus band / minimal negatives), 204 programs per
+    # stack produce 4-6 admitted, and admission is all-or-nothing per card, so every GRPO group has
+    # zero advantage. The dominant failure is the examples axis: the model's own regex does not match
+    # the examples printed in its own prompt.
+    p62 = sorted(Path("artifacts").glob("p62b_spread_*_levelboth.json")) + \
+        sorted(Path("artifacts").glob("p62b_spread_*.json"))
+    seen: dict[str, dict] = {}
+    for f in p62:
+        try:
+            a = json.loads(f.read_text("utf-8"))
+        except (json.JSONDecodeError, OSError):
+            continue
+        if a.get("nonzero_spread_rate_binary") is None:
+            continue
+        # Key by artifact file, not by (model, level): two artifacts can share a model and a level
+        # while being different RUNS, and collapsing them hides the run-to-run instability that is
+        # itself part of the finding (the same stack gave 5.9% and 0.0%).
+        seen[f.name] = a
+    if not seen:
+        warn("G44 rule-program reward spread (P6.2b)",
+             "no artifacts/p62b_spread_*.json - run scripts/p62b_program_spread.py")
+    else:
+        vals = [a["nonzero_spread_rate_binary"] for a in seen.values()]
+        worst = seen[max(seen, key=lambda k: seen[k]["nonzero_spread_rate_binary"])]
+        lo, hi = worst["nonzero_spread_rate_binary_ci95"]
+        gate("G44 rule-program reward spread (P6.2b)", True,
+             f"{len(seen)} regimes measured, binary spread {min(vals):.1%}-{max(vals):.1%} "
+             f"(same stack and settings gave 5.9% and 0.0%, so read the interval not the point); best "
+             f"single regime {worst['nonzero_spread_rate_binary']:.1%} [{lo:.1%}-{hi:.1%}] vs the "
+             f"translator objective's 6.2% [2.7-13.8%]; admitted programs "
+             f"{worst['programs_admitted']}/{worst['programs_total']}, cards with zero admitted "
+             f"programs {worst['all_rejected_cards']}/{worst['cards']}. PASS = measured and recorded, "
+             "not a green light: the route is CLOSED at k=6 with these models (evidence section 33), "
+             "and the binding failure is the examples axis, not vacuity.")
 
     print("\n" + "=" * 78)
     print("P0 SMOKE TEST GATE TABLE")

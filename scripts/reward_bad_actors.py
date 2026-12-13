@@ -28,6 +28,22 @@ threshold without a floor manufactures removals from noise.
 Cards whose pattern-consuming constraint declares no pattern are reported as degenerate
 diagnostics, not as removal reasons: the validator now abstains on them, so they no longer cost
 anything. That is the difference between fixing a defect and filtering its symptom.
+
+A third removal class comes from a different measurement (`scripts/relevance_audit.py`, evidence
+section 31): does the pattern ever match real text? No other axis asks. Agreement, the false-penalty
+rate and discrimination are all computed over checks that FIRED, and the decidable layer proves
+non-emptiness over a corpus-derived alphabet, not "matches this corpus". Two failure directions, both
+reward-relevant:
+
+  * an inert OBLIGATION (an inclusion that can never be satisfied) is a constant that guarantees a
+    false penalty on every pair it governs;
+  * a toothless GUARD (an exclusion that can never match) can never penalise, so it contributes
+    nothing to the reward while still earning a reliability weight - and it earns a HIGH one, because
+    a rule that cannot match is 100% precise by construction. LB_20ad587cbb47: 31 decided checks, 0
+    violations, weight 0.8857, the top weight among exclusion-only cards.
+
+The rate-based classes above cannot catch either of these by construction: a rule that never fires
+penalises nobody.
 """
 from __future__ import annotations
 
@@ -47,8 +63,12 @@ PATTERN_KINDS = ("must_include_regex", "must_exclude_regex", "must_include_any_r
                  "source_conditional", "pos_conditional")
 REASON_BAD_ACTOR = "measured bad actor"
 REASON_PENALTY_ONLY = "measured penalty-only"
+REASON_INERT = "measured inert obligation"
+REASON_TOOTHLESS = "measured toothless guard"
 VERDICT_NOBODY_ERRS = "verifier-only"
 DECIDED = ("satisfied", "violated")
+# relevance-audit verdict -> removal class. "live" and "no pattern constraints" are not reasons.
+RELEVANCE_CLASSES = {"inert_obligation": REASON_INERT, "toothless_guard": REASON_TOOTHLESS}
 
 
 def degenerate_constraints(card) -> list[str]:
@@ -75,6 +95,8 @@ def main() -> int:
     ap.add_argument("--min-rate", type=float, default=0.80)
     ap.add_argument("--gated", default="artifacts/audit/gated_condv4_filtered.json")
     ap.add_argument("--teachability", default="artifacts/audit/rule_teachability_table.json")
+    ap.add_argument("--relevance-evidence", default="artifacts/audit/relevance_audit.json",
+                    help="scripts/relevance_audit.py output; supplies the non-firing removal classes")
     ap.add_argument("--out", default="artifacts/audit/reward_bad_actors.json")
     ap.add_argument("--write-reward-cards", default="",
                     help="also write the filtered card set here")
@@ -157,6 +179,46 @@ def main() -> int:
         })
 
     watch = []
+
+    # Removal class 3: measured non-firing. A pattern that matches nothing in the professional pool
+    # is either a guaranteed false penalty (inclusion) or a guaranteed no-op that still carries a
+    # reliability weight (exclusion). Neither is visible to the rate-based classes above.
+    relp = Path(args.relevance_evidence)
+    relevance = {"available": False}
+    if relp.exists():
+        relevance = {"available": True, "path": str(relp)}
+        audit = json.loads(relp.read_text("utf-8"))
+        by_card: dict[str, list[dict]] = {}
+        for r in audit.get("rows", []):
+            by_card.setdefault(r["card"], []).append(r)
+        for cid, rs in by_card.items():
+            if cid not in byid:
+                continue
+            bad = [r for r in rs if r.get("verdict") in RELEVANCE_CLASSES]
+            if not bad:
+                continue
+            # An inert obligation and a toothless guard are different harms; quote every offending
+            # constraint so the reason string is checkable against the audit artifact.
+            cls = RELEVANCE_CLASSES[bad[0]["verdict"]]
+            detail = "; ".join(
+                f"{r['kind']} {r['patterns']!r} matched {r['targets_matched']}/"
+                f"{audit.get('targets')} professional targets "
+                f"({'; '.join(r.get('causes') or []) or '?'})" for r in bad)
+            removals.setdefault(cid, {
+                "reason": f"{cls}: {detail}",
+                "class": cls,
+                "evidence": {"pool": args.source_filter, "targets": audit.get("targets"),
+                             "constraints": [{"kind": r["kind"], "patterns": r["patterns"],
+                                              "targets_matched": r["targets_matched"],
+                                              "verdict": r["verdict"],
+                                              "causes": r.get("causes")} for r in bad]},
+            })
+    else:
+        print(f"NOTE: no relevance evidence at {relp}; the non-firing classes are not applied")
+
+    degenerate = {c.id: kinds for c in cards if (kinds := degenerate_constraints(c))}
+
+    # Watch list comes last so a card removed by ANY class is not also listed as merely watched.
     for cid, s in stats.items():
         if cid in removals or not s["decided"]:
             continue
@@ -167,8 +229,6 @@ def main() -> int:
                           "note": f"support {s['decided']} < floor {args.min_governed}: reported, "
                                   "not removed"})
 
-    degenerate = {c.id: kinds for c in cards if (kinds := degenerate_constraints(c))}
-
     kept = [c for c in cards if c.id not in removals]
     out = {
         "pool": args.source_filter,
@@ -178,6 +238,7 @@ def main() -> int:
         "thresholds": {"min_governed": args.min_governed, "min_rate": args.min_rate},
         "removed": sorted(removals),
         "removal_evidence": removals,
+        "relevance_evidence": relevance,
         "watch_list": sorted(watch, key=lambda w: -w["penalty_rate"]),
         "degenerate_constraint_cards": degenerate,
         "pairs_penalised_by_the_card_set": penalised_by_bad,

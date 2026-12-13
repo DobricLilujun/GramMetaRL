@@ -23,8 +23,12 @@ from .schema import MBGCard
 DECIDABLE_FORMAL_DEFECTS = ("obligation unsatisfiable in SIGMA*", "pattern dead in SIGMA*")
 DEFAULT_FORMAL_QUARANTINE = "artifacts/audit/formal_quarantine.json"
 
-# Removal classes produced by scripts/reward_bad_actors.py.
-MEASURED_BAD_ACTOR_CLASSES = ("measured bad actor", "measured penalty-only")
+# Removal classes produced by scripts/reward_bad_actors.py. The first two are penalty-rate classes;
+# the last two come from scripts/relevance_audit.py and cover rules that can NEVER penalise or can
+# NEVER be satisfied - invisible to a rate threshold, because a rule that never fires penalises
+# nobody while still collecting a reliability weight (LB_20ad587cbb47: 0 violations, weight 0.8857).
+MEASURED_BAD_ACTOR_CLASSES = ("measured bad actor", "measured penalty-only",
+                              "measured inert obligation", "measured toothless guard")
 DEFAULT_BAD_ACTOR_EVIDENCE = "artifacts/audit/reward_bad_actors.json"
 
 

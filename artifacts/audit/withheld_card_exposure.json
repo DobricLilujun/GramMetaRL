@@ -1,0 +1,111 @@
+{
+  "protocol": {
+    "pairs_file": "data/external/pairs_en_lb.jsonl",
+    "rows": 8972,
+    "weighting": "unweighted",
+    "scored_against": "the professional reference (tgt_ref)",
+    "source_filter": "techgov_lu_en",
+    "all_cards": "data/rules/mbg_cards_condv4.jsonl",
+    "reward_cards": "data/rules/mbg_cards_condv4_reward.jsonl"
+  },
+  "pairs": 8972,
+  "cards": {
+    "all": 95,
+    "reward": 81,
+    "withheld": 14
+  },
+  "withheld_ids": [
+    "LB_0007",
+    "LB_0009",
+    "LB_20ad587cbb47",
+    "LB_353e50a17df4",
+    "LB_37643acfef1c",
+    "LB_473d56626cdb",
+    "LB_55952182c95e",
+    "LB_8925c39346bf",
+    "LB_9d86392ccf45",
+    "LB_POS_v1_forbidden",
+    "LB_b6ca111c6511",
+    "LB_bf1449011785",
+    "LB_d24d2597cb78",
+    "LB_e934783fef93"
+  ],
+  "pairs_penalised_by_withheld_only": 5869,
+  "withheld_only_rate": 0.6541462327240303,
+  "pairs_penalised_by_full_unfiltered_set": 6864,
+  "full_unfiltered_rate": 0.7650468123049488,
+  "pairs_penalised_by_reward_set": 5148,
+  "reward_set_rate": 0.5737851092287115,
+  "per_withheld_card": {
+    "LB_0007": {
+      "governed": 950,
+      "violated": 950,
+      "penalty_rate_governed": 1.0
+    },
+    "LB_0009": {
+      "governed": 1937,
+      "violated": 1937,
+      "penalty_rate_governed": 1.0
+    },
+    "LB_20ad587cbb47": {
+      "governed": 0,
+      "violated": 0,
+      "penalty_rate_governed": null
+    },
+    "LB_353e50a17df4": {
+      "governed": 70,
+      "violated": 63,
+      "penalty_rate_governed": 0.9
+    },
+    "LB_37643acfef1c": {
+      "governed": 1252,
+      "violated": 1202,
+      "penalty_rate_governed": 0.9600638977635783
+    },
+    "LB_473d56626cdb": {
+      "governed": 1980,
+      "violated": 1833,
+      "penalty_rate_governed": 0.9257575757575758
+    },
+    "LB_55952182c95e": {
+      "governed": 0,
+      "violated": 0,
+      "penalty_rate_governed": null
+    },
+    "LB_8925c39346bf": {
+      "governed": 0,
+      "violated": 0,
+      "penalty_rate_governed": null
+    },
+    "LB_9d86392ccf45": {
+      "governed": 3250,
+      "violated": 2817,
+      "penalty_rate_governed": 0.8667692307692307
+    },
+    "LB_POS_v1_forbidden": {
+      "governed": 79,
+      "violated": 79,
+      "penalty_rate_governed": 1.0
+    },
+    "LB_b6ca111c6511": {
+      "governed": 2740,
+      "violated": 2468,
+      "penalty_rate_governed": 0.9007299270072993
+    },
+    "LB_bf1449011785": {
+      "governed": 5,
+      "violated": 5,
+      "penalty_rate_governed": 1.0
+    },
+    "LB_d24d2597cb78": {
+      "governed": 517,
+      "violated": 471,
+      "penalty_rate_governed": 0.9110251450676983
+    },
+    "LB_e934783fef93": {
+      "governed": 0,
+      "violated": 0,
+      "penalty_rate_governed": null
+    }
+  }
+}

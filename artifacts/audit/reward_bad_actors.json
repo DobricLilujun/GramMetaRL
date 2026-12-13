@@ -1,8 +1,8 @@
 {
   "pool": "techgov_lu_en",
-  "pairs": 4000,
+  "pairs": 8972,
   "cards_in": 95,
-  "cards_out": 87,
+  "cards_out": 81,
   "thresholds": {
     "min_governed": 30,
     "min_rate": 0.8
@@ -10,115 +10,231 @@
   "removed": [
     "LB_0007",
     "LB_0009",
+    "LB_20ad587cbb47",
+    "LB_353e50a17df4",
     "LB_37643acfef1c",
     "LB_473d56626cdb",
+    "LB_55952182c95e",
+    "LB_8925c39346bf",
     "LB_9d86392ccf45",
     "LB_POS_v1_forbidden",
     "LB_b6ca111c6511",
-    "LB_d24d2597cb78"
+    "LB_bf1449011785",
+    "LB_d24d2597cb78",
+    "LB_e934783fef93"
   ],
   "removal_evidence": {
     "LB_0007": {
-      "reason": "measured bad actor: penalises 100.0% of the 548 professional references it decides in this pool",
+      "reason": "measured bad actor: penalises 100.0% of the 950 professional references it decides in this pool",
       "class": "measured bad actor",
       "evidence": {
         "pool": "techgov_lu_en",
-        "decided": 548,
-        "violated": 548,
+        "decided": 950,
+        "violated": 950,
         "satisfied": 0,
         "penalty_rate": 1.0
       }
     },
     "LB_0009": {
-      "reason": "measured bad actor: penalises 100.0% of the 1063 professional references it decides in this pool",
+      "reason": "measured bad actor: penalises 100.0% of the 1937 professional references it decides in this pool",
       "class": "measured bad actor",
       "evidence": {
         "pool": "techgov_lu_en",
-        "decided": 1063,
-        "violated": 1063,
+        "decided": 1937,
+        "violated": 1937,
         "satisfied": 0,
         "penalty_rate": 1.0
       }
     },
     "LB_473d56626cdb": {
-      "reason": "measured bad actor: penalises 90.2% of the 1056 professional references it decides in this pool",
+      "reason": "measured bad actor: penalises 92.6% of the 1980 professional references it decides in this pool",
       "class": "measured bad actor",
       "evidence": {
         "pool": "techgov_lu_en",
-        "decided": 1056,
-        "violated": 953,
-        "satisfied": 103,
-        "penalty_rate": 0.902462
+        "decided": 1980,
+        "violated": 1833,
+        "satisfied": 147,
+        "penalty_rate": 0.925758
       }
     },
     "LB_9d86392ccf45": {
-      "reason": "measured bad actor: penalises 82.9% of the 1694 professional references it decides in this pool",
+      "reason": "measured bad actor: penalises 86.7% of the 3250 professional references it decides in this pool",
       "class": "measured bad actor",
       "evidence": {
         "pool": "techgov_lu_en",
-        "decided": 1694,
-        "violated": 1405,
-        "satisfied": 289,
-        "penalty_rate": 0.829398
+        "decided": 3250,
+        "violated": 2817,
+        "satisfied": 433,
+        "penalty_rate": 0.866769
       }
     },
     "LB_37643acfef1c": {
-      "reason": "measured bad actor: penalises 94.5% of the 767 professional references it decides in this pool",
+      "reason": "measured bad actor: penalises 96.0% of the 1252 professional references it decides in this pool",
       "class": "measured bad actor",
       "evidence": {
         "pool": "techgov_lu_en",
-        "decided": 767,
-        "violated": 725,
-        "satisfied": 42,
-        "penalty_rate": 0.945241
+        "decided": 1252,
+        "violated": 1202,
+        "satisfied": 50,
+        "penalty_rate": 0.960064
       }
     },
     "LB_b6ca111c6511": {
-      "reason": "measured bad actor: penalises 88.8% of the 1488 professional references it decides in this pool",
+      "reason": "measured bad actor: penalises 90.1% of the 2740 professional references it decides in this pool",
       "class": "measured bad actor",
       "evidence": {
         "pool": "techgov_lu_en",
-        "decided": 1488,
-        "violated": 1321,
-        "satisfied": 167,
-        "penalty_rate": 0.887769
+        "decided": 2740,
+        "violated": 2468,
+        "satisfied": 272,
+        "penalty_rate": 0.90073
       }
     },
     "LB_d24d2597cb78": {
-      "reason": "measured bad actor: penalises 92.5% of the 295 professional references it decides in this pool",
+      "reason": "measured bad actor: penalises 91.1% of the 517 professional references it decides in this pool",
       "class": "measured bad actor",
       "evidence": {
         "pool": "techgov_lu_en",
-        "decided": 295,
-        "violated": 273,
-        "satisfied": 22,
-        "penalty_rate": 0.925424
+        "decided": 517,
+        "violated": 471,
+        "satisfied": 46,
+        "penalty_rate": 0.911025
+      }
+    },
+    "LB_353e50a17df4": {
+      "reason": "measured bad actor: penalises 90.0% of the 70 professional references it decides in this pool",
+      "class": "measured bad actor",
+      "evidence": {
+        "pool": "techgov_lu_en",
+        "decided": 70,
+        "violated": 63,
+        "satisfied": 7,
+        "penalty_rate": 0.9
       }
     },
     "LB_POS_v1_forbidden": {
-      "reason": "measured bad actor: penalises 100.0% of the 49 professional references it decides in this pool",
+      "reason": "measured bad actor: penalises 100.0% of the 79 professional references it decides in this pool",
       "class": "measured bad actor",
       "evidence": {
         "pool": "techgov_lu_en",
-        "decided": 49,
-        "violated": 49,
+        "decided": 79,
+        "violated": 79,
         "satisfied": 0,
         "penalty_rate": 1.0
       }
+    },
+    "LB_55952182c95e": {
+      "reason": "measured inert obligation: must_include_any_regex ['^dënn-en$', '^dënn-en$'] matched 0/8972 professional targets (?)",
+      "class": "measured inert obligation",
+      "evidence": {
+        "pool": "techgov_lu_en",
+        "targets": 8972,
+        "constraints": [
+          {
+            "kind": "must_include_any_regex",
+            "patterns": [
+              "^dënn-en$",
+              "^dënn-en$"
+            ],
+            "targets_matched": 0,
+            "verdict": "inert_obligation",
+            "causes": []
+          }
+        ]
+      }
+    },
+    "LB_8925c39346bf": {
+      "reason": "measured inert obligation: must_include_regex [\"adjective_suffix == '-em'\"] matched 0/8972 professional targets (code predicate stored where a pattern belongs)",
+      "class": "measured inert obligation",
+      "evidence": {
+        "pool": "techgov_lu_en",
+        "targets": 8972,
+        "constraints": [
+          {
+            "kind": "must_include_regex",
+            "patterns": [
+              "adjective_suffix == '-em'"
+            ],
+            "targets_matched": 0,
+            "verdict": "inert_obligation",
+            "causes": [
+              "code predicate stored where a pattern belongs"
+            ]
+          }
+        ]
+      }
+    },
+    "LB_20ad587cbb47": {
+      "reason": "measured toothless guard: must_exclude_regex [\"^(den|d'|dem|der)\\\\s+[a-z]+\\\\s+[a-z]+$\"] matched 0/8972 professional targets (whole-string anchor: only a sentence of exactly that shape can match)",
+      "class": "measured toothless guard",
+      "evidence": {
+        "pool": "techgov_lu_en",
+        "targets": 8972,
+        "constraints": [
+          {
+            "kind": "must_exclude_regex",
+            "patterns": [
+              "^(den|d'|dem|der)\\s+[a-z]+\\s+[a-z]+$"
+            ],
+            "targets_matched": 0,
+            "verdict": "toothless_guard",
+            "causes": [
+              "whole-string anchor: only a sentence of exactly that shape can match"
+            ]
+          }
+        ]
+      }
+    },
+    "LB_e934783fef93": {
+      "reason": "measured inert obligation: must_include_regex [\"d'\\\\s+[A-Z]\\\\w+|dat\\\\s+\\\\w+\\\\s+[A-Z]\\\\w+\"] matched 0/8972 professional targets (capital-class pattern under a casefolding normaliser)",
+      "class": "measured inert obligation",
+      "evidence": {
+        "pool": "techgov_lu_en",
+        "targets": 8972,
+        "constraints": [
+          {
+            "kind": "must_include_regex",
+            "patterns": [
+              "d'\\s+[A-Z]\\w+|dat\\s+\\w+\\s+[A-Z]\\w+"
+            ],
+            "targets_matched": 0,
+            "verdict": "inert_obligation",
+            "causes": [
+              "capital-class pattern under a casefolding normaliser"
+            ]
+          }
+        ]
+      }
+    },
+    "LB_bf1449011785": {
+      "reason": "measured inert obligation: must_include_any_regex ['\\\\bmof\\\\b', '\\\\bbeige\\\\b'] matched 0/8972 professional targets (?)",
+      "class": "measured inert obligation",
+      "evidence": {
+        "pool": "techgov_lu_en",
+        "targets": 8972,
+        "constraints": [
+          {
+            "kind": "must_include_any_regex",
+            "patterns": [
+              "\\bmof\\b",
+              "\\bbeige\\b"
+            ],
+            "targets_matched": 0,
+            "verdict": "inert_obligation",
+            "causes": []
+          }
+        ]
+      }
     }
   },
-  "watch_list": [
-    {
-      "card": "LB_353e50a17df4",
-      "decided": 27,
-      "violated": 22,
-      "penalty_rate": 0.814815,
-      "note": "support 27 < floor 30: reported, not removed"
-    }
-  ],
+  "relevance_evidence": {
+    "available": true,
+    "path": "artifacts/audit/relevance_audit_condv4.json"
+  },
+  "watch_list": [],
   "degenerate_constraint_cards": {},
-  "pairs_penalised_by_the_card_set": 3285,
-  "professional_penalty_rate_unweighted_full_set": 0.82125,
+  "pairs_penalised_by_the_card_set": 6864,
+  "professional_penalty_rate_unweighted_full_set": 0.7650468123049488,
   "note": "reasons are measurements with named thresholds. The p6 formal layer's 'obligation unsatisfiable in SIGMA*' claim is NOT a removal reason here: that layer retracted its certificates (evidence section 29) and reports zero sound unsatisfiability proofs, so citing it would leave the filter unjustified.",
   "hazard": "do not regenerate this file's semantics from the p6 formal quarantine: that filter currently removes zero cards, so pointing the reward loader at it would silently restore every card measured here."
 }
