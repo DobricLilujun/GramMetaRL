@@ -2629,3 +2629,35 @@ protocol choice, it was the stale agreement estimate for one rule. Consequences 
 carried with an explicit marker that it predates them. `--extra-measured` now *refuses* the
 pre-one-sided-fix quality artifact (`agreement_via_verifier`) instead of importing it, and tells you to
 use `--from-current-scan` — which takes the counts from a scan actually run with the current verifier.
+
+
+
+### 33.6 The candidate regime, replicated at k=16: it was sampling noise (2026-12-13)
+
+The one regime that looked worth pursuing was repair + held-out leakage on qwen3-coder:30b, which at k=6
+gave 11.8% spread [4.7-26.6] on 27 decisive pairs. The translator objective sits at 6.2%, so the interval
+covered it but the point estimate was double. That is exactly the situation this project has repeatedly
+been burned by, so it was re-run at k=16 (544 programs, 1,191 model calls). A SIGKILL at card 17 of the
+first attempt cost three hours, which is why the probe now records a per-card prompt digest
+(`prompt_sha1`) and is run in three shards pooled by `scripts/p62b_merge_shards.py`; pooling is exact
+because spread, admission and decisive pairs are all per-card properties.
+
+| regime | k | programs admitted | cards yielding any | decisive pairs | binary spread [95% CI] |
+|---|---|---|---|---|---|
+| repair + leak | 6 | 7 / 204 | 4 / 34 | 27 | 11.8% [4.7-26.6] |
+| **repair + leak** | **16** | **9 / 544** | **2 / 34** | **103** | **5.9% [1.6-19.1]** |
+| plain | 16 | 10 / 544 | 2 / 34 | 78 | 5.9% [1.6-19.1] |
+
+The candidate does not survive contact with its own sample size: tripling the rollouts moved the point
+estimate from 11.8% to 5.9%, landing exactly on the plain-k16 value and on the translator objective's 6.2%.
+With 103 decisive pairs this is now the sharpest statement available on this objective, and it says the
+rule-program route has **no measurable advantage over the translator objective**, not a doubled one. Two
+cards produced every admitted program in both k=16 runs, so the concentration is structural: admission is
+a property of the card (does the corpus band admit any pattern at all), not of sampling effort.
+
+Repair still does what §33.5 measured - the examples-axis pass rate rose 0.322 → 0.414 - and still does
+not convert: 4 programs admitted on first pass, 9 after repair, on the same two cards.
+
+**Status: closed at k=6 and k=16, in four regimes, on two model stacks.** The remaining untried lever is
+§33.4(iii): a program space where matching the examples is easy by construction (slotted templates, or
+POS-lite serialisation), which changes what is being asked of the model rather than asking more of it.
