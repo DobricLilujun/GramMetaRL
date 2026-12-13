@@ -150,9 +150,16 @@ def test_plus_is_not_star():
     assert plus.accepts("") != star.accepts("")
 
 
-def test_formal_clean_card_set_carries_no_decidable_defect():
-    """The quarantine is only real if there is a file to point a reward run at, and a filter that
-    silently no-ops must fail loudly (this repo has been bitten by exactly that)."""
+def test_the_formal_quarantine_is_empty_because_the_certificates_were_retracted():
+    """Post-retraction contract (main evidence section 29).
+
+    The three 'provably unsatisfiable' cards turned out to be three bugs in our own scope model, a raw
+    anchor compile and a data defect, so the decidable layer now certifies NOTHING and the filter
+    removes nothing. This test pins that state on purpose: anything that starts removing cards again
+    must be a real sound certificate or fail here. It also pins the hazard - `formal_clean.jsonl` is
+    now a copy of the input, and this evidence file must never be wired into a reward run (main's
+    loader refuses an evidence file with zero measured removals for exactly this reason).
+    """
     from pathlib import Path
 
     from grammetarl.cards import load_cards
@@ -164,11 +171,13 @@ def test_formal_clean_card_set_carries_no_decidable_defect():
     ev = root / "artifacts" / "audit" / "formal_quarantine.json"
     assert clean.exists() and ev.exists(), "run scripts/quarantine_unsatisfiable_cards.py"
     d = json.loads(ev.read_text("utf-8"))
-    assert d["cards_out"] == d["cards_in"] - len(d["removed_for_decidable_defect"])
-    assert set(d["removed_for_decidable_defect"]) == {
-        "LB_8925c39346bf", "LB_37643acfef1c", "LB_b6ca111c6511"}
+    assert d["removed_for_decidable_defect"] == [], (
+        "the decidable layer re-certified unsatisfiability: replay it against the production "
+        "verifier - the filter aborts unless the corpus agrees, and it is the corpus replay that "
+        "contradicted the original certificates")
+    assert d["cards_out"] == d["cards_in"] == 95
     cards = load_cards(str(clean))
-    assert len(cards) == d["cards_out"]
+    assert len(cards) == 95, "the 'clean' file is a copy now; do not treat it as a filtered set"
     alpha = build_alphabet([root / "data" / "external" / "pairs_en_lb.jsonl"], max_chars=90)
     _active, q = reward_active(cards, alpha)
     hard = [x for x in q
