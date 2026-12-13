@@ -2509,3 +2509,42 @@ Not closed, and now cheaply testable in order:
 If a repair loop cannot move the examples axis above ~80%, the code-synthesis line is closed on
 capability grounds and the honest conclusion is the one §9 of the paper already states: the verifiable
 object is not the trainable one.
+
+
+### 33.5 Amendment after the repair / show-heldout regimes (same night, six regimes)
+
+The two levers §33.4 named were run the same night, same 34 cards, k=6, `--level-mode both`, so every
+comparison shares one card set and one oracle. `--repair 2` re-prompts once with the failed pattern and
+the examples it missed; `--show-heldout 8` prints 8 held-out positives in the prompt (which makes the
+held-out axis in-sample, and the artifact records `heldout_axis_is_generalization=false`).
+
+| stack | repair | held-out shown | programs admitted | binary spread [95% CI] | examples-axis pass, first pass → after repair | model calls |
+|---|---|---|---|---|---|---|
+| gemma3:latest | – | – | 4 | 2.9% [0.5-14.9] | – | 204 |
+| gemma3:latest | 2 | – | 5 | 2.9% [0.5-14.9] | 0.216 → 0.319 | 484 |
+| gemma3:latest | – | 8 | 5 | 8.8% [2.8-23.4] | 0.216 | 204 |
+| qwen3-coder:30b | – | – | 6 / 6 | 5.9% [1.6-19.1] / 0.0% | – | 204 |
+| qwen3-coder:30b | 2 | – | 6 → 7 | 5.9% [1.6-19.1] | 0.392 → 0.461 | 429 |
+| qwen3-coder:30b | – | 8 | 1 | 2.9% [0.5-14.9] | 0.309 | 204 |
+| qwen3-coder:30b | 2 | 8 | 4 → 7 | **11.8% [4.7-26.6]** | 0.343 → 0.412 | 436 |
+
+What this changes, precisely:
+
+* **The examples axis is partly soft.** One repair turn raises it by +9.3 pp (12B) and +6.9 pp (30B) at
+  2.1-2.4x the model calls. So "the model cannot match the examples in its own prompt" is not a fixed
+  capability floor; feedback helps. That is the honest amendment to §33.3.
+* **It does not convert into reward.** Admitted programs move 4→5 and 6→7, `all_admitted_cards` stays 0,
+  and the binary spread stays inside the same interval. The zero-advantage group structure survives
+  every regime tried: repair, leaked held-out positives, or both.
+* **Held-out leakage is not a lever.** It helps on the 12B (4→5) and *hurts* on the 30B (6→1). Opposite
+  signs across stacks on identical prompts is the signal not to tune it; it is also the regime where the
+  held-out axis stops being a generalization test, so its numbers are weaker evidence by construction.
+* **The one regime with real within-group variance** is repair+held-out-leak on the 30B: 27 decisive
+  pairs (against 5-8 elsewhere), spread 11.8% [4.7-26.6]. That interval still covers the translator
+  objective's 6.2% [2.7-13.8], so it is a **candidate, not a result** - at 27 decisive pairs it is below
+  the resolution floor this project set for any directional claim.
+
+Cost of a real test of that candidate, measured rather than guessed: 436 model calls took 247 s on trux
+with no GPU used. Raising it to k=16 over all 44 relevance-live cards is ~3,000 calls, roughly 30
+minutes on one trux core - it does **not** need the 4xH100 box. What would need H100 is the next step
+after a positive spread: an actual optimization run over programs (policy + reference + k rollouts).

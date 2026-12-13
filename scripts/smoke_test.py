@@ -1160,8 +1160,10 @@ def main() -> int:
              f"translator objective's 6.2% [2.7-13.8%]; admitted programs "
              f"{worst['programs_admitted']}/{worst['programs_total']}, cards with zero admitted "
              f"programs {worst['all_rejected_cards']}/{worst['cards']}. PASS = measured and recorded, "
-             "not a green light: the route is CLOSED at k=6 with these models (evidence section 33), "
-             "and the binding failure is the examples axis, not vacuity.")
+             "not a green light: the route is CLOSED at k=6 in every regime tried (plain, repair, "
+             "held-out leakage, both) - evidence section 33. The binding failure is the examples axis, "
+             "and one repair turn raises that axis +9.3pp/+6.9pp WITHOUT admission or spread "
+             "following, so the soft floor does not convert into advantage.")
 
     print("\n" + "=" * 78)
     print("P0 SMOKE TEST GATE TABLE")
