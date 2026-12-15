@@ -1,0 +1,131 @@
+{
+  "protocol": {
+    "corpus": 1200,
+    "min_fire": 0.002,
+    "max_fire": 0.2,
+    "max_minimal": 0.1,
+    "min_coverage": 0.5,
+    "min_positives": 10,
+    "positives_max": 60
+  },
+  "cards_judgeable": 11,
+  "regimes": {
+    "p62b_k16rl_part0.json": {
+      "model": "qwen3-coder:30b",
+      "rollouts": 16,
+      "per_axis_set": {
+        "source_positives_only": {
+          "cards": 3,
+          "programs": 48,
+          "programs_admitted": 20,
+          "nonzero_spread_rate_binary": 0.666667,
+          "nonzero_spread_rate_binary_ci95": [
+            0.2077,
+            0.9385
+          ],
+          "decisive_pairs": 70
+        },
+        "source_positives_plus_book": {
+          "cards": 3,
+          "programs": 48,
+          "programs_admitted": 17,
+          "nonzero_spread_rate_binary": 0.666667,
+          "nonzero_spread_rate_binary_ci95": [
+            0.2077,
+            0.9385
+          ],
+          "decisive_pairs": 103
+        },
+        "book_examples_only": {
+          "cards": 3,
+          "programs": 48,
+          "programs_admitted": 21,
+          "nonzero_spread_rate_binary": 1.0,
+          "nonzero_spread_rate_binary_ci95": [
+            0.4385,
+            1.0
+          ],
+          "decisive_pairs": 127
+        }
+      }
+    },
+    "p62b_k16rl_part1.json": {
+      "model": "qwen3-coder:30b",
+      "rollouts": 16,
+      "per_axis_set": {
+        "source_positives_only": {
+          "cards": 2,
+          "programs": 32,
+          "programs_admitted": 5,
+          "nonzero_spread_rate_binary": 0.5,
+          "nonzero_spread_rate_binary_ci95": [
+            0.0945,
+            0.9055
+          ],
+          "decisive_pairs": 55
+        },
+        "source_positives_plus_book": {
+          "cards": 2,
+          "programs": 32,
+          "programs_admitted": 5,
+          "nonzero_spread_rate_binary": 0.5,
+          "nonzero_spread_rate_binary_ci95": [
+            0.0945,
+            0.9055
+          ],
+          "decisive_pairs": 55
+        },
+        "book_examples_only": {
+          "cards": 2,
+          "programs": 32,
+          "programs_admitted": 6,
+          "nonzero_spread_rate_binary": 1.0,
+          "nonzero_spread_rate_binary_ci95": [
+            0.3424,
+            1.0
+          ],
+          "decisive_pairs": 70
+        }
+      }
+    },
+    "p62b_k16rl_part2.json": {
+      "model": "qwen3-coder:30b",
+      "rollouts": 16,
+      "per_axis_set": {
+        "source_positives_only": {
+          "cards": 3,
+          "programs": 48,
+          "programs_admitted": 12,
+          "nonzero_spread_rate_binary": 0.666667,
+          "nonzero_spread_rate_binary_ci95": [
+            0.2077,
+            0.9385
+          ],
+          "decisive_pairs": 118
+        },
+        "source_positives_plus_book": {
+          "cards": 3,
+          "programs": 48,
+          "programs_admitted": 12,
+          "nonzero_spread_rate_binary": 0.666667,
+          "nonzero_spread_rate_binary_ci95": [
+            0.2077,
+            0.9385
+          ],
+          "decisive_pairs": 118
+        },
+        "book_examples_only": {
+          "cards": 3,
+          "programs": 48,
+          "programs_admitted": 13,
+          "nonzero_spread_rate_binary": 1.0,
+          "nonzero_spread_rate_binary_ci95": [
+            0.4385,
+            1.0
+          ],
+          "decisive_pairs": 133
+        }
+      }
+    }
+  }
+}

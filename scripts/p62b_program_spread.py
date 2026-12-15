@@ -254,19 +254,50 @@ def prepare_cards(args, pool: list[dict], live: set[str]) -> list[dict]:
         # Independent of any candidate, which is what makes example-copying fail.
         ex_norm = {VERIFIER.normalize_text(t) for t in tg}
         held: list[str] = []
-        for r in pool:
-            t = r["tgt_ref"]
-            if VERIFIER.normalize_text(t) in ex_norm:
+        # Where positives come from decides whether the axis is circular.
+        #   own-pattern  : corpus pairs the card's OWN target pattern matches. Cheaper and available for
+        #                  every card, but the card is graded against a notion of "correct" that it
+        #                  supplied itself - it cannot fail that axis for reasons that are about the rule.
+        #   source-cue   : corpus pairs whose ENGLISH side exhibits the condition. The professional TARGET
+        #                  is then a witness of a legitimate realisation, chosen without consulting any
+        #                  target-side pattern. Non-circular, and only available to cards that carry an
+        #                  independent source condition (13 of 81), which is the real coverage limit.
+        if getattr(args, "positives_from", "own-pattern") == "source-cue":
+            conds = [con["source_pattern"] for con in (c.get("output_constraints") or [])
+                     if con.get("kind") in ("source_conditional", "pos_conditional")
+                     and con.get("source_pattern") and not con.get("negate")]
+            if not conds:
                 continue
-            if any(n_hits(p, [t], "sentence") > 0 for p in pats):
-                held.append(t)
-            if len(held) >= args.heldout_max:
-                break
+            for r in pool:
+                sn = VERIFIER.normalize_text(r["src"])
+                if any((VERIFIER._pattern_hits(cp, sn, "sentence")[0] or 0) > 0 for cp in conds):
+                    held.append(r["tgt_ref"])
+                if len(held) >= args.heldout_max:
+                    break
+        else:
+            for r in pool:
+                t = r["tgt_ref"]
+                if VERIFIER.normalize_text(t) in ex_norm:
+                    continue
+                if any(n_hits(p, [t], "sentence") > 0 for p in pats):
+                    held.append(t)
+                if len(held) >= args.heldout_max:
+                    break
         minimals: list[str] = []
         for t in held[:24]:
             corrupted, _ = corrupt_all(VERIFIER, t, pats, seed=0, min_instances=1)
             if corrupted and corrupted != t:
                 minimals.append(corrupted)
+        if getattr(args, "positives_from", "own-pattern") == "source-cue":
+            # The source-derived witnesses REPLACE the book-example axis rather than adding to it, and the
+            # held-out axis is disabled because it would score the same evidence twice. What is left is
+            # one non-circular positive axis, the calibrated anti-vacuity band, and the minimal negatives
+            # - three independent things, which is the honest minimum.
+            cards.append({"id": c["id"], "statement": (c.get("statement") or "")[:400],
+                          "targets": held, "sources": src, "heldout": [], "patterns": pats,
+                          "minimals": minimals, "positive_axis": "source-cue",
+                          "has_heldout": True})
+            continue
         cards.append({"id": c["id"], "statement": (c.get("statement") or "")[:400],
                       "targets": tg, "sources": src, "heldout": held, "patterns": pats,
                       "minimals": minimals,
@@ -324,8 +355,14 @@ def score_candidate(pattern: str, c: dict, corpus: list[str], args) -> dict:
     ho_hit = (ho / len(c["heldout"])) if c["heldout"] else None
     too_long = len(pattern) > args.max_pattern_len
     fails = []
-    if ex_hit < args.min_example_hit:
-        fails.append(f"examples {pos}/{len(c['targets'])}")
+    axis = c.get("positive_axis", "book-examples")
+    need = args.min_source_coverage if axis == "source-cue" else args.min_example_hit
+    if ex_hit < need:
+        # In source-cue mode this line counts SOURCE-matched professional witnesses, not book examples -
+        # the positive axis that survived section 36. The label changes so an artifact can never be
+        # mistaken for the old, self-supplied axis.
+        label = "positives" if axis == "source-cue" else "examples"
+        fails.append(f"{label} {pos}/{len(c['targets'])}")
     if ho_hit is not None and ho_hit < args.min_heldout_hit:
         fails.append(f"held-out {ho}/{len(c['heldout'])}")
     if cf > args.max_corpus_fire:
@@ -348,7 +385,7 @@ def score_candidate(pattern: str, c: dict, corpus: list[str], args) -> dict:
             "admitted": admitted, "reward_binary": 1.0 if admitted else 0.0,
             "reward_graded": graded, "why": "; ".join(fails),
             "_axes": {"pos": pos, "cf": round(cf, 6), "ho_hit": ho_hit, "mf": round(mf, 6)},
-            "_examples_failed": f"examples" in " ".join(fails) or any(f.startswith("examples") for f in fails)}
+            "_examples_failed": any(f.startswith(("examples", "positives")) for f in fails)}
 
 
 def main() -> int:
@@ -360,10 +397,16 @@ def main() -> int:
     ap.add_argument("--source-filter", default="techgov_lu_en")
     ap.add_argument("--corpus", type=int, default=2000, help="unrelated professional targets")
     ap.add_argument("--heldout-max", type=int, default=40)
+    ap.add_argument("--positives-from", choices=("own-pattern", "source-cue"), default="own-pattern",
+                    help="source-cue makes the positive axis non-circular but restricts the run to "
+                         "cards carrying an independent source condition (13 of 81)")
     ap.add_argument("--min-heldout", type=int, default=5,
                     help="below this a card has no usable held-out axis and is reported as such")
     ap.add_argument("--min-example-hit", type=float, default=1.0)
     ap.add_argument("--min-heldout-hit", type=float, default=0.5)
+    ap.add_argument("--min-source-coverage", type=float, default=0.5,
+                    help="with --positives-from source-cue a candidate must match this share of the "
+                         "SOURCE-matched professional witnesses; book examples are not consulted at all")
     ap.add_argument("--max-corpus-fire", type=float, default=0.20,
                     help="near-constant ceiling. The first default, 0.05, was WRONG: it rejects the three-axis-certified comparative rule, whose professional-text firing rate is 0.114 - which is what made the k=6 and k=16 closures an artifact of the instrument. 0.20 sits on a measured plateau (0.15/0.20/0.30 agree) above the certified rule at 0.114 and below the vacuous LB_d121073f582e at 0.812; see artifacts/audit/oracle_axis_calibration.json")
     ap.add_argument("--min-corpus-fire", type=float, default=0.002,
@@ -534,7 +577,9 @@ def main() -> int:
                  "parsable_rate": round(sum(1 for r in rows for p in r["programs"] if p["ok"])
                                         / max(1, progs_total), 6),
                  "protocol": {"repair_rounds": args.repair, "heldout_shown_in_prompt": args.show_heldout,
-                              "heldout_axis_is_generalization": args.show_heldout == 0, "axes": ["examples", "heldout", "corpus", "minimal"],
+                              "heldout_axis_is_generalization": args.show_heldout == 0, "axes": (["source-positives", "corpus", "minimal"]
+                              if args.positives_from == "source-cue" else
+                              ["examples", "heldout", "corpus", "minimal"]),
                               "min_example_hit": args.min_example_hit,
                               "min_heldout_hit": args.min_heldout_hit,
                               "max_corpus_fire": args.max_corpus_fire,
