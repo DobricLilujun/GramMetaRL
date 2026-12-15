@@ -1,0 +1,6 @@
+{
+  "retired": {
+    "LB_430c8fe9970a": "pattern 'den|en' fires on 91% of the corpus; the rule is about loanword gender and no surface regex expresses it"
+  },
+  "note": "removed from the machine-checked reward set; prose may still be correct, the constraint simply cannot grade anything"
+}

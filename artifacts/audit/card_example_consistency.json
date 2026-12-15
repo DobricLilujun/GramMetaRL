@@ -1,0 +1,1016 @@
+{
+  "cards": 81,
+  "classes": {
+    "no_inclusion_pattern": 35,
+    "consistent": 41,
+    "junk_pattern": 1,
+    "examples_unreliable": 4,
+    "repair_rejected_by_ceiling": 1,
+    "repaired_proclitic": 1
+  },
+  "cleaning_actions": {
+    "kept_as_is": 64,
+    "split_slash_list": 13,
+    "dropped_counter_example": 2,
+    "stripped_optional_ending": 7,
+    "stripped_book_ellipsis": 2,
+    "stripped_embedded_counter_example": 1,
+    "stripped_gender_marker": 3
+  },
+  "repaired": 1,
+  "retired": {
+    "LB_430c8fe9970a": "pattern 'den|en' fires on 91% of the corpus; the rule is about loanword gender and no surface regex expresses it"
+  },
+  "rows": [
+    {
+      "card": "LB_0001",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_0002",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_0003",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_0004",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_0005",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_0006",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_0008",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_06bee872a4b3",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_094bd032b36c",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_f23b55b3415f",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_a70c1bba0046",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_fb5d91622d69",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_6aaecaa94cb6",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_7eec267b5068",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_af4c109319bd",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "^kanner$",
+        "^biller$"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_430c8fe9970a",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 2
+      },
+      "covered_by_own_patterns_any_of": false,
+      "patterns": [
+        "den|en"
+      ],
+      "class": "junk_pattern",
+      "junk": [
+        "'den|en' matches 87% of unrelated professional sentences"
+      ]
+    },
+    {
+      "card": "LB_c8bc55f974a6",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_be2322834efb",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_d121073f582e",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "^.*en$"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_3ed3f92988a1",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "^.*er$"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_6b1343e99ac4",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "^.*er$"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_ce9b853ce4ee",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_d843e59857e4",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_60a8ad9a179d",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "^fans$",
+        "^fannen$"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_220fd2c27201",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_7bd0259578eb",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_28068bea6d91",
+      "examples_total": 1,
+      "examples_valid": 1,
+      "defect_counts": {
+        "annotation": 1
+      },
+      "cleaning_actions": {
+        "split_slash_list": 1
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "\\b\\w+t\\b"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_c04479eff1f1",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_9789dfb15623",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "\\bméi\\s+[a-zà-ÿ]+\\b",
+        "\\bméi\\s+[a-zà-ÿ]+\\b"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_2e47463db059",
+      "examples_total": 3,
+      "examples_valid": 3,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 3
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "^besser$",
+        "^manner$",
+        "^léiwer$"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_0c9c0e28da81",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {
+        "annotation": 2
+      },
+      "cleaning_actions": {
+        "split_slash_list": 2
+      },
+      "covered_by_own_patterns_any_of": false,
+      "patterns": [
+        "^deen$",
+        "^déin$",
+        "^d\\\\'",
+        "^den$",
+        "^dem$",
+        "^der$"
+      ],
+      "class": "examples_unreliable"
+    },
+    {
+      "card": "LB_34e781490e7b",
+      "examples_total": 4,
+      "examples_valid": 2,
+      "defect_counts": {
+        "negation": 2
+      },
+      "cleaning_actions": {
+        "kept_as_is": 2,
+        "dropped_counter_example": 2
+      },
+      "covered_by_own_patterns_any_of": false,
+      "patterns": [
+        "^dat$",
+        "^d$",
+        "^den$",
+        "^de$",
+        "^déi$",
+        "^dësen$"
+      ],
+      "proclitic_alternatives_added": [
+        "(^|\\s)(de|den|dat|dem|der|d)'[A-Za-zÀ-ÿ]"
+      ],
+      "covered_after_repair": true,
+      "repaired_pattern_corpus_firing": {
+        "(^|\\s)(de|den|dat|dem|der|d)'[A-Za-zÀ-ÿ]": 0.3848
+      },
+      "repair_rejected": "new pattern fires on 38.5% of the corpus, above the calibrated near-constant ceiling 0.2; repair rolled back",
+      "class": "examples_unreliable"
+    },
+    {
+      "card": "LB_ab00cf7fe49b",
+      "examples_total": 4,
+      "examples_valid": 4,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 4
+      },
+      "covered_by_own_patterns_any_of": false,
+      "patterns": [
+        "(^|\\s)den\\s+[a-zà-ÿ]+(\\s|$)",
+        "(^|\\s)de\\s+[a-zà-ÿ]+(\\s|$)",
+        "(^|\\s)d\\s+[a-zà-ÿ]+(\\s|$)"
+      ],
+      "proclitic_alternatives_added": [
+        "^den'\\s*[A-Za-zÀ-ÿ]",
+        "^de'\\s*[A-Za-zÀ-ÿ]",
+        "^d'\\s*[A-Za-zÀ-ÿ]"
+      ],
+      "covered_after_repair": true,
+      "repaired_pattern_corpus_firing": {
+        "^den'\\s*[A-Za-zÀ-ÿ]": 0.0,
+        "^de'\\s*[A-Za-zÀ-ÿ]": 0.0,
+        "^d'\\s*[A-Za-zÀ-ÿ]": 0.1005
+      },
+      "class": "consistent"
+    },
+    {
+      "card": "LB_b8a95b630126",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {
+        "annotation": 2
+      },
+      "cleaning_actions": {
+        "stripped_optional_ending": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "(dee|déi|dësen|dës|dëst)"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_ae5008a66d74",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_363a21684c8f",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_dbe36dff4e9f",
+      "examples_total": 1,
+      "examples_valid": 1,
+      "defect_counts": {
+        "annotation": 1
+      },
+      "cleaning_actions": {
+        "stripped_optional_ending": 1
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "keen"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_e51077fe7961",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {
+        "annotation": 2
+      },
+      "cleaning_actions": {
+        "split_slash_list": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "^ech$",
+        "^mech$",
+        "^mir$",
+        "^du$",
+        "^de$",
+        "^dech$",
+        "^dir$",
+        "^der$"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_27c64c1f7e4b",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {
+        "annotation": 2
+      },
+      "cleaning_actions": {
+        "stripped_book_ellipsis": 2,
+        "split_slash_list": 2
+      },
+      "covered_by_own_patterns_any_of": false,
+      "patterns": [
+        "^dir$",
+        "^der$",
+        "^iech$"
+      ],
+      "class": "examples_unreliable"
+    },
+    {
+      "card": "LB_0a25767e516e",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_eba5f250d9ce",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_5fbe2620aac1",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {
+        "annotation": 2
+      },
+      "cleaning_actions": {
+        "split_slash_list": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "^si$",
+        "^hir$",
+        "^hatt$",
+        "^seng$"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_e201de9bd278",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_946a24dd25d6",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {
+        "annotation": 2
+      },
+      "cleaning_actions": {
+        "stripped_optional_ending": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "\\bmäi(n|en|em|er)?\\b",
+        "\\bmeng(en|er|em)?\\b",
+        "\\bsäin(e|en|em|er)?\\b",
+        "\\bseng(e|en|em|er)?\\b",
+        "\\bhir(e|en|em|er)?\\b",
+        "\\bsen(e|en|em)?\\b",
+        "\\bdäi(n|en|em|er)?\\b",
+        "\\beis(e|en|em|er)?\\b",
+        "\\beis(e|en|em|er)?\\b",
+        "\\bär(e|en|em)?\\b",
+        "\\bhir(e|en|em|er)?\\b",
+        "\\beis(e|en|em|er)?\\b"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_baf7cca40aa2",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {
+        "annotation": 2
+      },
+      "cleaning_actions": {
+        "stripped_embedded_counter_example": 1,
+        "split_slash_list": 1,
+        "stripped_optional_ending": 1,
+        "stripped_gender_marker": 1
+      },
+      "covered_by_own_patterns_any_of": false,
+      "patterns": [
+        "säin"
+      ],
+      "class": "examples_unreliable"
+    },
+    {
+      "card": "LB_44a8fa6bbb3a",
+      "examples_total": 1,
+      "examples_valid": 1,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 1
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "^däint$",
+        "(mäint|däint|säint|hiert|eist|äert)"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_8e8c0ac9bf52",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "(^|\\s)(dem|der)(\\s+[^\\s]+){1,3}\\s+([a-zäéëüîôâöä]+)\\s",
+        "^dem$",
+        "^der$"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_57f18e8973cc",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {
+        "annotation": 1
+      },
+      "cleaning_actions": {
+        "kept_as_is": 1,
+        "stripped_gender_marker": 1
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "^däers$"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_478dad078661",
+      "examples_total": 1,
+      "examples_valid": 1,
+      "defect_counts": {
+        "annotation": 1
+      },
+      "cleaning_actions": {
+        "stripped_gender_marker": 1
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "^där$"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_c6523b2803ed",
+      "examples_total": 1,
+      "examples_valid": 1,
+      "defect_counts": {
+        "annotation": 1
+      },
+      "cleaning_actions": {
+        "split_slash_list": 1
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "där",
+        "der"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_e24e4b54cb59",
+      "examples_total": 1,
+      "examples_valid": 1,
+      "defect_counts": {
+        "annotation": 1
+      },
+      "cleaning_actions": {
+        "split_slash_list": 1
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "däers",
+        "es"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_7541967ff8cf",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "^op\\s",
+        "^an\\s"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_26d36eb1e29b",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "^zu\\s",
+        "^an\\s"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_7ba71aa6e282",
+      "examples_total": 3,
+      "examples_valid": 3,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 3
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "^mam$",
+        "^beim$",
+        "^um$"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_4748b3f93481",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_89efbbfdabf2",
+      "examples_total": 1,
+      "examples_valid": 1,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 1
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "^iwwert$",
+        "(ënner|iwwer|hanner|tësch)ent?\\s+[bcdfghjklmnpqrstvwxyz]"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_15af0fc3dca0",
+      "examples_total": 1,
+      "examples_valid": 1,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 1
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "^iwwer$",
+        "(ënner|iwwer|hanner|tëschen)\\s+[aeiouäéëiïoöuü]"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_374581869ba8",
+      "examples_total": 1,
+      "examples_valid": 1,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 1
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "^.*en$"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_c2fe39013bb2",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_7af453fdf249",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_3432e8148f68",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "^.*(?:[ptkfs])$"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_d43476c38b5b",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_12f8711db9e4",
+      "examples_total": 1,
+      "examples_valid": 1,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 1
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        ".*t$"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_f73c08e1e60c",
+      "examples_total": 1,
+      "examples_valid": 1,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 1
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "\\b(hu[a-z()']*|sin|sinn|ass|as|war|waren|hätt|hieren|wiren)\\",
+        "\\b(hu[a-z()']*|sin|sinn|ass|as|war|waren|hätt|hieren|wiren)\\",
+        "\\b(hu[a-z()']*|sin|sinn|ass|as|war|waren|hätt|hieren|wiren)\\"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_9a1ce174385f",
+      "examples_total": 1,
+      "examples_valid": 1,
+      "defect_counts": {
+        "annotation": 1
+      },
+      "cleaning_actions": {
+        "stripped_optional_ending": 1
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "\\b(hat[a-z()']*|hatten|haten|hueten|hueren|hätt|w[aä]r[a-z()",
+        "\\b(hat[a-z()']*|hatten|haten|hueten|hueren|hätt|w[aä]r[a-z()"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_73a7f3d6dede",
+      "examples_total": 1,
+      "examples_valid": 1,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 1
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "\\bgéif\\w*\\b",
+        "\\bgéif\\w*\\b"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_78659ea08757",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_3c542bb77f7d",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "\\w*éieren\\b"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_f1609124fa06",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_542b90c61528",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_043df73a4d65",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    },
+    {
+      "card": "LB_55471d5dc4b4",
+      "examples_total": 3,
+      "examples_valid": 3,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 3
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "^bonjour$",
+        "^voilà$",
+        "^awar$"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_2ebda66afe75",
+      "examples_total": 3,
+      "examples_valid": 3,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 3
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "\\btatta\\b",
+        "\\bmonni\\b",
+        "\\bfils\\b"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_6939ba4e39e5",
+      "examples_total": 3,
+      "examples_valid": 3,
+      "defect_counts": {
+        "annotation": 1
+      },
+      "cleaning_actions": {
+        "split_slash_list": 1,
+        "kept_as_is": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "\\bauswiel\\b",
+        "\\bwiel\\b",
+        "\\bregierung\\b",
+        "\\bentscheeden\\b"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_MIN01_comp_that",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "\\bdatt\\b",
+        "\\bdass\\b"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_MIN02_cond_if",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "\\bwa\\b",
+        "\\bwann\\b",
+        "\\bfalls\\b"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_MIN03_every_each",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "\\ball(en)?\\b",
+        "\\bjidd"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_MIN04_negation_not",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "\\bnet\\b",
+        "\\bnee\\b",
+        "\\bnimmer\\b",
+        "\\bnie\\b",
+        "\\bniemools\\b",
+        "\\bniumools\\b",
+        "\\bkeen\\b",
+        "\\bkeng\\b",
+        "\\bkee\\b"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_MIN05_than",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "\\bwéi\\b",
+        "\\bewéi\\b"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_MIN06_without",
+      "examples_total": 2,
+      "examples_valid": 2,
+      "defect_counts": {},
+      "cleaning_actions": {
+        "kept_as_is": 2
+      },
+      "covered_by_own_patterns_any_of": true,
+      "patterns": [
+        "\\bouni\\b"
+      ],
+      "class": "consistent"
+    },
+    {
+      "card": "LB_POS_negation_after_finite",
+      "class": "no_inclusion_pattern",
+      "usable_examples": 0,
+      "covered": null
+    }
+  ]
+}

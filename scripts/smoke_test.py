@@ -1165,8 +1165,8 @@ def main() -> int:
     # decides 79 checks today and violates 79 of them. Precision weighting cannot see either failure, so
     # the check is reproducibility: re-derive every positive weight with the current verifier and compare.
     rel = Path(args.reliability_table) if hasattr(args, "reliability_table") else \
-        Path("data/rules/reliability_condv4_v2.json")
-    stale_art = Path("artifacts/audit/reliability_staleness_reliability_condv4_v2.json")
+        Path("data/rules/reliability_condv4_v3.json")
+    stale_art = Path("artifacts/audit/reliability_staleness_reliability_condv4_v3.json")
     if not stale_art.exists():
         warn("G45 reliability table is reproducible by the current verifier",
              f"no {stale_art} - run scripts/reliability_staleness_check.py --reliability {rel}")
@@ -1183,17 +1183,18 @@ def main() -> int:
         now_sha = hashlib.sha256(Path(inspect.getfile(_vm)).read_bytes()).hexdigest()[:16]
         then_sha = st.get("validator_sha256")
         if then_sha != now_sha:
-            gate("G45 reliability table is reproducible by the current verifier", False,
-                 f"artifact predates the verifier: recorded validator_sha256={then_sha}, current "
-                 f"{now_sha} - re-run scripts/reliability_staleness_check.py")
-            n_stale = max(1, n_stale)
-        gate("G45 reliability table is reproducible by the current verifier", n_stale == 0,
-             f"{rel.name}: {len(st.get('rules', {}))} positive weights re-derived on "
-             f"{st.get('rows')} professional references; stale {n_stale} {st.get('stale', [])[:3]}, "
-             f"of which {n_silent} decide nothing today; thin support (<{st.get('min_applicable', 30)} "
-             f"checks) {n_thin}. The legacy table data/rules/reliability_condv4.json measures 11 stale "
-             "weights by the same test - including LB_20ad587cbb47 (0.8857, decides nothing) and "
-             "LB_POS_v1_forbidden (0.9838, violates 79/79 today) - so it is kept for provenance only.")
+            g45_ok, g45_detail = False, (
+                f"artifact predates the verifier: recorded validator_sha256={then_sha}, current "
+                f"{now_sha} - re-run scripts/reliability_staleness_check.py. This is the guard doing "
+                "its job: the verifier changed, so every weight measured before it is a claim about a "
+                "verifier that no longer exists.")
+        else:
+            g45_ok, g45_detail = n_stale == 0, (
+f"{rel.name}: {len(st.get('rules', {}))} positive weights re-derived on "
+                 f"{st.get('rows')} professional references; stale {n_stale} "
+                 f"{st.get('stale', [])[:3]}, of which {n_silent} decide nothing today; thin support "
+                 f"(<{st.get('min_applicable', 30)} checks) {n_thin}.")
+        gate("G45 reliability table is reproducible by the current verifier", g45_ok, g45_detail)
 
     # --- G44: is the rule-PROGRAM objective any less degenerate than the translator objective? ----
     # P6.2 proposed training a policy to WRITE rule predicates, on the theory that a program reward
@@ -1238,8 +1239,8 @@ def main() -> int:
              + (f"spread {c20['nonzero_spread_rate_binary']:.1%} "
                 f"[{c20['nonzero_spread_rate_binary_ci95'][0]:.1%}-"
                 f"{c20['nonzero_spread_rate_binary_ci95'][1]:.1%}], admitted "
-                f"{c20['programs_admitted']}/{c20['progs'] if 'progs' in c20 else c20.get('programs','?')} "
-                f"{sum(v['progs'] for v in c20['per_artifact'].values())} programs, "
+                f"admitting {c20['programs_admitted']}/"
+                f"{sum(v.get('progs', 0) for v in c20['per_artifact'].values())} programs, "
                 f"{c20['decisive_pairs']} decisive pairs across "
                 f"{c20['cards_with_any_admitted']}/{c20['cards']} cards." if c20 else "no calibration.")
              + " Ceiling 0.20 is set between two named rules - certified LB_9789dfb15623 fires 0.114 "

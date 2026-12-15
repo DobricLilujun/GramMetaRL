@@ -1,0 +1,319 @@
+{
+  "source_audit": "artifacts/audit/precision_condv4_folded.json",
+  "relevance_evidence": "artifacts/audit/relevance_audit_condv4.json",
+  "relevance_gate": true,
+  "relevance_zeroed": [
+    "LB_20ad587cbb47",
+    "LB_55952182c95e",
+    "LB_8925c39346bf",
+    "LB_bf1449011785",
+    "LB_e934783fef93"
+  ],
+  "min_weight_support": 30,
+  "support_floor_zeroed": [
+    "LB_363a21684c8f",
+    "LB_55471d5dc4b4"
+  ],
+  "shrinkage": 4.0,
+  "n_rules_measured": 36,
+  "n_rules_weight_gt_0": 14,
+  "total_applicable_checks": 32137,
+  "total_decided_checks": 32137,
+  "rules": {
+    "LB_fb5d91622d69": {
+      "applicable": 0,
+      "satisfied": 0,
+      "violated": 0,
+      "raw_agreement": null,
+      "agreement": 0.5,
+      "weight": 0.0
+    },
+    "LB_d121073f582e": {
+      "applicable": 2041,
+      "satisfied": 2041,
+      "violated": 0,
+      "raw_agreement": 1.0,
+      "agreement": 0.999,
+      "weight": 0.998
+    },
+    "LB_ce9b853ce4ee": {
+      "applicable": 0,
+      "satisfied": 0,
+      "violated": 0,
+      "raw_agreement": null,
+      "agreement": 0.5,
+      "weight": 0.0
+    },
+    "LB_9789dfb15623": {
+      "applicable": 310,
+      "satisfied": 235,
+      "violated": 75,
+      "raw_agreement": 0.7580645161290323,
+      "agreement": 0.7548,
+      "weight": 0.5096
+    },
+    "LB_2e47463db059": {
+      "applicable": 340,
+      "satisfied": 110,
+      "violated": 230,
+      "raw_agreement": 0.3235294117647059,
+      "agreement": 0.3256,
+      "weight": 0.0
+    },
+    "LB_473d56626cdb": {
+      "applicable": 1980,
+      "satisfied": 147,
+      "violated": 1833,
+      "raw_agreement": 0.07424242424242425,
+      "agreement": 0.0751,
+      "weight": 0.0
+    },
+    "LB_9d86392ccf45": {
+      "applicable": 3251,
+      "satisfied": 433,
+      "violated": 2818,
+      "raw_agreement": 0.13318978775761303,
+      "agreement": 0.1336,
+      "weight": 0.0
+    },
+    "LB_37643acfef1c": {
+      "applicable": 1254,
+      "satisfied": 50,
+      "violated": 1204,
+      "raw_agreement": 0.03987240829346093,
+      "agreement": 0.0413,
+      "weight": 0.0
+    },
+    "LB_b6ca111c6511": {
+      "applicable": 2741,
+      "satisfied": 272,
+      "violated": 2469,
+      "raw_agreement": 0.09923385625684057,
+      "agreement": 0.0998,
+      "weight": 0.0
+    },
+    "LB_34e781490e7b": {
+      "applicable": 4812,
+      "satisfied": 1821,
+      "violated": 2991,
+      "raw_agreement": 0.378428927680798,
+      "agreement": 0.3785,
+      "weight": 0.0
+    },
+    "LB_d24d2597cb78": {
+      "applicable": 517,
+      "satisfied": 46,
+      "violated": 471,
+      "raw_agreement": 0.08897485493230174,
+      "agreement": 0.0921,
+      "weight": 0.0
+    },
+    "LB_363a21684c8f": {
+      "applicable": 29,
+      "satisfied": 29,
+      "violated": 0,
+      "raw_agreement": 1.0,
+      "agreement": 0.9394,
+      "weight": 0.0,
+      "weight_before_support_floor": 0.8788,
+      "support_floor": "weight 0: only 29 decided checks (< 30)"
+    },
+    "LB_e51077fe7961": {
+      "applicable": 1910,
+      "satisfied": 1531,
+      "violated": 379,
+      "raw_agreement": 0.8015706806282723,
+      "agreement": 0.8009,
+      "weight": 0.6019
+    },
+    "LB_27c64c1f7e4b": {
+      "applicable": 1993,
+      "satisfied": 1993,
+      "violated": 0,
+      "raw_agreement": 1.0,
+      "agreement": 0.999,
+      "weight": 0.998
+    },
+    "LB_946a24dd25d6": {
+      "applicable": 1973,
+      "satisfied": 1375,
+      "violated": 598,
+      "raw_agreement": 0.696908261530664,
+      "agreement": 0.6965,
+      "weight": 0.393
+    },
+    "LB_7ba71aa6e282": {
+      "applicable": 2240,
+      "satisfied": 602,
+      "violated": 1638,
+      "raw_agreement": 0.26875,
+      "agreement": 0.2692,
+      "weight": 0.0
+    },
+    "LB_89efbbfdabf2": {
+      "applicable": 428,
+      "satisfied": 120,
+      "violated": 308,
+      "raw_agreement": 0.2803738317757009,
+      "agreement": 0.2824,
+      "weight": 0.0
+    },
+    "LB_15af0fc3dca0": {
+      "applicable": 91,
+      "satisfied": 46,
+      "violated": 45,
+      "raw_agreement": 0.5054945054945055,
+      "agreement": 0.5053,
+      "weight": 0.0105
+    },
+    "LB_374581869ba8": {
+      "applicable": 676,
+      "satisfied": 676,
+      "violated": 0,
+      "raw_agreement": 1.0,
+      "agreement": 0.9971,
+      "weight": 0.9941
+    },
+    "LB_f73c08e1e60c": {
+      "applicable": 493,
+      "satisfied": 181,
+      "violated": 312,
+      "raw_agreement": 0.3671399594320487,
+      "agreement": 0.3682,
+      "weight": 0.0
+    },
+    "LB_9a1ce174385f": {
+      "applicable": 62,
+      "satisfied": 20,
+      "violated": 42,
+      "raw_agreement": 0.3225806451612903,
+      "agreement": 0.3333,
+      "weight": 0.0
+    },
+    "LB_73a7f3d6dede": {
+      "applicable": 297,
+      "satisfied": 91,
+      "violated": 206,
+      "raw_agreement": 0.3063973063973064,
+      "agreement": 0.309,
+      "weight": 0.0
+    },
+    "LB_353e50a17df4": {
+      "applicable": 70,
+      "satisfied": 7,
+      "violated": 63,
+      "raw_agreement": 0.1,
+      "agreement": 0.1216,
+      "weight": 0.0
+    },
+    "LB_55471d5dc4b4": {
+      "applicable": 1,
+      "satisfied": 1,
+      "violated": 0,
+      "raw_agreement": 1.0,
+      "agreement": 0.6,
+      "weight": 0.0,
+      "weight_before_support_floor": 0.2,
+      "support_floor": "weight 0: only 1 decided checks (< 30)"
+    },
+    "LB_2ebda66afe75": {
+      "applicable": 33,
+      "satisfied": 20,
+      "violated": 13,
+      "raw_agreement": 0.6060606060606061,
+      "agreement": 0.5946,
+      "weight": 0.1892
+    },
+    "LB_bf1449011785": {
+      "applicable": 5,
+      "satisfied": 0,
+      "violated": 5,
+      "raw_agreement": 0.0,
+      "agreement": 0.2222,
+      "weight": 0.0,
+      "relevance": "inert_obligation"
+    },
+    "LB_MIN01_comp_that": {
+      "applicable": 326,
+      "satisfied": 244,
+      "violated": 82,
+      "raw_agreement": 0.7484662576687117,
+      "agreement": 0.7455,
+      "weight": 0.4909
+    },
+    "LB_MIN02_cond_if": {
+      "applicable": 281,
+      "satisfied": 231,
+      "violated": 50,
+      "raw_agreement": 0.8220640569395018,
+      "agreement": 0.8175,
+      "weight": 0.6351
+    },
+    "LB_MIN03_every_each": {
+      "applicable": 170,
+      "satisfied": 129,
+      "violated": 41,
+      "raw_agreement": 0.7588235294117647,
+      "agreement": 0.7529,
+      "weight": 0.5057
+    },
+    "LB_MIN04_negation_not": {
+      "applicable": 581,
+      "satisfied": 534,
+      "violated": 47,
+      "raw_agreement": 0.919104991394148,
+      "agreement": 0.9162,
+      "weight": 0.8325
+    },
+    "LB_MIN05_than": {
+      "applicable": 172,
+      "satisfied": 131,
+      "violated": 41,
+      "raw_agreement": 0.7616279069767442,
+      "agreement": 0.7557,
+      "weight": 0.5114
+    },
+    "LB_MIN06_without": {
+      "applicable": 94,
+      "satisfied": 65,
+      "violated": 29,
+      "raw_agreement": 0.6914893617021277,
+      "agreement": 0.6837,
+      "weight": 0.3673
+    },
+    "LB_0007": {
+      "applicable": 950,
+      "satisfied": 0,
+      "violated": 950,
+      "raw_agreement": 0.0,
+      "agreement": 0.0021,
+      "weight": 0.0
+    },
+    "LB_0009": {
+      "applicable": 1937,
+      "satisfied": 0,
+      "violated": 1937,
+      "raw_agreement": 0.0,
+      "agreement": 0.001,
+      "weight": 0.0
+    },
+    "LB_7eec267b5068": {
+      "applicable": 0,
+      "satisfied": 0,
+      "violated": 0,
+      "raw_agreement": null,
+      "agreement": 0.5,
+      "weight": 0.0
+    },
+    "LB_POS_v1_forbidden": {
+      "applicable": 79,
+      "satisfied": 0,
+      "violated": 79,
+      "raw_agreement": 0.0,
+      "agreement": 0.0241,
+      "weight": 0.0,
+      "ruler": "professional_translations_via_production_verifier_current",
+      "scan_reason": "measured bad actor: penalises 100.0% of the 79 professional references it decides in this pool"
+    }
+  }
+}

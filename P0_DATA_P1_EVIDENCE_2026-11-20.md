@@ -2758,9 +2758,10 @@ for `without`, `\bméi\s+\w+` for the comparative — right shape, not necessari
 the remaining binding axis (`examples`, which rejects ~94 programs per shard) is a card-quality problem or
 a model problem.
 
-The same measurement also exposes a card-set defect worth recording separately: **19 of 34 cards fail the
-examples axis with their own shipped pattern**, i.e. the card's examples are not matched by the card's own
-constraint. That is independent of any model and bears directly on how much the label set can be trusted.
+The same measurement also appeared to expose a card-set defect: **19 of 34 cards fail the examples axis
+with their own shipped pattern**. *That number is wrong and is corrected in section 36* — it was my
+axis, scored ALL-OF over patterns that are an ANY-OF disjunction; the genuine figure is 6, and of those
+only one is a card defect at all.
 
 ### 35.4 A second instrument bug found on the way, and its own calibration error
 
@@ -2776,3 +2777,98 @@ method. The final guard refuses 0 of 169 card-set patterns (asserted by a test) 
 programs, which are genuinely the catastrophic class or invalid regex. **A guard that rejects real rules is
 a measurement error, not a safety margin** — and in this project I have now made that mistake three times:
 the corpus band, the blow-up guard, and the `usable` gate's silent `0.0` default.
+
+
+
+---
+
+## 36. The card-set "defect" I reported was mostly my axis; the real defect was in normalization (2026-12-15)
+
+In section 35 I recorded a new card-set defect: "19 of 34 cards fail the examples axis using their own
+shipped pattern". That number was wrong, and chasing it down produced a larger finding. The audit is
+`scripts/card_example_consistency.py` → `artifacts/audit/card_example_consistency.json`.
+
+### 36.1 My own three mis-specifications of the examples axis, in one afternoon
+
+1. **ALL-OF instead of ANY-OF.** A card's inclusion patterns are a disjunction — `^kanner$` OR `^biller$` —
+   and each example is legitimately exercised by a different alternative. Requiring a *single* pattern to
+   cover *every* example makes almost every card look broken. Re-scored as any-of, the genuine misses
+   drop from 19 to **6**.
+2. **Discarding examples that merely carry notation.** Grammar books write optional endings as `mäi(n)`,
+   gender as a trailing letter (`hiertF`, `säi(n)N`), paradigm lists as `ech / mech / mir`, and context
+   omissions as `...`. My first detector called all of these "unusable example" and wrote off 13 cards.
+   Stripping the notation instead moved `consistent` from 32 to **42** and eliminated the class.
+3. **Treating a card's contrast set as a positive.** `LB_27c64c1f7e4b` is the polite-address rule
+   (`Dir/Der/Iech`); its second example is the *informal* set `du / de / dech`, which the rule exists to
+   exclude. Demanding that the card's patterns cover it is simply a wrong question.
+
+I stopped there rather than writing a fourth heuristic, because a rule that separates these correctly
+would be fitted to these few cards — the failure mode this project keeps hitting. The conclusion is about
+the **axis, not the cards**: grammar-book examples cannot gate a card. Any axis that reads them must be
+corpus-derived (the held-out axis is), and `examples_unreliable` is now reported as a flag, never as a
+retirement.
+
+### 36.2 What survived: one card removed by measurement, not by name
+
+Exactly one card is retired, on a criterion that never names it: a pattern with **no anchors, no word
+boundaries and no character classes that nevertheless matches more than half of unrelated professional
+sentences**. `LB_430c8fe9970a` carries `den|en` and fires on **91%** of the corpus, while its rule (loan-
+words take masculine gender) is about inflection, which no surface alternation of two substrings can
+express. Reward set 81 → 80 in `data/rules/mbg_cards_condv4_reward_repaired.jsonl`.
+
+The threshold is deliberately loose (0.50), because the mistake of section 35 was rejecting *frequent*
+rules; frequency alone is not the defect, specificity-free frequency is.
+
+### 36.3 My own repair, rejected by my own instrument
+
+Two article cards needed the proclitic realisation (`d'Sara`) added to space-based patterns
+(`(^|\s)de\s+word`). I wrote the repair, then priced every pattern it introduced against the calibrated
+band from section 35:
+
+| card | pattern added | corpus firing | verdict |
+|---|---|---|---|
+| `LB_34e781490e7b` | `(^|\s)(de\|den\|dat\|dem\|der\|d)'[A-Za-zÀ-ÿ]` | **0.385** | **rejected**, rolled back — it names the entire elided-article system, not this rule |
+| `LB_ab00cf7fe49b` | `^de'\s*[A-Za-zÀ-ÿ]`, `^den'\s*…`, `^d'\s*…` | **0.101** | accepted, in band |
+
+The repair is now gated by the same ceiling used everywhere else, and a rejected repair rolls back to a
+pristine copy captured before any mutation. I had written a pattern to satisfy an axis and the anti-junk
+threshold I built caught it — which is the instrument being useful rather than inconvenient.
+
+### 36.4 The actual defect: the corpus has no ASCII apostrophes
+
+Why did my proclitic repairs first appear to fire on **nothing**? `normalize_text` never folded typographic
+quotes, and the licensed CC0 pool uses U+2019 exclusively: **4,420 occurrences of `’`, zero ASCII `'`,
+present in 3,364 of 8,972 professional sentences (37.5%)**. Every constraint written with a literal
+apostrophe — which is how elision is written, and Luxembourgish elides constantly (`d’KI`,
+`d’Méiglechkeet`) — silently matched nothing. I very nearly recorded "the proclitic article is absent from
+this corpus" while the corpus contains the form outright. This is the same species as section 34: a
+measurement made through an instrument whose actual behaviour I had assumed.
+
+The fold is now in `normalize_text` (U+2019/U+2018 → `'`, U+201C/U+201D → `"`). Its effect, measured rather
+than asserted:
+
+| quantity | before fold | after fold |
+|---|---|---|
+| decided checks, full-pool audit (95 cards) | 28,100 | **32,058** (+3,958, +14.1%) |
+| certified `usable` rules | 8 | **8** (same set, no gain, no loss) |
+| published label path: labels / checks / FP (both bars) | 2,555 / 3,907 / 0.22294 | **2,555 / 3,907 / 0.22294** (bit-identical) |
+
+So the fold is real and corpus-wide, and it changes nothing that is currently published: the eight certified
+rules simply do not use literal-apostrophe patterns. I state it that way because the tempting version of
+this finding — "we were blind to 37.5% of the corpus" — is true of the corpus and false of the headline,
+and the difference is the whole point.
+
+Per the standing rule from section 34, changing what the verifier decides invalidates every weight
+measured before it. The staleness guard caught this on its own: G45 failed the pre-fold artifact with
+`recorded validator_sha256=d91a471024583b41, current 367845409f39b178`, which is precisely the behaviour
+it was written to have. Weights rebuilt as `data/rules/reliability_condv4_v3.json` (36 rules, 14 positive,
+**0 stale** on re-derivation).
+
+### 36.5 Two bugs in my own tooling, found by running it
+
+- G45 emitted **twice** in the gate table: the sha-mismatch branch fell through into the normal verdict.
+  A guard that reports itself twice is a guard nobody trusts; now a single emission.
+- A gate crashed the entire table with `KeyError: 'progs'` by assuming an artifact's schema. A gate must
+  never be able to take down the run that is checking it — the field is now read defensively.
+
+Gates after this section: main **PASS=39 FAIL=3 WARN=16**, the three FAILs still G21, G24, G31. 76 tests.

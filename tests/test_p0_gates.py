@@ -1575,6 +1575,78 @@ def test_the_reliability_table_survives_a_remeasurement_by_the_current_verifier(
     assert p["applicable"] == 1973 and p["raw_agreement"] > 0.65
 
 
+def test_normalization_folds_typographic_quotes_so_elision_patterns_can_fire():
+    """The licensed corpus contains no ASCII apostrophes at all, so a literal-' pattern matched nothing.
+
+    The CC0 pool uses U+2019 exclusively (4,420 occurrences, 0 ASCII apostrophes, 3,364 of 8,972
+    professional sentences). Every constraint written with a literal apostrophe - which is how Luxembourgish
+    writes elision, and it elides constantly (d'KI, d'Meiglechkeet) - therefore silently never matched. I
+    very nearly recorded "the proclitic article is absent from this corpus" while the corpus contains the
+    form outright. This test pins the fold so the blindness cannot come back.
+    """
+    from grammetarl.validator import TranslationVerifier
+
+    v = TranslationVerifier(require_applicability=False)
+    folded = v.normalize_text("Zënter 2020 ass d’Nathalie Jacoby zu Miersch.")
+    assert "'" in folded and "’" not in folded, folded
+    assert v._pattern_hits(r"(^|\s)d'[A-Za-zà-ÿ]", folded, "sentence")[0] > 0
+
+    # and the reverse direction: a pattern that expects the typographic mark must not be required
+    plain = v.normalize_text("d\u2019KI ass nëtzlech")
+    assert v._pattern_hits(r"\bd'ki\b", plain, "sentence")[0] > 0
+
+
+def test_a_card_repair_is_rejected_when_its_firing_exceeds_the_calibrated_ceiling():
+    """The repair I wrote to satisfy an axis was rejected by the anti-junk threshold, and had to stay rejected.
+
+    Adding the proclitic article alternative made `LB_34e781490e7b` cover its grammar-book example, and the
+    pattern introduced fires on 38.5% of the professional corpus - it names the whole elided-article system,
+    not that card's rule. The other card's repair fires at 10.1%, inside the band, and is kept. So the same
+    ceiling separates a bad repair from a good one; this asserts both halves, because a threshold that only
+    ever rejects is as useless as one that only ever accepts.
+    """
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    art = json.loads((root / "artifacts/audit/card_example_consistency.json").read_text("utf-8"))
+    rejected = [r for r in art["rows"] if r.get("repair_rejected")]
+    accepted = [r for r in art["rows"]
+                if r.get("repaired_pattern_corpus_firing") and not r.get("repair_rejected")]
+    assert rejected, "the over-broad proclitic repair must still be rejected"
+    assert accepted, "the in-band proclitic repair must still be accepted"
+    for r in rejected:
+        assert max(r["repaired_pattern_corpus_firing"].values()) > 0.20
+    for r in accepted:
+        assert max(r["repaired_pattern_corpus_firing"].values()) <= 0.20
+    # a rejected repair must not leak into the written card set
+    kept = {json.loads(l)["id"]: json.loads(l)
+            for l in (root / "data/rules/mbg_cards_condv4_reward_repaired.jsonl").read_text().splitlines()
+            if l.strip()}
+    src = {json.loads(l)["id"]: json.loads(l)
+           for l in (root / "data/rules/mbg_cards_condv4_reward.jsonl").read_text().splitlines() if l.strip()}
+    for r in rejected:
+        cid = r["card"]
+        if cid in kept:
+            assert kept[cid] == src[cid], f"{cid}: rejected repair leaked into the written set"
+
+
+def test_only_specificity_free_high_firing_patterns_are_retired():
+    """Retirement must come from a card-independent measurement, never from naming a card."""
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    art = json.loads((root / "artifacts/audit/card_example_consistency.json").read_text("utf-8"))
+    retire = art["retired"]
+    assert set(retire) == {"LB_430c8fe9970a"}, retire
+    assert "91%" in retire["LB_430c8fe9970a"] or "9" in retire["LB_430c8fe9970a"]
+    # examples_unreliable is a flag about the axis, and must never remove a card
+    flagged = [r["card"] for r in art["rows"] if r.get("class") == "examples_unreliable"]
+    assert flagged, "the axis problem is still expected to be flagged"
+    assert not (set(flagged) & set(retire)), "flagging the axis must not retire cards"
+
+
 def test_the_corpus_axis_ceiling_holds_both_named_anchors():
     """The oracle's near-constant ceiling must reject the vacuous rule and keep the certified one.
 

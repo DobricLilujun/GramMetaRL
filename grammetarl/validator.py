@@ -79,7 +79,21 @@ class TranslationVerifier:
         period, and case-insensitive rules silently miss. Patterns are matched against this
         normalized form, so write them case-insensitively.
         """
+        # Typographic-quote fold, BEFORE any pattern sees the text. The licensed CC0 corpus uses the
+        # RIGHT SINGLE QUOTATION MARK (U+2019) exclusively - 4,420 occurrences, 0 ASCII apostrophes, and
+        # 3,364 of 8,972 professional sentences contain one. Every constraint written with an ASCII
+        # apostrophe therefore silently never matched, which covers the elision forms that Luxembourgish
+        # uses constantly (d’, l’, n’, wéinst’m). This is a normalization defect, not a linguistic
+        # finding: I nearly recorded "the proclitic form is absent from this corpus" while the corpus
+        # contains `d’KI` and `d’Méiglechkeet` outright.
+        #
+        # NOTE the consequence, stated because it is the lesson of section 34 again: this changes what
+        # the verifier decides, so any reliability weight, quality matrix or certification artifact
+        # produced before this fold is a measurement of a verifier that no longer exists. The staleness
+        # guard (G45) fails on them via validator_sha256 by design; regenerate, do not trust.
         out = unicodedata.normalize("NFKC", text).casefold()
+        out = out.replace("\u2019", "'").replace("\u2018", "'")   # ’ ‘ -> '
+        out = out.replace("\u201c", '"').replace("\u201d", '"')   # “ ” -> "
         out = re.sub(r"\s+", " ", out).strip()
         out = re.sub(r"[.,!?;:\"'’””]+$", "", out)
         return out
