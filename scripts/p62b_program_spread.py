@@ -577,6 +577,8 @@ def main() -> int:
                  "parsable_rate": round(sum(1 for r in rows for p in r["programs"] if p["ok"])
                                         / max(1, progs_total), 6),
                  "protocol": {"repair_rounds": args.repair, "heldout_shown_in_prompt": args.show_heldout,
+                              "positives_from": args.positives_from,
+                              "min_source_coverage": args.min_source_coverage,
                               "heldout_axis_is_generalization": args.show_heldout == 0, "axes": (["source-positives", "corpus", "minimal"]
                               if args.positives_from == "source-cue" else
                               ["examples", "heldout", "corpus", "minimal"]),
