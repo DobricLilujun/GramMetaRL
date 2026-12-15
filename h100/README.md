@@ -1,61 +1,66 @@
-# Running tonight (4×H100)
+# P6.3 supplementary experiment — matched candidates on H100
 
-One command. It is non-interactive, writes only under `$OUT`, and never pushes.
+This is a non-interactive **inference and evaluation** job. No training, no Lean
+certificate claims, no network export, no `rsync`, no `git push`. The language
+package / Lean 4 integration and human adjudication are separate CPU/editor work.
+
+## Files staged on the batch host
+
+- Clone this repo and checkout the exact revision in the handoff.
+- The input archive `h100/inputs/techgov_lu_en_cc0.jsonl.gz` contains only the
+  public Tech-in-GOV CC0 EN→LB split (8,972 accepted pairs), not LuxAlign or any
+  judge labels. Decompress following the commands below.
+- Use the approved existing vLLM/CUDA runtime with `python` (≥3.11, with
+  `pydantic>=2.8`), `vllm`, `curl`, `timeout`, and `git` on `PATH`. Do **not**
+  install the GramMetaRL PDF/training dependencies into that runtime.
+- Stage the model via pull-only HF clone with all LFS weights resolved, or use
+  an approved pre-staged local snapshot. Default model family is
+  `Qwen/Qwen3-Coder-30B-A3B-Instruct`. Pin the HF revision if preparing your own model.
+
+## Batch shell body (submit via the existing 4×H100 batch mechanism)
 
 ```bash
-git clone https://github.com/DobricLilujun/GramMetaRL.git /scratch/grammetarl/repo
+set -euo pipefail
 cd /scratch/grammetarl/repo
-OUT=/scratch/grammetarl/out ./h100/run_tonight.sh --check-only     # no GPU; validates gates
-OUT=/scratch/grammetarl/out ./h100/run_tonight.sh                  # full run, k=16
+# Activate the batch host's approved vLLM environment before this point.
+export PY="$(command -v python)"
+export MODEL=/scratch/grammetarl/models/Qwen3-Coder-30B-A3B-Instruct
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+export PAIRS=/scratch/grammetarl/input/techgov_lu_en_cc0.jsonl
+export OUT="/scratch/grammetarl/runs/p63-paired-$(date -u +%Y%m%dT%H%M%SZ)"
+export SERVERS=4 ROLL=64 CORPUS=4000
+mkdir -p "$(dirname "$PAIRS")"
+gzip -dc h100/inputs/techgov_lu_en_cc0.jsonl.gz > "$PAIRS.tmp"
+printf '%s  %s\n' 5a4e9d99aa318e52415405e0adf5e575f28744e0b5e2a8f7482e2823ea258ba3 "$PAIRS.tmp" | sha256sum -c -
+mv -- "$PAIRS.tmp" "$PAIRS"
+test -d "$MODEL"
+./h100/run_tonight.sh --check-only
+./h100/run_tonight.sh
 ```
 
-## What it runs
+Preflight prints the actual common eligible card IDs (8 for the pinned inputs).
+The default job makes exactly 512 candidate calls, with no adaptive repair or
+shown held-out witnesses. `PORT_BASE` lets an operator reserve an alternative
+loopback port block. `OUT` must be a fresh directory. Set `SERVERS=1 ROLL=4` for
+an inexpensive rehearsal on another host; do not use the H100 interactively.
 
-Two phases over the same policy servers, so a result in one can be checked against the other:
+A uses the historical book-example and own-pattern positive axes. B uses targets
+selected by the English source guard (deduplicated and without book-example
+targets). Both use the **same generated candidate**, same books-only prompt,
+fixed corpus firing band [0.002, 0.20] (both named anchors rechecked on the actual
+corpus slice in preflight), and **shared legacy-pattern perturbations**
+as negatives. B is not an independent linguistic gold standard; A/B also have
+different thresholds, so a change in admission is a *protocol sensitivity*
+measurement, not identification of one causal mechanism or a gain in accuracy.
+Candidate regexes are evaluated at their declared target-side level in both
+arms. Invalid/unsupported model outputs count as non-admissions; infrastructure
+errors block export instead of becoming non-admissions.
 
-| phase | positive axis | eligible cards | what it can and cannot show |
-|---|---|---|---|
-| **A** | the card's own target pattern (self-supplied) | **34** | widest sample, most rollout groups; cannot rule out circularity |
-| **B** | professional targets whose **English** side matches the condition | **11** | non-circular, but few cards → few groups |
+## Receipt
 
-Both use the calibrated near-constant ceiling `--max-corpus-fire 0.20` (see below). Phase B replaces the
-grammar-book example axis entirely — it does not add to it — so `axes` in its artifact reads
-`["source-positives","corpus","minimal"]`.
-
-## Two gates run before any GPU is touched
-
-1. **`h100/check_anchors.py` — refuses to run against an uncalibrated oracle.** The earlier "closed"
-   conclusion was produced with a ceiling of 0.05, which rejects the three-axis-certified comparative rule
-   for firing on 11.4% of professional text (evidence §35). The ceiling is now pinned by two named
-   witnesses: certified `LB_9789dfb15623` must pass (0.114), measured-vacuous `LB_d121073f582e` must fail
-   (0.812), and 0.15/0.20/0.30 must agree. Cost: seconds. Value: the night cannot repeat that mistake.
-2. **Instrument identity.** Prints `validator_sha256` and requires the post-fold weights
-   (`reliability_condv4_v3.json`), because weights measured by an older verifier are claims about a
-   verifier that no longer exists (§34, §36).
-
-## Expected wall time
-
-The probe is HTTP-bound, not GPU-bound. Phase A ≈ 34 cards × 16 rollouts ≈ 544 calls; phase B ≈ 11 × 16
-≈ 176 calls. Across four servers at ~1–2 s/call that is roughly 10–30 minutes plus vLLM model load
-(10–20 min for 30B). Budget ~1 h including load. `vllm serve` startup is the slow part, not the probe.
-
-## Results to export back (email-friendly, line-oriented)
-
-```
-$OUT/p63_metrics.jsonl        one summary line + one per file: spread, CI, admitted, decisive pairs,
-                              prompt fingerprint, ceiling, positives_from
-$OUT/p63_A_pooled.json        full per-card rows (large; send only if the summary needs a follow-up)
-$OUT/p63_B_pooled.json
-$OUT/run.*.log                includes the gate output, so the run record carries its own instrument state
-```
-
-## Interpretation guardrails, before reading the numbers
-
-- **Only 11 of 81 reward cards have any non-circular applicability notion.** That, not spread, is the
-  binding constraint on this line. A good phase-B number on 11 cards is still a 11-card result.
-- Judge with **decisive pairs**, not spread. Below roughly 100 decisive pairs, intervals in this project
-  have repeatedly flipped the same conclusion (§33.6: a 11.8% candidate at 27 pairs became 5.9% at 103).
-- **Admission ≠ semantic correctness.** Admitted programs are often surface-cue matches (`\bouni\b`); the
-  oracle proves coverage and non-vacuity, not that the rule is the rule.
-- If phase A is much better than phase B, the likely cause is self-supplied positives, not a stronger
-  objective.
+A complete run prints `DONE` and produces `p63_paired.jsonl` with summary,
+per-card and per-candidate results, including the paired admission transitions
+and scorer outputs. Return this file through the **authorized email-only result
+channel**. The batch wrapper itself sends nothing off-host. If it fails, do not
+export partial scores as a completed run; use the local run and shard logs to
+identify the failure. The JSONL summary embeds the run config and input hashes.

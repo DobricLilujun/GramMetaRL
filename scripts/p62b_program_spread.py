@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import signal
 import sys
 import time
 import urllib.request
@@ -289,6 +290,8 @@ def prepare_cards(args, pool: list[dict], live: set[str]) -> list[dict]:
             if corrupted and corrupted != t:
                 minimals.append(corrupted)
         if getattr(args, "positives_from", "own-pattern") == "source-cue":
+            if len(held) < args.min_heldout:
+                continue
             # The source-derived witnesses REPLACE the book-example axis rather than adding to it, and the
             # held-out axis is disabled because it would score the same evidence twice. What is left is
             # one non-circular positive axis, the calibrated anti-vacuity band, and the minimal negatives
@@ -317,12 +320,13 @@ def score_candidate(pattern: str, c: dict, corpus: list[str], args) -> dict:
     def sc(texts: list[str], level: str) -> int:
         return safe_hits(pattern, texts, level)
 
-    if args.level_mode == "sentence":
-        pos = sc(c["targets"], "sentence")
-        cf_hits = sc(corpus, "sentence")
+    if args.level_mode in {"sentence", "token"}:
+        level = args.level_mode
+        pos = sc(c["targets"], level)
+        cf_hits = sc(corpus, level)
         cf_base = len(corpus)
-        ho = sc(c["heldout"], "sentence") if c["heldout"] else 0
-        mi = sc(c["minimals"], "sentence") if c["minimals"] else 0
+        ho = sc(c["heldout"], level) if c["heldout"] else 0
+        mi = sc(c["minimals"], level) if c["minimals"] else 0
     else:
         # The corpus axis at token level is the expensive one (a fullmatch per token over the whole
         # pool), so token level is measured on a fixed subsample and each level is normalised by its
@@ -369,7 +373,7 @@ def score_candidate(pattern: str, c: dict, corpus: list[str], args) -> dict:
         fails.append(f"corpus too high {cf:.3f}")
     elif cf < args.min_corpus_fire:
         fails.append(f"corpus too low {cf:.3f} (inert obligation)")
-    if ho_hit is None and args.require_heldout:
+    if ho_hit is None and args.require_heldout and axis != "source-cue":
         fails.append("no held-out positives: admission unverifiable")
     if mf > args.max_minimal_fire:
         fails.append(f"minimal {mf:.3f}")
@@ -388,8 +392,53 @@ def score_candidate(pattern: str, c: dict, corpus: list[str], args) -> dict:
             "_examples_failed": any(f.startswith(("examples", "positives")) for f in fails)}
 
 
+def prepare_paired(args, pool, live):
+    """Use exactly the same negative witnesses and prompt for both arms."""
+    from copy import copy
+
+    source_args = copy(args)
+    source_args.positives_from = "source-cue"
+    source = {c["id"]: c for c in prepare_cards(source_args, pool, live)}
+    cards = []
+    for own in prepare_cards(args, pool, live):
+        cue = source.get(own["id"])
+        if cue is None or not own["has_heldout"] or not own["minimals"]:
+            continue
+        book = {VERIFIER.normalize_text(t) for t in own["targets"]}
+        distinct_targets = {}
+        for t in cue["targets"]:
+            nt = VERIFIER.normalize_text(t)
+            if nt not in book:
+                distinct_targets.setdefault(nt, t)
+        if len(distinct_targets) < args.min_heldout:
+            continue
+        own["source_arm"] = dict(cue, targets=list(distinct_targets.values()),
+                                 minimals=own["minimals"])
+        cards.append(own)
+    return cards
+
+
+def score_paired(pattern, card, corpus, args):
+    """Cap a complete score, including one stuck stdlib re match (Linux CLI only)."""
+    def expired(_sig, _frame):
+        raise TimeoutError("paired candidate score timeout")
+
+    previous = signal.signal(signal.SIGALRM, expired)
+    try:
+        signal.setitimer(signal.ITIMER_REAL, 20)
+        return score_candidate(pattern, card, corpus, args)
+    except TimeoutError:
+        return {"ok": False, "pattern": pattern, "admitted": False,
+                "reward_binary": 0.0, "reward_graded": 0.0, "why": "paired scorer deadline",
+                "_axes": {}, "_examples_failed": False}
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
+
+
 def main() -> int:
     import hashlib  # noqa: F401 - also imported near the fingerprint below; harmless
+    from copy import copy
     ap = argparse.ArgumentParser()
     ap.add_argument("--cards", default="data/rules/mbg_cards_condv4_reward.jsonl")
     ap.add_argument("--relevance", default="artifacts/audit/relevance_audit_condv4.json")
@@ -438,19 +487,49 @@ def main() -> int:
     ap.add_argument("--max-tokens", type=int, default=512)
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--endpoint", default="http://127.0.0.1:11434/v1")
-    ap.add_argument("--model", required=True)
+    ap.add_argument("--model", default="local-policy")
+    ap.add_argument("--paired-positives", action="store_true",
+                    help="reuse each target candidate, same negatives, score source-cue as a second arm")
+    ap.add_argument("--list-eligible", action="store_true")
     ap.add_argument("--card-ids", default="")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
 
     audit = json.loads(Path(args.relevance).read_text("utf-8"))
     live = {r["card"] for r in audit.get("rows", []) if r["verdict"] == "live"}
-    pool = [json.loads(l) for l in Path(args.pairs).read_text("utf-8").splitlines()
-            if l.strip() and json.loads(l).get("source") == args.source_filter]
+    if args.paired_positives and (args.positives_from != "own-pattern" or args.repair or args.show_heldout):
+        ap.error("paired mode requires own-pattern prompt, no repair and no held-out demonstrations")
+    pool = [r for l in Path(args.pairs).read_text("utf-8").splitlines()
+            if l.strip() and (r := json.loads(l)).get("source") == args.source_filter]
+    if args.paired_positives:
+        if args.source_filter != "techgov_lu_en" or len(pool) != 8972 or any(
+            r.get("license") != "CC0-1.0" or not r.get("src") or not r.get("tgt_ref") for r in pool
+        ) or len({r.get("id") for r in pool if r.get("id")}) != len(pool):
+            ap.error("paired mode needs all 8,972 unique licensed techgov_lu_en pairs (CC0-1.0)")
     corpus = [r["tgt_ref"] for r in pool][:args.corpus]
+    cards = (prepare_paired if args.paired_positives else prepare_cards)(args, pool, live)
+    if args.list_eligible:
+        if args.paired_positives:
+            anchors = {c["id"]: c for line in Path(args.cards).read_text("utf-8").splitlines()
+                       if line.strip() and (c := json.loads(line))["id"] in
+                       {"LB_9789dfb15623", "LB_d121073f582e"}}
+            for cid, expected_in_band in (("LB_9789dfb15623", True), ("LB_d121073f582e", False)):
+                con, = anchors[cid]["output_constraints"]
+                level = "token" if con["level"] == "token" else "sentence"
+                hits = safe_hits(con["value"], corpus, level)
+                rate = hits / len(corpus) if corpus else -1
+                ok = (args.min_corpus_fire <= rate <= args.max_corpus_fire if expected_in_band
+                      else rate > args.max_corpus_fire)
+                if hits < 0 or not ok:
+                    ap.error(f"current corpus firing-band anchor {cid} failed: {rate:.4f}")
+                print(f"corpus-band anchor {cid}: {rate:.4f} ({level}, n={len(corpus)})", file=sys.stderr)
+        if not cards:
+            ap.error("no eligible cards")
+        print(",".join(c["id"] for c in cards))
+        return 0
+    if args.paired_positives and not cards:
+        ap.error("no eligible cards in requested shard")
     print(f"pool={args.source_filter} corpus={len(corpus)} live_cards_in_audit={len(live)}")
-
-    cards = prepare_cards(args, pool, live)
 
     print(f"eligible (live pattern + >=2 examples)={len(cards)}  "
           f"with >= {args.min_heldout} held-out positives="
@@ -481,14 +560,26 @@ def main() -> int:
                 p = parse(raw)
                 if p is None:
                     err = "no parsable JSON object"
-            except Exception as e:  # noqa: BLE001 - a failed rollout is a measurement, not a crash
+                elif args.paired_positives and (p["side"] != "target" or p["level"] not in ("token", "sentence")):
+                    p, err = None, "unsupported side or level"
+            except Exception as e:  # noqa: BLE001
+                if args.paired_positives:
+                    raise RuntimeError(f"request failed for {c['id']} rollout {_k + 1}") from e
                 p, err = None, f"transport/parse error {type(e).__name__}: {e}"
             if p is None:
                 progs.append({"ok": False, "reward_binary": 0.0, "reward_graded": 0.0,
                               "why": err, "raw": raw[:300], "model_calls": calls,
                               "first_pass_example_hit": None, "first_pass_admitted": False})
                 continue
-            res = score_candidate(p["pattern"], c, corpus, args)
+            if args.paired_positives:
+                scorer_args = copy(args)
+                scorer_args.level_mode = p["level"]
+                res = score_paired(p["pattern"], c, corpus, scorer_args)
+                alt = score_paired(p["pattern"], c["source_arm"], corpus, scorer_args)
+                res["source_score"] = {key: alt.get(key) for key in (
+                    "ok", "admitted", "example_hit", "why", "corpus_fire_rate", "minimal_fire_rate")}
+            else:
+                res = score_candidate(p["pattern"], c, corpus, args)
             res["level"] = p["level"]
             res["side"] = p["side"]
             first = {"example_hit": res.get("example_hit"), "admitted": res.get("admitted", False),
@@ -541,6 +632,8 @@ def main() -> int:
                      "spread_binary": len(set(vb)) > 1, "spread_graded": len(set(vg)) > 1,
                      "pairs_total": len(vb) * (len(vb) - 1) // 2,
                      "decisive_pairs": adm * (len(vb) - adm)})
+        if args.paired_positives:
+            rows[-1]["source_positives_n"] = len(c["source_arm"]["targets"])
         print(f"[{i:2d}/{len(cards)}] {c['id']:22s} held-out {len(c['heldout']):3d} "
               f"admitted {adm}/{len(vb)} "
               f"{[p.get('pattern', '<unparsable>')[:22] for p in progs]}")
@@ -576,7 +669,9 @@ def main() -> int:
                                              if pg.get("repairs")),
                  "parsable_rate": round(sum(1 for r in rows for p in r["programs"] if p["ok"])
                                         / max(1, progs_total), 6),
-                 "protocol": {"repair_rounds": args.repair, "heldout_shown_in_prompt": args.show_heldout,
+                 "protocol": {"paired_positives": args.paired_positives,
+                              "shared_negatives": "own-pattern perturbations" if args.paired_positives else None,
+                              "repair_rounds": args.repair, "heldout_shown_in_prompt": args.show_heldout,
                               "positives_from": args.positives_from,
                               "min_source_coverage": args.min_source_coverage,
                               "heldout_axis_is_generalization": args.show_heldout == 0, "axes": (["source-positives", "corpus", "minimal"]
@@ -590,7 +685,7 @@ def main() -> int:
                               "max_minimal_fire": args.max_minimal_fire,
                               "max_pattern_len": args.max_pattern_len,
                               "corpus": len(corpus), "corpus_token_subsample": args.corpus_token_subsample,
-                              "level_scored_at": args.level_mode,
+                              "level_scored_at": "candidate-declared" if args.paired_positives else args.level_mode,
                               "cards_in": args.cards, "relevance": args.relevance,
                               "pairs": args.pairs, "source_filter": args.source_filter},
                  "elapsed_s": round(time.time() - t0, 1), "rows": rows}
