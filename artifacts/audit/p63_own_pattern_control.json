@@ -1,0 +1,1399 @@
+{
+  "measurement": "the card's own production pattern scored by the same four axes",
+  "cards": 34,
+  "admitted": 1,
+  "binding_axis_by_card": {
+    "examples": 19,
+    "corpus": 12,
+    "held-out": 2,
+    "admitted": 1
+  },
+  "note": "held-out positives are defined as corpus pairs this pattern matches, so the held-out axis is satisfiable by construction; anything that binds is the corpus band or the minimal negatives",
+  "rows": [
+    {
+      "card": "LB_af4c109319bd",
+      "patterns": [
+        {
+          "pattern": "^kanner$",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0175,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^biller$",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0025,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; no held-out positives: admission unverifiable"
+        }
+      ],
+      "best": {
+        "pattern": "^kanner$",
+        "admitted": false,
+        "example_hit": 0.5,
+        "heldout_hit": null,
+        "corpus_fire_rate": 0.0175,
+        "minimal_fire_rate": 0.0,
+        "why": "examples 1/2; no held-out positives: admission unverifiable"
+      }
+    },
+    {
+      "card": "LB_430c8fe9970a",
+      "patterns": [
+        {
+          "pattern": "den|en",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 1.0,
+          "corpus_fire_rate": 0.9125,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; corpus too high 0.912"
+        }
+      ],
+      "best": {
+        "pattern": "den|en",
+        "admitted": false,
+        "example_hit": 0.0,
+        "heldout_hit": 1.0,
+        "corpus_fire_rate": 0.9125,
+        "minimal_fire_rate": 0.0,
+        "why": "examples 0/2; corpus too high 0.912"
+      }
+    },
+    {
+      "card": "LB_d121073f582e",
+      "patterns": [
+        {
+          "pattern": "^.*en$",
+          "admitted": false,
+          "example_hit": 1.0,
+          "heldout_hit": 1.0,
+          "corpus_fire_rate": 0.301667,
+          "minimal_fire_rate": 0.0,
+          "why": "corpus too high 0.302"
+        }
+      ],
+      "best": {
+        "pattern": "^.*en$",
+        "admitted": false,
+        "example_hit": 1.0,
+        "heldout_hit": 1.0,
+        "corpus_fire_rate": 0.301667,
+        "minimal_fire_rate": 0.0,
+        "why": "corpus too high 0.302"
+      }
+    },
+    {
+      "card": "LB_3ed3f92988a1",
+      "patterns": [
+        {
+          "pattern": "^.*er$",
+          "admitted": false,
+          "example_hit": 1.0,
+          "heldout_hit": 1.0,
+          "corpus_fire_rate": 0.73,
+          "minimal_fire_rate": 0.0,
+          "why": "corpus too high 0.730"
+        }
+      ],
+      "best": {
+        "pattern": "^.*er$",
+        "admitted": false,
+        "example_hit": 1.0,
+        "heldout_hit": 1.0,
+        "corpus_fire_rate": 0.73,
+        "minimal_fire_rate": 0.0,
+        "why": "corpus too high 0.730"
+      }
+    },
+    {
+      "card": "LB_6b1343e99ac4",
+      "patterns": [
+        {
+          "pattern": "^.*er$",
+          "admitted": false,
+          "example_hit": 1.0,
+          "heldout_hit": 1.0,
+          "corpus_fire_rate": 0.73,
+          "minimal_fire_rate": 0.0,
+          "why": "corpus too high 0.730"
+        }
+      ],
+      "best": {
+        "pattern": "^.*er$",
+        "admitted": false,
+        "example_hit": 1.0,
+        "heldout_hit": 1.0,
+        "corpus_fire_rate": 0.73,
+        "minimal_fire_rate": 0.0,
+        "why": "corpus too high 0.730"
+      }
+    },
+    {
+      "card": "LB_60a8ad9a179d",
+      "patterns": [
+        {
+          "pattern": "^fans$",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; corpus too low 0.000 (inert obligation); no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^fannen$",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0075,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; no held-out positives: admission unverifiable"
+        }
+      ],
+      "best": {
+        "pattern": "^fans$",
+        "admitted": false,
+        "example_hit": 0.5,
+        "heldout_hit": null,
+        "corpus_fire_rate": 0.0,
+        "minimal_fire_rate": 0.0,
+        "why": "examples 1/2; corpus too low 0.000 (inert obligation); no held-out positives: admission unverifiable"
+      }
+    },
+    {
+      "card": "LB_9789dfb15623",
+      "patterns": [
+        {
+          "pattern": "\\bméi\\s+[a-zà-ÿ]+\\b",
+          "admitted": false,
+          "example_hit": 1.0,
+          "heldout_hit": 1.0,
+          "corpus_fire_rate": 0.114167,
+          "minimal_fire_rate": 0.0,
+          "why": "corpus too high 0.114"
+        },
+        {
+          "pattern": "\\bméi\\s+[a-zà-ÿ]+\\b",
+          "admitted": false,
+          "example_hit": 1.0,
+          "heldout_hit": 1.0,
+          "corpus_fire_rate": 0.114167,
+          "minimal_fire_rate": 0.0,
+          "why": "corpus too high 0.114"
+        }
+      ],
+      "best": {
+        "pattern": "\\bméi\\s+[a-zà-ÿ]+\\b",
+        "admitted": false,
+        "example_hit": 1.0,
+        "heldout_hit": 1.0,
+        "corpus_fire_rate": 0.114167,
+        "minimal_fire_rate": 0.0,
+        "why": "corpus too high 0.114"
+      }
+    },
+    {
+      "card": "LB_2e47463db059",
+      "patterns": [
+        {
+          "pattern": "^besser$",
+          "admitted": false,
+          "example_hit": 0.333333,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.005,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/3; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^manner$",
+          "admitted": false,
+          "example_hit": 0.333333,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.01,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/3; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^léiwer$",
+          "admitted": false,
+          "example_hit": 0.333333,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/3; corpus too low 0.000 (inert obligation); no held-out positives: admission unverifiable"
+        }
+      ],
+      "best": {
+        "pattern": "^besser$",
+        "admitted": false,
+        "example_hit": 0.333333,
+        "heldout_hit": null,
+        "corpus_fire_rate": 0.005,
+        "minimal_fire_rate": 0.0,
+        "why": "examples 1/3; no held-out positives: admission unverifiable"
+      }
+    },
+    {
+      "card": "LB_0c9c0e28da81",
+      "patterns": [
+        {
+          "pattern": "^deen$",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.035,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^déin$",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; corpus too low 0.000 (inert obligation); no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^d\\\\'",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; corpus too low 0.000 (inert obligation); no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^den$",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.235,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; corpus too high 0.235; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^dem$",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.035,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^der$",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.285,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; corpus too high 0.285; no held-out positives: admission unverifiable"
+        }
+      ],
+      "best": {
+        "pattern": "^deen$",
+        "admitted": false,
+        "example_hit": 0.5,
+        "heldout_hit": null,
+        "corpus_fire_rate": 0.035,
+        "minimal_fire_rate": 0.0,
+        "why": "examples 1/2; no held-out positives: admission unverifiable"
+      }
+    },
+    {
+      "card": "LB_34e781490e7b",
+      "patterns": [
+        {
+          "pattern": "^dat$",
+          "admitted": false,
+          "example_hit": 0.25,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.1275,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/4; corpus too high 0.128; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^d$",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0025,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/4; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^den$",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.235,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/4; corpus too high 0.235; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^de$",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.3175,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/4; corpus too high 0.318; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^déi$",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.275,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/4; corpus too high 0.275; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^dësen$",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/4; corpus too low 0.000 (inert obligation); no held-out positives: admission unverifiable"
+        }
+      ],
+      "best": {
+        "pattern": "^dat$",
+        "admitted": false,
+        "example_hit": 0.25,
+        "heldout_hit": null,
+        "corpus_fire_rate": 0.1275,
+        "minimal_fire_rate": 0.0,
+        "why": "examples 1/4; corpus too high 0.128; no held-out positives: admission unverifiable"
+      }
+    },
+    {
+      "card": "LB_ab00cf7fe49b",
+      "patterns": [
+        {
+          "pattern": "(^|\\s)den\\s+[a-zà-ÿ]+(\\s|$)",
+          "admitted": false,
+          "example_hit": 0.25,
+          "heldout_hit": 0.525,
+          "corpus_fire_rate": 0.1475,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/4; corpus too high 0.147"
+        },
+        {
+          "pattern": "(^|\\s)de\\s+[a-zà-ÿ]+(\\s|$)",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": 0.65,
+          "corpus_fire_rate": 0.241667,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 2/4; corpus too high 0.242"
+        },
+        {
+          "pattern": "(^|\\s)d\\s+[a-zà-ÿ]+(\\s|$)",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.0,
+          "corpus_fire_rate": 0.0,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/4; held-out 0/40; corpus too low 0.000 (inert obligation)"
+        }
+      ],
+      "best": {
+        "pattern": "(^|\\s)de\\s+[a-zà-ÿ]+(\\s|$)",
+        "admitted": false,
+        "example_hit": 0.5,
+        "heldout_hit": 0.65,
+        "corpus_fire_rate": 0.241667,
+        "minimal_fire_rate": 0.0,
+        "why": "examples 2/4; corpus too high 0.242"
+      }
+    },
+    {
+      "card": "LB_b8a95b630126",
+      "patterns": [
+        {
+          "pattern": "(dee|déi|dësen|dës|dëst)",
+          "admitted": false,
+          "example_hit": 1.0,
+          "heldout_hit": 1.0,
+          "corpus_fire_rate": 0.511667,
+          "minimal_fire_rate": 0.0,
+          "why": "corpus too high 0.512"
+        }
+      ],
+      "best": {
+        "pattern": "(dee|déi|dësen|dës|dëst)",
+        "admitted": false,
+        "example_hit": 1.0,
+        "heldout_hit": 1.0,
+        "corpus_fire_rate": 0.511667,
+        "minimal_fire_rate": 0.0,
+        "why": "corpus too high 0.512"
+      }
+    },
+    {
+      "card": "LB_363a21684c8f",
+      "patterns": [
+        {
+          "pattern": "^\\s*\\*?\\s*(een|ee\\(n\\)|e\\(n\\))\\b",
+          "admitted": false,
+          "example_hit": 0.666667,
+          "heldout_hit": 1.0,
+          "corpus_fire_rate": 0.0525,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 2/3; corpus too high 0.052"
+        },
+        {
+          "pattern": "^\\s*\\*?\\s*(een|ee\\(n\\)|e\\(n\\))\\b",
+          "admitted": false,
+          "example_hit": 0.666667,
+          "heldout_hit": 1.0,
+          "corpus_fire_rate": 0.0525,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 2/3; corpus too high 0.052"
+        }
+      ],
+      "best": {
+        "pattern": "^\\s*\\*?\\s*(een|ee\\(n\\)|e\\(n\\))\\b",
+        "admitted": false,
+        "example_hit": 0.666667,
+        "heldout_hit": 1.0,
+        "corpus_fire_rate": 0.0525,
+        "minimal_fire_rate": 0.0,
+        "why": "examples 2/3; corpus too high 0.052"
+      }
+    },
+    {
+      "card": "LB_e51077fe7961",
+      "patterns": [
+        {
+          "pattern": "^ech$",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0125,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^mech$",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0075,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^mir$",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0325,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^du$",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0075,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^de$",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.3175,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; corpus too high 0.318; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^dech$",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0025,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^dir$",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0025,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^der$",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.285,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; corpus too high 0.285; no held-out positives: admission unverifiable"
+        }
+      ],
+      "best": {
+        "pattern": "^ech$",
+        "admitted": false,
+        "example_hit": 0.5,
+        "heldout_hit": null,
+        "corpus_fire_rate": 0.0125,
+        "minimal_fire_rate": 0.0,
+        "why": "examples 1/2; no held-out positives: admission unverifiable"
+      }
+    },
+    {
+      "card": "LB_27c64c1f7e4b",
+      "patterns": [
+        {
+          "pattern": "^dir$",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0025,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^der$",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.285,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; corpus too high 0.285; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^iech$",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; corpus too low 0.000 (inert obligation); no held-out positives: admission unverifiable"
+        }
+      ],
+      "best": {
+        "pattern": "^dir$",
+        "admitted": false,
+        "example_hit": 0.5,
+        "heldout_hit": null,
+        "corpus_fire_rate": 0.0025,
+        "minimal_fire_rate": 0.0,
+        "why": "examples 1/2; no held-out positives: admission unverifiable"
+      }
+    },
+    {
+      "card": "LB_5fbe2620aac1",
+      "patterns": [
+        {
+          "pattern": "^si$",
+          "admitted": false,
+          "example_hit": 1.0,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0775,
+          "minimal_fire_rate": 0.0,
+          "why": "corpus too high 0.077; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^hir$",
+          "admitted": false,
+          "example_hit": 1.0,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.045,
+          "minimal_fire_rate": 0.0,
+          "why": "no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^hatt$",
+          "admitted": false,
+          "example_hit": 1.0,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0,
+          "minimal_fire_rate": 0.0,
+          "why": "corpus too low 0.000 (inert obligation); no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^seng$",
+          "admitted": false,
+          "example_hit": 1.0,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0175,
+          "minimal_fire_rate": 0.0,
+          "why": "no held-out positives: admission unverifiable"
+        }
+      ],
+      "best": {
+        "pattern": "^si$",
+        "admitted": false,
+        "example_hit": 1.0,
+        "heldout_hit": null,
+        "corpus_fire_rate": 0.0775,
+        "minimal_fire_rate": 0.0,
+        "why": "corpus too high 0.077; no held-out positives: admission unverifiable"
+      }
+    },
+    {
+      "card": "LB_946a24dd25d6",
+      "patterns": [
+        {
+          "pattern": "\\bmäi(n|en|em|er)?\\b",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": 0.0,
+          "corpus_fire_rate": 0.001667,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; held-out 0/40; corpus too low 0.002 (inert obligation)"
+        },
+        {
+          "pattern": "\\bmeng(en|er|em)?\\b",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.0,
+          "corpus_fire_rate": 0.02,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; held-out 0/40"
+        },
+        {
+          "pattern": "\\bsäin(e|en|em|er)?\\b",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.075,
+          "corpus_fire_rate": 0.005833,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; held-out 3/40"
+        },
+        {
+          "pattern": "\\bseng(e|en|em|er)?\\b",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.3,
+          "corpus_fire_rate": 0.045833,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; held-out 12/40"
+        },
+        {
+          "pattern": "\\bhir(e|en|em|er)?\\b",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.375,
+          "corpus_fire_rate": 0.0575,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; held-out 15/40; corpus too high 0.058"
+        },
+        {
+          "pattern": "\\bsen(e|en|em)?\\b",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.0,
+          "corpus_fire_rate": 0.0,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; held-out 0/40; corpus too low 0.000 (inert obligation)"
+        },
+        {
+          "pattern": "\\bdäi(n|en|em|er)?\\b",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": 0.0,
+          "corpus_fire_rate": 0.0,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; held-out 0/40; corpus too low 0.000 (inert obligation)"
+        },
+        {
+          "pattern": "\\beis(e|en|em|er)?\\b",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.3,
+          "corpus_fire_rate": 0.045833,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; held-out 12/40"
+        },
+        {
+          "pattern": "\\beis(e|en|em|er)?\\b",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.3,
+          "corpus_fire_rate": 0.045833,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; held-out 12/40"
+        },
+        {
+          "pattern": "\\bär(e|en|em)?\\b",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.05,
+          "corpus_fire_rate": 0.005,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; held-out 2/40"
+        },
+        {
+          "pattern": "\\bhir(e|en|em|er)?\\b",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.375,
+          "corpus_fire_rate": 0.0575,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; held-out 15/40; corpus too high 0.058"
+        },
+        {
+          "pattern": "\\beis(e|en|em|er)?\\b",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.3,
+          "corpus_fire_rate": 0.045833,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; held-out 12/40"
+        }
+      ],
+      "best": {
+        "pattern": "\\bmäi(n|en|em|er)?\\b",
+        "admitted": false,
+        "example_hit": 0.5,
+        "heldout_hit": 0.0,
+        "corpus_fire_rate": 0.001667,
+        "minimal_fire_rate": 0.0,
+        "why": "examples 1/2; held-out 0/40; corpus too low 0.002 (inert obligation)"
+      }
+    },
+    {
+      "card": "LB_baf7cca40aa2",
+      "patterns": [
+        {
+          "pattern": "säin",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 1.0,
+          "corpus_fire_rate": 0.005833,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2"
+        }
+      ],
+      "best": {
+        "pattern": "säin",
+        "admitted": false,
+        "example_hit": 0.0,
+        "heldout_hit": 1.0,
+        "corpus_fire_rate": 0.005833,
+        "minimal_fire_rate": 0.0,
+        "why": "examples 0/2"
+      }
+    },
+    {
+      "card": "LB_8e8c0ac9bf52",
+      "patterns": [
+        {
+          "pattern": "(^|\\s)(dem|der)(\\s+[^\\s]+){1,3}\\s+([a-zäéëüîôâöä]+)\\s",
+          "admitted": false,
+          "example_hit": 1.0,
+          "heldout_hit": 1.0,
+          "corpus_fire_rate": 0.265833,
+          "minimal_fire_rate": 0.0,
+          "why": "corpus too high 0.266"
+        },
+        {
+          "pattern": "^dem$",
+          "admitted": false,
+          "example_hit": 1.0,
+          "heldout_hit": 0.15,
+          "corpus_fire_rate": 0.035,
+          "minimal_fire_rate": 0.0,
+          "why": "held-out 6/40"
+        },
+        {
+          "pattern": "^der$",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.875,
+          "corpus_fire_rate": 0.285,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; corpus too high 0.285"
+        }
+      ],
+      "best": {
+        "pattern": "(^|\\s)(dem|der)(\\s+[^\\s]+){1,3}\\s+([a-zäéëüîôâöä]+)\\s",
+        "admitted": false,
+        "example_hit": 1.0,
+        "heldout_hit": 1.0,
+        "corpus_fire_rate": 0.265833,
+        "minimal_fire_rate": 0.0,
+        "why": "corpus too high 0.266"
+      }
+    },
+    {
+      "card": "LB_57f18e8973cc",
+      "patterns": [
+        {
+          "pattern": "^däers$",
+          "admitted": false,
+          "example_hit": 1.0,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0,
+          "minimal_fire_rate": 0.0,
+          "why": "corpus too low 0.000 (inert obligation); no held-out positives: admission unverifiable"
+        }
+      ],
+      "best": {
+        "pattern": "^däers$",
+        "admitted": false,
+        "example_hit": 1.0,
+        "heldout_hit": null,
+        "corpus_fire_rate": 0.0,
+        "minimal_fire_rate": 0.0,
+        "why": "corpus too low 0.000 (inert obligation); no held-out positives: admission unverifiable"
+      }
+    },
+    {
+      "card": "LB_7541967ff8cf",
+      "patterns": [
+        {
+          "pattern": "^op\\s",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": 0.15,
+          "corpus_fire_rate": 0.005833,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; held-out 6/40"
+        },
+        {
+          "pattern": "^an\\s",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": 0.85,
+          "corpus_fire_rate": 0.0525,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; corpus too high 0.052"
+        }
+      ],
+      "best": {
+        "pattern": "^op\\s",
+        "admitted": false,
+        "example_hit": 0.5,
+        "heldout_hit": 0.15,
+        "corpus_fire_rate": 0.005833,
+        "minimal_fire_rate": 0.0,
+        "why": "examples 1/2; held-out 6/40"
+      }
+    },
+    {
+      "card": "LB_26d36eb1e29b",
+      "patterns": [
+        {
+          "pattern": "^zu\\s",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": 0.075,
+          "corpus_fire_rate": 0.003333,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; held-out 3/40"
+        },
+        {
+          "pattern": "^an\\s",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": 0.925,
+          "corpus_fire_rate": 0.0525,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; corpus too high 0.052"
+        }
+      ],
+      "best": {
+        "pattern": "^zu\\s",
+        "admitted": false,
+        "example_hit": 0.5,
+        "heldout_hit": 0.075,
+        "corpus_fire_rate": 0.003333,
+        "minimal_fire_rate": 0.0,
+        "why": "examples 1/2; held-out 3/40"
+      }
+    },
+    {
+      "card": "LB_7ba71aa6e282",
+      "patterns": [
+        {
+          "pattern": "^mam$",
+          "admitted": false,
+          "example_hit": 0.333333,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0275,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/3; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^beim$",
+          "admitted": false,
+          "example_hit": 0.333333,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.015,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/3; no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^um$",
+          "admitted": false,
+          "example_hit": 0.333333,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.045,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/3; no held-out positives: admission unverifiable"
+        }
+      ],
+      "best": {
+        "pattern": "^mam$",
+        "admitted": false,
+        "example_hit": 0.333333,
+        "heldout_hit": null,
+        "corpus_fire_rate": 0.0275,
+        "minimal_fire_rate": 0.0,
+        "why": "examples 1/3; no held-out positives: admission unverifiable"
+      }
+    },
+    {
+      "card": "LB_3432e8148f68",
+      "patterns": [
+        {
+          "pattern": "^.*(?:[ptkfs])$",
+          "admitted": false,
+          "example_hit": 1.0,
+          "heldout_hit": 1.0,
+          "corpus_fire_rate": 0.9725,
+          "minimal_fire_rate": 0.0,
+          "why": "corpus too high 0.973"
+        }
+      ],
+      "best": {
+        "pattern": "^.*(?:[ptkfs])$",
+        "admitted": false,
+        "example_hit": 1.0,
+        "heldout_hit": 1.0,
+        "corpus_fire_rate": 0.9725,
+        "minimal_fire_rate": 0.0,
+        "why": "corpus too high 0.973"
+      }
+    },
+    {
+      "card": "LB_3c542bb77f7d",
+      "patterns": [
+        {
+          "pattern": "\\w*éieren\\b",
+          "admitted": false,
+          "example_hit": 1.0,
+          "heldout_hit": 1.0,
+          "corpus_fire_rate": 0.1025,
+          "minimal_fire_rate": 0.0,
+          "why": "corpus too high 0.102"
+        }
+      ],
+      "best": {
+        "pattern": "\\w*éieren\\b",
+        "admitted": false,
+        "example_hit": 1.0,
+        "heldout_hit": 1.0,
+        "corpus_fire_rate": 0.1025,
+        "minimal_fire_rate": 0.0,
+        "why": "corpus too high 0.102"
+      }
+    },
+    {
+      "card": "LB_55471d5dc4b4",
+      "patterns": [
+        {
+          "pattern": "^bonjour$",
+          "admitted": false,
+          "example_hit": 0.333333,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/3; corpus too low 0.000 (inert obligation); no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^voilà$",
+          "admitted": false,
+          "example_hit": 0.333333,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/3; corpus too low 0.000 (inert obligation); no held-out positives: admission unverifiable"
+        },
+        {
+          "pattern": "^awar$",
+          "admitted": false,
+          "example_hit": 0.333333,
+          "heldout_hit": null,
+          "corpus_fire_rate": 0.0,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/3; corpus too low 0.000 (inert obligation); no held-out positives: admission unverifiable"
+        }
+      ],
+      "best": {
+        "pattern": "^bonjour$",
+        "admitted": false,
+        "example_hit": 0.333333,
+        "heldout_hit": null,
+        "corpus_fire_rate": 0.0,
+        "minimal_fire_rate": 0.0,
+        "why": "examples 1/3; corpus too low 0.000 (inert obligation); no held-out positives: admission unverifiable"
+      }
+    },
+    {
+      "card": "LB_2ebda66afe75",
+      "patterns": [
+        {
+          "pattern": "\\btatta\\b",
+          "admitted": false,
+          "example_hit": 0.333333,
+          "heldout_hit": 0.380952,
+          "corpus_fire_rate": 0.0,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/3; held-out 8/21; corpus too low 0.000 (inert obligation)"
+        },
+        {
+          "pattern": "\\bmonni\\b",
+          "admitted": false,
+          "example_hit": 0.333333,
+          "heldout_hit": 0.571429,
+          "corpus_fire_rate": 0.0,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/3; corpus too low 0.000 (inert obligation)"
+        },
+        {
+          "pattern": "\\bfils\\b",
+          "admitted": false,
+          "example_hit": 0.333333,
+          "heldout_hit": 0.047619,
+          "corpus_fire_rate": 0.000833,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/3; held-out 1/21; corpus too low 0.001 (inert obligation)"
+        }
+      ],
+      "best": {
+        "pattern": "\\btatta\\b",
+        "admitted": false,
+        "example_hit": 0.333333,
+        "heldout_hit": 0.380952,
+        "corpus_fire_rate": 0.0,
+        "minimal_fire_rate": 0.0,
+        "why": "examples 1/3; held-out 8/21; corpus too low 0.000 (inert obligation)"
+      }
+    },
+    {
+      "card": "LB_6939ba4e39e5",
+      "patterns": [
+        {
+          "pattern": "\\bauswiel\\b",
+          "admitted": false,
+          "example_hit": 0.333333,
+          "heldout_hit": 0.0,
+          "corpus_fire_rate": 0.0,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/3; held-out 0/40; corpus too low 0.000 (inert obligation)"
+        },
+        {
+          "pattern": "\\bwiel\\b",
+          "admitted": false,
+          "example_hit": 0.333333,
+          "heldout_hit": 0.025,
+          "corpus_fire_rate": 0.000833,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/3; held-out 1/40; corpus too low 0.001 (inert obligation)"
+        },
+        {
+          "pattern": "\\bregierung\\b",
+          "admitted": false,
+          "example_hit": 0.333333,
+          "heldout_hit": 0.925,
+          "corpus_fire_rate": 0.015,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/3"
+        },
+        {
+          "pattern": "\\bentscheeden\\b",
+          "admitted": false,
+          "example_hit": 0.333333,
+          "heldout_hit": 0.05,
+          "corpus_fire_rate": 0.000833,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/3; held-out 2/40; corpus too low 0.001 (inert obligation)"
+        }
+      ],
+      "best": {
+        "pattern": "\\bauswiel\\b",
+        "admitted": false,
+        "example_hit": 0.333333,
+        "heldout_hit": 0.0,
+        "corpus_fire_rate": 0.0,
+        "minimal_fire_rate": 0.0,
+        "why": "examples 1/3; held-out 0/40; corpus too low 0.000 (inert obligation)"
+      }
+    },
+    {
+      "card": "LB_MIN01_comp_that",
+      "patterns": [
+        {
+          "pattern": "\\bdatt\\b",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.6,
+          "corpus_fire_rate": 0.078333,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; corpus too high 0.078"
+        },
+        {
+          "pattern": "\\bdass\\b",
+          "admitted": false,
+          "example_hit": 1.0,
+          "heldout_hit": 0.4,
+          "corpus_fire_rate": 0.138333,
+          "minimal_fire_rate": 0.0,
+          "why": "held-out 16/40; corpus too high 0.138"
+        }
+      ],
+      "best": {
+        "pattern": "\\bdass\\b",
+        "admitted": false,
+        "example_hit": 1.0,
+        "heldout_hit": 0.4,
+        "corpus_fire_rate": 0.138333,
+        "minimal_fire_rate": 0.0,
+        "why": "held-out 16/40; corpus too high 0.138"
+      }
+    },
+    {
+      "card": "LB_MIN02_cond_if",
+      "patterns": [
+        {
+          "pattern": "\\bwa\\b",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": 0.325,
+          "corpus_fire_rate": 0.029167,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; held-out 13/40"
+        },
+        {
+          "pattern": "\\bwann\\b",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": 0.7,
+          "corpus_fire_rate": 0.065833,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; corpus too high 0.066"
+        },
+        {
+          "pattern": "\\bfalls\\b",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.0,
+          "corpus_fire_rate": 0.000833,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; held-out 0/40; corpus too low 0.001 (inert obligation)"
+        }
+      ],
+      "best": {
+        "pattern": "\\bwa\\b",
+        "admitted": false,
+        "example_hit": 0.5,
+        "heldout_hit": 0.325,
+        "corpus_fire_rate": 0.029167,
+        "minimal_fire_rate": 0.0,
+        "why": "examples 1/2; held-out 13/40"
+      }
+    },
+    {
+      "card": "LB_MIN03_every_each",
+      "patterns": [
+        {
+          "pattern": "\\ball(en)?\\b",
+          "admitted": false,
+          "example_hit": 1.0,
+          "heldout_hit": 0.85,
+          "corpus_fire_rate": 0.0525,
+          "minimal_fire_rate": 0.0,
+          "why": "corpus too high 0.052"
+        },
+        {
+          "pattern": "\\bjidd",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.15,
+          "corpus_fire_rate": 0.013333,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; held-out 6/40"
+        }
+      ],
+      "best": {
+        "pattern": "\\ball(en)?\\b",
+        "admitted": false,
+        "example_hit": 1.0,
+        "heldout_hit": 0.85,
+        "corpus_fire_rate": 0.0525,
+        "minimal_fire_rate": 0.0,
+        "why": "corpus too high 0.052"
+      }
+    },
+    {
+      "card": "LB_MIN04_negation_not",
+      "patterns": [
+        {
+          "pattern": "\\bnet\\b",
+          "admitted": false,
+          "example_hit": 1.0,
+          "heldout_hit": 0.65,
+          "corpus_fire_rate": 0.208333,
+          "minimal_fire_rate": 0.0,
+          "why": "corpus too high 0.208"
+        },
+        {
+          "pattern": "\\bnee\\b",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.0,
+          "corpus_fire_rate": 0.000833,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; held-out 0/40; corpus too low 0.001 (inert obligation)"
+        },
+        {
+          "pattern": "\\bnimmer\\b",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.0,
+          "corpus_fire_rate": 0.0,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; held-out 0/40; corpus too low 0.000 (inert obligation)"
+        },
+        {
+          "pattern": "\\bnie\\b",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.0,
+          "corpus_fire_rate": 0.0,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; held-out 0/40; corpus too low 0.000 (inert obligation)"
+        },
+        {
+          "pattern": "\\bniemools\\b",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.0,
+          "corpus_fire_rate": 0.0,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; held-out 0/40; corpus too low 0.000 (inert obligation)"
+        },
+        {
+          "pattern": "\\bniumools\\b",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.0,
+          "corpus_fire_rate": 0.0,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; held-out 0/40; corpus too low 0.000 (inert obligation)"
+        },
+        {
+          "pattern": "\\bkeen\\b",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.05,
+          "corpus_fire_rate": 0.0125,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; held-out 2/40"
+        },
+        {
+          "pattern": "\\bkeng\\b",
+          "admitted": false,
+          "example_hit": 0.5,
+          "heldout_hit": 0.275,
+          "corpus_fire_rate": 0.033333,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 1/2; held-out 11/40"
+        },
+        {
+          "pattern": "\\bkee\\b",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.05,
+          "corpus_fire_rate": 0.026667,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; held-out 2/40"
+        }
+      ],
+      "best": {
+        "pattern": "\\bnet\\b",
+        "admitted": false,
+        "example_hit": 1.0,
+        "heldout_hit": 0.65,
+        "corpus_fire_rate": 0.208333,
+        "minimal_fire_rate": 0.0,
+        "why": "corpus too high 0.208"
+      }
+    },
+    {
+      "card": "LB_MIN05_than",
+      "patterns": [
+        {
+          "pattern": "\\bwéi\\b",
+          "admitted": false,
+          "example_hit": 1.0,
+          "heldout_hit": 0.9,
+          "corpus_fire_rate": 0.114167,
+          "minimal_fire_rate": 0.0,
+          "why": "corpus too high 0.114"
+        },
+        {
+          "pattern": "\\bewéi\\b",
+          "admitted": false,
+          "example_hit": 0.0,
+          "heldout_hit": 0.1,
+          "corpus_fire_rate": 0.0075,
+          "minimal_fire_rate": 0.0,
+          "why": "examples 0/2; held-out 4/40"
+        }
+      ],
+      "best": {
+        "pattern": "\\bwéi\\b",
+        "admitted": false,
+        "example_hit": 1.0,
+        "heldout_hit": 0.9,
+        "corpus_fire_rate": 0.114167,
+        "minimal_fire_rate": 0.0,
+        "why": "corpus too high 0.114"
+      }
+    },
+    {
+      "card": "LB_MIN06_without",
+      "patterns": [
+        {
+          "pattern": "\\bouni\\b",
+          "admitted": true,
+          "example_hit": 1.0,
+          "heldout_hit": 1.0,
+          "corpus_fire_rate": 0.018333,
+          "minimal_fire_rate": 0.0,
+          "why": ""
+        }
+      ],
+      "best": {
+        "pattern": "\\bouni\\b",
+        "admitted": true,
+        "example_hit": 1.0,
+        "heldout_hit": 1.0,
+        "corpus_fire_rate": 0.018333,
+        "minimal_fire_rate": 0.0,
+        "why": ""
+      }
+    }
+  ]
+}

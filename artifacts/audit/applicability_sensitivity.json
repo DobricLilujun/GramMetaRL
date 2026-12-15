@@ -1,0 +1,191 @@
+{
+  "protocol": {
+    "cards": "data/rules/mbg_cards_condv4_reward.jsonl",
+    "rows": 2243,
+    "filler": "something",
+    "min_rows": 30,
+    "min_abstain": 0.9,
+    "ruler": "production verifier, professional target left exactly as published"
+  },
+  "cards_total": 81,
+  "source_conditional_cards": 13,
+  "measurable": 10,
+  "sensitive": 10,
+  "not_conditional": [],
+  "not_measurable": [
+    "LB_363a21684c8f",
+    "LB_9a1ce174385f",
+    "LB_MIN06_without"
+  ],
+  "rows": [
+    {
+      "card": "LB_9789dfb15623",
+      "cue_present_rows": 75,
+      "abstained": 73,
+      "still_returned_a_verdict": 2,
+      "abstain_rate": 0.9733,
+      "measurable": true,
+      "verdict": "sensitive",
+      "examples_that_failed": [
+        {
+          "src": "More people mean more crime.",
+          "broken": "More people mean something.",
+          "verdict": "satisfied",
+          "msg": "source-derived applicability: '(?:\\\\bmore\\\\s+(?!than\\\\b|or\\\\b|less\\\\b|enough\\\\b|merely\\\\b|"
+        },
+        {
+          "src": "More and more dollars and euros are chasing the same thing: Bitcoin.",
+          "broken": "More and something and euros are chasing the same thing: Bitcoin.",
+          "verdict": "satisfied",
+          "msg": "source-derived applicability: '(?:\\\\bmore\\\\s+(?!than\\\\b|or\\\\b|less\\\\b|enough\\\\b|merely\\\\b|"
+        }
+      ]
+    },
+    {
+      "card": "LB_363a21684c8f",
+      "cue_present_rows": 1,
+      "abstained": 1,
+      "still_returned_a_verdict": 0,
+      "abstain_rate": 1.0,
+      "measurable": false,
+      "verdict": "not_measured",
+      "examples_that_failed": []
+    },
+    {
+      "card": "LB_946a24dd25d6",
+      "cue_present_rows": 504,
+      "abstained": 484,
+      "still_returned_a_verdict": 20,
+      "abstain_rate": 0.9603,
+      "measurable": true,
+      "verdict": "sensitive",
+      "examples_that_failed": [
+        {
+          "src": "It was expected that reaching an agreement would be difficult, Thomas Schoos said. ‘One si",
+          "broken": "It was expected that reaching an agreement would be difficult, Thomas Schoos said. ‘One si",
+          "verdict": "satisfied",
+          "msg": "source-derived applicability: '\\\\b(my|his|her|its)\\\\b' => 0 hit(s) [whole-string]"
+        },
+        {
+          "src": "For the rest of the journey, I turn off the radio and retreat into my—into our—reality.",
+          "broken": "For the rest of the journey, I turn off the radio and retreat into something—into our—real",
+          "verdict": "satisfied",
+          "msg": "source-derived applicability: '\\\\b(my|his|her|its)\\\\b' => 0 hit(s) [whole-string]"
+        },
+        {
+          "src": "Most members of the health committee made their position very clear by rejecting all of ou",
+          "broken": "Most members of the health committee made their position very clear by rejecting all of so",
+          "verdict": "violated",
+          "msg": "source-derived applicability: '\\\\b(my|his|her|its)\\\\b' => 0 hit(s) [whole-string]"
+        }
+      ]
+    },
+    {
+      "card": "LB_f73c08e1e60c",
+      "cue_present_rows": 137,
+      "abstained": 137,
+      "still_returned_a_verdict": 0,
+      "abstain_rate": 1.0,
+      "measurable": true,
+      "verdict": "sensitive",
+      "examples_that_failed": []
+    },
+    {
+      "card": "LB_9a1ce174385f",
+      "cue_present_rows": 15,
+      "abstained": 15,
+      "still_returned_a_verdict": 0,
+      "abstain_rate": 1.0,
+      "measurable": false,
+      "verdict": "not_measured",
+      "examples_that_failed": []
+    },
+    {
+      "card": "LB_73a7f3d6dede",
+      "cue_present_rows": 81,
+      "abstained": 81,
+      "still_returned_a_verdict": 0,
+      "abstain_rate": 1.0,
+      "measurable": true,
+      "verdict": "sensitive",
+      "examples_that_failed": []
+    },
+    {
+      "card": "LB_MIN01_comp_that",
+      "cue_present_rows": 72,
+      "abstained": 72,
+      "still_returned_a_verdict": 0,
+      "abstain_rate": 1.0,
+      "measurable": true,
+      "verdict": "sensitive",
+      "examples_that_failed": []
+    },
+    {
+      "card": "LB_MIN02_cond_if",
+      "cue_present_rows": 49,
+      "abstained": 48,
+      "still_returned_a_verdict": 1,
+      "abstain_rate": 0.9796,
+      "measurable": true,
+      "verdict": "sensitive",
+      "examples_that_failed": [
+        {
+          "src": "If we want to build a peaceful world, this is only possible if we give real substance to t",
+          "broken": "If we want to build a peaceful world, this is only possible something we give real substan",
+          "verdict": "satisfied",
+          "msg": "source-derived applicability: '\\\\bif\\\\b' => 1 hit(s) [whole-string]"
+        }
+      ]
+    },
+    {
+      "card": "LB_MIN03_every_each",
+      "cue_present_rows": 41,
+      "abstained": 41,
+      "still_returned_a_verdict": 0,
+      "abstain_rate": 1.0,
+      "measurable": true,
+      "verdict": "sensitive",
+      "examples_that_failed": []
+    },
+    {
+      "card": "LB_MIN04_negation_not",
+      "cue_present_rows": 135,
+      "abstained": 135,
+      "still_returned_a_verdict": 0,
+      "abstain_rate": 1.0,
+      "measurable": true,
+      "verdict": "sensitive",
+      "examples_that_failed": []
+    },
+    {
+      "card": "LB_MIN05_than",
+      "cue_present_rows": 46,
+      "abstained": 46,
+      "still_returned_a_verdict": 0,
+      "abstain_rate": 1.0,
+      "measurable": true,
+      "verdict": "sensitive",
+      "examples_that_failed": []
+    },
+    {
+      "card": "LB_MIN06_without",
+      "cue_present_rows": 20,
+      "abstained": 20,
+      "still_returned_a_verdict": 0,
+      "abstain_rate": 1.0,
+      "measurable": false,
+      "verdict": "not_measured",
+      "examples_that_failed": []
+    },
+    {
+      "card": "LB_POS_negation_after_finite",
+      "cue_present_rows": 145,
+      "abstained": 145,
+      "still_returned_a_verdict": 0,
+      "abstain_rate": 1.0,
+      "measurable": true,
+      "verdict": "sensitive",
+      "examples_that_failed": []
+    }
+  ]
+}

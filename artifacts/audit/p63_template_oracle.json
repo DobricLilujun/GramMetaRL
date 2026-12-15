@@ -1,0 +1,1218 @@
+{
+  "measurement": "mechanical enumeration, no model",
+  "cards": 34,
+  "corpus": 800,
+  "cap_per_card": 120,
+  "space": {
+    "derived_from_examples": "word / 4-char prefix+suffix / adjacent bigram",
+    "grammar_atoms": 8,
+    "conjunction_depth": 2
+  },
+  "admitted_cards": 0,
+  "admitted_card_ids": [],
+  "cards_with_any_examples_hit": 21,
+  "axis_survival_pooled_over_candidates": {
+    "examples": 0.0268,
+    "heldout": 0.0278,
+    "corpus_band": 0.3772,
+    "minimal": 0.9279,
+    "admitted": 0.0
+  },
+  "binding_axis_by_card": {
+    "heldout": 11,
+    "examples": 23
+  },
+  "rows": [
+    {
+      "card": "LB_af4c109319bd",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 1,
+          "rate": 0.0083
+        },
+        "heldout": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "corpus_band": {
+          "n": 60,
+          "rate": 0.5
+        },
+        "minimal": {
+          "n": 120,
+          "rate": 1.0
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "heldout",
+      "best_pattern": "\\b\\w+(er|sten)\\b",
+      "best_example_hit": 1.0,
+      "best_corpus_fire": 0.73375,
+      "best_why": "corpus too high 0.734; no held-out positives: admission unverifiable",
+      "heldout_n": 0,
+      "minimals_n": 0
+    },
+    {
+      "card": "LB_430c8fe9970a",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "heldout": {
+          "n": 4,
+          "rate": 0.0333
+        },
+        "corpus_band": {
+          "n": 33,
+          "rate": 0.275
+        },
+        "minimal": {
+          "n": 85,
+          "rate": 0.7083
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "\\batelier\\b",
+      "best_example_hit": 0.5,
+      "best_corpus_fire": 0.0,
+      "best_why": "examples 1/2; held-out 0/25; corpus too low 0.000 (inert obligation)",
+      "heldout_n": 25,
+      "minimals_n": 24
+    },
+    {
+      "card": "LB_d121073f582e",
+      "candidates_tried": 108,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "heldout": {
+          "n": 4,
+          "rate": 0.037
+        },
+        "corpus_band": {
+          "n": 33,
+          "rate": 0.3056
+        },
+        "minimal": {
+          "n": 108,
+          "rate": 1.0
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "\\bhandyen\\b",
+      "best_example_hit": 0.5,
+      "best_corpus_fire": 0.0,
+      "best_why": "examples 1/2; held-out 0/25; corpus too low 0.000 (inert obligation)",
+      "heldout_n": 25,
+      "minimals_n": 2
+    },
+    {
+      "card": "LB_3ed3f92988a1",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 1,
+          "rate": 0.0083
+        },
+        "heldout": {
+          "n": 4,
+          "rate": 0.0333
+        },
+        "corpus_band": {
+          "n": 47,
+          "rate": 0.3917
+        },
+        "minimal": {
+          "n": 120,
+          "rate": 1.0
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "\\b\\w+(er|sten)\\b",
+      "best_example_hit": 1.0,
+      "best_corpus_fire": 0.73375,
+      "best_why": "corpus too high 0.734",
+      "heldout_n": 25,
+      "minimals_n": 2
+    },
+    {
+      "card": "LB_6b1343e99ac4",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 1,
+          "rate": 0.0083
+        },
+        "heldout": {
+          "n": 4,
+          "rate": 0.0333
+        },
+        "corpus_band": {
+          "n": 58,
+          "rate": 0.4833
+        },
+        "minimal": {
+          "n": 120,
+          "rate": 1.0
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "\\b\\w+(er|sten)\\b",
+      "best_example_hit": 1.0,
+      "best_corpus_fire": 0.73375,
+      "best_why": "corpus too high 0.734",
+      "heldout_n": 25,
+      "minimals_n": 2
+    },
+    {
+      "card": "LB_60a8ad9a179d",
+      "candidates_tried": 108,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "heldout": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "corpus_band": {
+          "n": 42,
+          "rate": 0.3889
+        },
+        "minimal": {
+          "n": 108,
+          "rate": 1.0
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "\\bfans\\b",
+      "best_example_hit": 0.5,
+      "best_corpus_fire": 0.0,
+      "best_why": "examples 1/2; corpus too low 0.000 (inert obligation); no held-out positives: admission unverifiable",
+      "heldout_n": 0,
+      "minimals_n": 0
+    },
+    {
+      "card": "LB_9789dfb15623",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 9,
+          "rate": 0.075
+        },
+        "heldout": {
+          "n": 18,
+          "rate": 0.15
+        },
+        "corpus_band": {
+          "n": 44,
+          "rate": 0.3667
+        },
+        "minimal": {
+          "n": 104,
+          "rate": 0.8667
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "\\bméi\\b",
+      "best_example_hit": 1.0,
+      "best_corpus_fire": 0.125,
+      "best_why": "corpus too high 0.125",
+      "heldout_n": 25,
+      "minimals_n": 24
+    },
+    {
+      "card": "LB_2e47463db059",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 1,
+          "rate": 0.0083
+        },
+        "heldout": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "corpus_band": {
+          "n": 49,
+          "rate": 0.4083
+        },
+        "minimal": {
+          "n": 120,
+          "rate": 1.0
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "heldout",
+      "best_pattern": "\\b\\w+(er|sten)\\b",
+      "best_example_hit": 1.0,
+      "best_corpus_fire": 0.73375,
+      "best_why": "corpus too high 0.734; no held-out positives: admission unverifiable",
+      "heldout_n": 0,
+      "minimals_n": 0
+    },
+    {
+      "card": "LB_0c9c0e28da81",
+      "candidates_tried": 108,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "heldout": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "corpus_band": {
+          "n": 45,
+          "rate": 0.4167
+        },
+        "minimal": {
+          "n": 108,
+          "rate": 1.0
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "\\bdeen\\b",
+      "best_example_hit": 0.5,
+      "best_corpus_fire": 0.04375,
+      "best_why": "examples 1/2; no held-out positives: admission unverifiable",
+      "heldout_n": 0,
+      "minimals_n": 0
+    },
+    {
+      "card": "LB_34e781490e7b",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 2,
+          "rate": 0.0167
+        },
+        "heldout": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "corpus_band": {
+          "n": 19,
+          "rate": 0.1583
+        },
+        "minimal": {
+          "n": 120,
+          "rate": 1.0
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "heldout",
+      "best_pattern": "\\b\\w*haus\\b",
+      "best_example_hit": 1.0,
+      "best_corpus_fire": 0.00625,
+      "best_why": "no held-out positives: admission unverifiable",
+      "heldout_n": 0,
+      "minimals_n": 0
+    },
+    {
+      "card": "LB_ab00cf7fe49b",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "heldout": {
+          "n": 4,
+          "rate": 0.0333
+        },
+        "corpus_band": {
+          "n": 11,
+          "rate": 0.0917
+        },
+        "minimal": {
+          "n": 111,
+          "rate": 0.925
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "\\bde\\b",
+      "best_example_hit": 0.5,
+      "best_corpus_fire": 0.30125,
+      "best_why": "examples 2/4; corpus too high 0.301; minimal 0.130",
+      "heldout_n": 25,
+      "minimals_n": 23
+    },
+    {
+      "card": "LB_b8a95b630126",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 4,
+          "rate": 0.0333
+        },
+        "heldout": {
+          "n": 4,
+          "rate": 0.0333
+        },
+        "corpus_band": {
+          "n": 45,
+          "rate": 0.375
+        },
+        "minimal": {
+          "n": 80,
+          "rate": 0.6667
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "\\bdee\\b",
+      "best_example_hit": 1.0,
+      "best_corpus_fire": 0.03375,
+      "best_why": "held-out 1/25",
+      "heldout_n": 25,
+      "minimals_n": 24
+    },
+    {
+      "card": "LB_363a21684c8f",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 5,
+          "rate": 0.0417
+        },
+        "heldout": {
+          "n": 5,
+          "rate": 0.0417
+        },
+        "corpus_band": {
+          "n": 45,
+          "rate": 0.375
+        },
+        "minimal": {
+          "n": 107,
+          "rate": 0.8917
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "\\bkann\\b",
+      "best_example_hit": 1.0,
+      "best_corpus_fire": 0.04125,
+      "best_why": "held-out 1/5; minimal 0.200",
+      "heldout_n": 5,
+      "minimals_n": 5
+    },
+    {
+      "card": "LB_e51077fe7961",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "heldout": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "corpus_band": {
+          "n": 39,
+          "rate": 0.325
+        },
+        "minimal": {
+          "n": 120,
+          "rate": 1.0
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "(?=.*\\bdech\\b)(?=.*\\b\\w+(er|sten)\\b)",
+      "best_example_hit": 0.5,
+      "best_corpus_fire": 0.00125,
+      "best_why": "examples 1/2; corpus too low 0.001 (inert obligation); no held-out positives: admission unverifiable",
+      "heldout_n": 0,
+      "minimals_n": 0
+    },
+    {
+      "card": "LB_27c64c1f7e4b",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "heldout": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "corpus_band": {
+          "n": 33,
+          "rate": 0.275
+        },
+        "minimal": {
+          "n": 120,
+          "rate": 1.0
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "\\bdech\\b",
+      "best_example_hit": 0.5,
+      "best_corpus_fire": 0.0025,
+      "best_why": "examples 1/2; no held-out positives: admission unverifiable",
+      "heldout_n": 0,
+      "minimals_n": 0
+    },
+    {
+      "card": "LB_5fbe2620aac1",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 17,
+          "rate": 0.1417
+        },
+        "heldout": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "corpus_band": {
+          "n": 32,
+          "rate": 0.2667
+        },
+        "minimal": {
+          "n": 120,
+          "rate": 1.0
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "heldout",
+      "best_pattern": "\\bhatt\\b",
+      "best_example_hit": 1.0,
+      "best_corpus_fire": 0.0,
+      "best_why": "corpus too low 0.000 (inert obligation); no held-out positives: admission unverifiable",
+      "heldout_n": 0,
+      "minimals_n": 0
+    },
+    {
+      "card": "LB_946a24dd25d6",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 1,
+          "rate": 0.0083
+        },
+        "heldout": {
+          "n": 3,
+          "rate": 0.025
+        },
+        "corpus_band": {
+          "n": 32,
+          "rate": 0.2667
+        },
+        "minimal": {
+          "n": 114,
+          "rate": 0.95
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "\\bbuch\\b",
+      "best_example_hit": 1.0,
+      "best_corpus_fire": 0.0025,
+      "best_why": "held-out 0/25",
+      "heldout_n": 25,
+      "minimals_n": 24
+    },
+    {
+      "card": "LB_baf7cca40aa2",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 6,
+          "rate": 0.05
+        },
+        "heldout": {
+          "n": 2,
+          "rate": 0.0167
+        },
+        "corpus_band": {
+          "n": 21,
+          "rate": 0.175
+        },
+        "minimal": {
+          "n": 115,
+          "rate": 0.9583
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "heldout",
+      "best_pattern": "\\bbuch\\b",
+      "best_example_hit": 1.0,
+      "best_corpus_fire": 0.0025,
+      "best_why": "held-out 1/25",
+      "heldout_n": 25,
+      "minimals_n": 24
+    },
+    {
+      "card": "LB_8e8c0ac9bf52",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 2,
+          "rate": 0.0167
+        },
+        "heldout": {
+          "n": 2,
+          "rate": 0.0167
+        },
+        "corpus_band": {
+          "n": 43,
+          "rate": 0.3583
+        },
+        "minimal": {
+          "n": 112,
+          "rate": 0.9333
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "\\bdem\\b",
+      "best_example_hit": 1.0,
+      "best_corpus_fire": 0.04625,
+      "best_why": "held-out 3/25",
+      "heldout_n": 25,
+      "minimals_n": 24
+    },
+    {
+      "card": "LB_57f18e8973cc",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 4,
+          "rate": 0.0333
+        },
+        "heldout": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "corpus_band": {
+          "n": 45,
+          "rate": 0.375
+        },
+        "minimal": {
+          "n": 120,
+          "rate": 1.0
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "heldout",
+      "best_pattern": "\\bdäers\\b",
+      "best_example_hit": 1.0,
+      "best_corpus_fire": 0.0,
+      "best_why": "corpus too low 0.000 (inert obligation); no held-out positives: admission unverifiable",
+      "heldout_n": 0,
+      "minimals_n": 0
+    },
+    {
+      "card": "LB_7541967ff8cf",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 1,
+          "rate": 0.0083
+        },
+        "heldout": {
+          "n": 5,
+          "rate": 0.0417
+        },
+        "corpus_band": {
+          "n": 51,
+          "rate": 0.425
+        },
+        "minimal": {
+          "n": 111,
+          "rate": 0.925
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "\\b(z|an|op|mam|beim|fir|mat)\\b",
+      "best_example_hit": 1.0,
+      "best_corpus_fire": 0.65375,
+      "best_why": "corpus too high 0.654; minimal 0.667",
+      "heldout_n": 25,
+      "minimals_n": 24
+    },
+    {
+      "card": "LB_26d36eb1e29b",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "heldout": {
+          "n": 5,
+          "rate": 0.0417
+        },
+        "corpus_band": {
+          "n": 51,
+          "rate": 0.425
+        },
+        "minimal": {
+          "n": 113,
+          "rate": 0.9417
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "(?=.*\\bdäit\\w*\\b)(?=.*\\b(z|an|op|mam|beim|fir|mat)\\b)",
+      "best_example_hit": 0.5,
+      "best_corpus_fire": 0.01125,
+      "best_why": "examples 1/2; held-out 1/25",
+      "heldout_n": 25,
+      "minimals_n": 24
+    },
+    {
+      "card": "LB_7ba71aa6e282",
+      "candidates_tried": 99,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "heldout": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "corpus_band": {
+          "n": 49,
+          "rate": 0.4949
+        },
+        "minimal": {
+          "n": 99,
+          "rate": 1.0
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "\\b(z|an|op|mam|beim|fir|mat)\\b",
+      "best_example_hit": 0.666667,
+      "best_corpus_fire": 0.65375,
+      "best_why": "examples 2/3; corpus too high 0.654; no held-out positives: admission unverifiable",
+      "heldout_n": 0,
+      "minimals_n": 0
+    },
+    {
+      "card": "LB_3432e8148f68",
+      "candidates_tried": 90,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "heldout": {
+          "n": 6,
+          "rate": 0.0667
+        },
+        "corpus_band": {
+          "n": 26,
+          "rate": 0.2889
+        },
+        "minimal": {
+          "n": 90,
+          "rate": 1.0
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "\\blant\\b",
+      "best_example_hit": 0.5,
+      "best_corpus_fire": 0.0,
+      "best_why": "examples 1/2; held-out 0/25; corpus too low 0.000 (inert obligation)",
+      "heldout_n": 25,
+      "minimals_n": 1
+    },
+    {
+      "card": "LB_3c542bb77f7d",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 2,
+          "rate": 0.0167
+        },
+        "heldout": {
+          "n": 10,
+          "rate": 0.0833
+        },
+        "corpus_band": {
+          "n": 44,
+          "rate": 0.3667
+        },
+        "minimal": {
+          "n": 72,
+          "rate": 0.6
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "\\b\\w*eren\\b",
+      "best_example_hit": 1.0,
+      "best_corpus_fire": 0.16625,
+      "best_why": "corpus too high 0.166; minimal 0.208",
+      "heldout_n": 25,
+      "minimals_n": 24
+    },
+    {
+      "card": "LB_55471d5dc4b4",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "heldout": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "corpus_band": {
+          "n": 26,
+          "rate": 0.2167
+        },
+        "minimal": {
+          "n": 120,
+          "rate": 1.0
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "\\bbonjour\\b",
+      "best_example_hit": 0.333333,
+      "best_corpus_fire": 0.0,
+      "best_why": "examples 1/3; corpus too low 0.000 (inert obligation); no held-out positives: admission unverifiable",
+      "heldout_n": 0,
+      "minimals_n": 0
+    },
+    {
+      "card": "LB_2ebda66afe75",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "heldout": {
+          "n": 4,
+          "rate": 0.0333
+        },
+        "corpus_band": {
+          "n": 26,
+          "rate": 0.2167
+        },
+        "minimal": {
+          "n": 114,
+          "rate": 0.95
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "\\bmonni\\b",
+      "best_example_hit": 0.333333,
+      "best_corpus_fire": 0.0,
+      "best_why": "examples 1/3; corpus too low 0.000 (inert obligation)",
+      "heldout_n": 21,
+      "minimals_n": 21
+    },
+    {
+      "card": "LB_6939ba4e39e5",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 0,
+          "rate": 0.0
+        },
+        "heldout": {
+          "n": 11,
+          "rate": 0.0917
+        },
+        "corpus_band": {
+          "n": 50,
+          "rate": 0.4167
+        },
+        "minimal": {
+          "n": 108,
+          "rate": 0.9
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "\\bregierung\\b",
+      "best_example_hit": 0.333333,
+      "best_corpus_fire": 0.0225,
+      "best_why": "examples 1/3",
+      "heldout_n": 25,
+      "minimals_n": 24
+    },
+    {
+      "card": "LB_MIN01_comp_that",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 1,
+          "rate": 0.0083
+        },
+        "heldout": {
+          "n": 3,
+          "rate": 0.025
+        },
+        "corpus_band": {
+          "n": 72,
+          "rate": 0.6
+        },
+        "minimal": {
+          "n": 112,
+          "rate": 0.9333
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "examples",
+      "best_pattern": "\\bdass\\b",
+      "best_example_hit": 1.0,
+      "best_corpus_fire": 0.0925,
+      "best_why": "held-out 11/25; corpus too high 0.092",
+      "heldout_n": 25,
+      "minimals_n": 24
+    },
+    {
+      "card": "LB_MIN02_cond_if",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 8,
+          "rate": 0.0667
+        },
+        "heldout": {
+          "n": 2,
+          "rate": 0.0167
+        },
+        "corpus_band": {
+          "n": 69,
+          "rate": 0.575
+        },
+        "minimal": {
+          "n": 105,
+          "rate": 0.875
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "heldout",
+      "best_pattern": "\\b\\w*ioun\\b",
+      "best_example_hit": 1.0,
+      "best_corpus_fire": 0.155,
+      "best_why": "held-out 5/25; corpus too high 0.155; minimal 0.208",
+      "heldout_n": 25,
+      "minimals_n": 24
+    },
+    {
+      "card": "LB_MIN03_every_each",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 8,
+          "rate": 0.0667
+        },
+        "heldout": {
+          "n": 2,
+          "rate": 0.0167
+        },
+        "corpus_band": {
+          "n": 69,
+          "rate": 0.575
+        },
+        "minimal": {
+          "n": 110,
+          "rate": 0.9167
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "heldout",
+      "best_pattern": "\\bmode\\w*\\b",
+      "best_example_hit": 1.0,
+      "best_corpus_fire": 0.01125,
+      "best_why": "held-out 1/25",
+      "heldout_n": 25,
+      "minimals_n": 24
+    },
+    {
+      "card": "LB_MIN04_negation_not",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 5,
+          "rate": 0.0417
+        },
+        "heldout": {
+          "n": 3,
+          "rate": 0.025
+        },
+        "corpus_band": {
+          "n": 71,
+          "rate": 0.5917
+        },
+        "minimal": {
+          "n": 107,
+          "rate": 0.8917
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "heldout",
+      "best_pattern": "\\b\\w*oune\\b",
+      "best_example_hit": 1.0,
+      "best_corpus_fire": 0.0425,
+      "best_why": "held-out 1/25",
+      "heldout_n": 25,
+      "minimals_n": 24
+    },
+    {
+      "card": "LB_MIN05_than",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 23,
+          "rate": 0.1917
+        },
+        "heldout": {
+          "n": 4,
+          "rate": 0.0333
+        },
+        "corpus_band": {
+          "n": 57,
+          "rate": 0.475
+        },
+        "minimal": {
+          "n": 103,
+          "rate": 0.8583
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "heldout",
+      "best_pattern": "\\b\\w*stik\\b",
+      "best_example_hit": 1.0,
+      "best_corpus_fire": 0.0175,
+      "best_why": "held-out 2/25",
+      "heldout_n": 25,
+      "minimals_n": 24
+    },
+    {
+      "card": "LB_MIN06_without",
+      "candidates_tried": 120,
+      "admitted": false,
+      "admitted_examples": [],
+      "axis_survival": {
+        "examples": {
+          "n": 5,
+          "rate": 0.0417
+        },
+        "heldout": {
+          "n": 2,
+          "rate": 0.0167
+        },
+        "corpus_band": {
+          "n": 69,
+          "rate": 0.575
+        },
+        "minimal": {
+          "n": 109,
+          "rate": 0.9083
+        },
+        "admitted": {
+          "n": 0,
+          "rate": 0.0
+        }
+      },
+      "binding_axis": "heldout",
+      "best_pattern": "\\b\\w*scht\\b",
+      "best_example_hit": 1.0,
+      "best_corpus_fire": 0.11625,
+      "best_why": "held-out 6/25; corpus too high 0.116; minimal 0.208",
+      "heldout_n": 25,
+      "minimals_n": 24
+    }
+  ],
+  "verdict": "enumeration_admits_few_cards_the_oracle_and_corpus_are_the_wall"
+}

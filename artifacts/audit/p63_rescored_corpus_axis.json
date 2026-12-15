@@ -1,0 +1,383 @@
+{
+  "protocol": {
+    "min_fire": 0.002,
+    "near_constant": 0.85,
+    "corpus": 1200,
+    "cards_reprepared": 34,
+    "why": "the old 0.05 ceiling rejects real grammar: measured own-pattern firing is 0.05-0.97 on 12 of 34 rules"
+  },
+  "regimes": {
+    "p62b_k16rl_part0.json": {
+      "model": "qwen3-coder:30b",
+      "rollouts": 16,
+      "protocol": {
+        "repair_rounds": 2,
+        "heldout_shown_in_prompt": 8,
+        "heldout_axis_is_generalization": false,
+        "axes": [
+          "examples",
+          "heldout",
+          "corpus",
+          "minimal"
+        ],
+        "min_example_hit": 1.0,
+        "min_heldout_hit": 0.5,
+        "max_corpus_fire": 0.05,
+        "min_corpus_fire": 0.002,
+        "require_heldout": true,
+        "max_minimal_fire": 0.1,
+        "max_pattern_len": 120,
+        "corpus": 2000,
+        "corpus_token_subsample": 500,
+        "level_scored_at": "both",
+        "cards_in": "data/rules/mbg_cards_condv4_reward.jsonl",
+        "relevance": "artifacts/audit/relevance_audit_condv4.json",
+        "pairs": "data/external/pairs_en_lb.jsonl",
+        "source_filter": "techgov_lu_en"
+      },
+      "per_corpus_axis": {
+        "old_band_0.002_0.05": {
+          "cards": 13,
+          "programs": 208,
+          "programs_admitted": 3,
+          "cards_with_any_admitted": 1,
+          "nonzero_spread_rate_binary": 0.076923,
+          "nonzero_spread_rate_binary_ci95": [
+            0.0137,
+            0.3331
+          ],
+          "nonzero_spread_rate_graded": 0.923077,
+          "decisive_pairs": 39,
+          "pairs_total": 1560,
+          "binding_axis_over_rejected": {
+            "examples": 94,
+            "corpus(too-high)": 62,
+            "unparsable_or_invalid": 32,
+            "corpus(inert)": 12,
+            "held-out": 5
+          }
+        },
+        "near_constant_0.85": {
+          "cards": 13,
+          "programs": 208,
+          "programs_admitted": 55,
+          "cards_with_any_admitted": 6,
+          "nonzero_spread_rate_binary": 0.384615,
+          "nonzero_spread_rate_binary_ci95": [
+            0.1771,
+            0.6448
+          ],
+          "nonzero_spread_rate_graded": 0.923077,
+          "decisive_pairs": 255,
+          "pairs_total": 1560,
+          "binding_axis_over_rejected": {
+            "examples": 94,
+            "unparsable_or_invalid": 32,
+            "corpus(inert)": 12,
+            "corpus(near-constant)": 10,
+            "held-out": 5
+          }
+        },
+        "near_constant_0.85_no_heldout": {
+          "cards": 13,
+          "programs": 208,
+          "programs_admitted": 59,
+          "cards_with_any_admitted": 7,
+          "nonzero_spread_rate_binary": 0.461538,
+          "nonzero_spread_rate_binary_ci95": [
+            0.2321,
+            0.7086
+          ],
+          "nonzero_spread_rate_graded": 0.923077,
+          "decisive_pairs": 267,
+          "pairs_total": 1560,
+          "binding_axis_over_rejected": {
+            "examples": 94,
+            "unparsable_or_invalid": 32,
+            "corpus(inert)": 13,
+            "corpus(near-constant)": 10
+          }
+        }
+      }
+    },
+    "p62b_k16rl_part1.json": {
+      "model": "qwen3-coder:30b",
+      "rollouts": 16,
+      "protocol": {
+        "repair_rounds": 2,
+        "heldout_shown_in_prompt": 8,
+        "heldout_axis_is_generalization": false,
+        "axes": [
+          "examples",
+          "heldout",
+          "corpus",
+          "minimal"
+        ],
+        "min_example_hit": 1.0,
+        "min_heldout_hit": 0.5,
+        "max_corpus_fire": 0.05,
+        "min_corpus_fire": 0.002,
+        "require_heldout": true,
+        "max_minimal_fire": 0.1,
+        "max_pattern_len": 120,
+        "corpus": 2000,
+        "corpus_token_subsample": 500,
+        "level_scored_at": "both",
+        "cards_in": "data/rules/mbg_cards_condv4_reward.jsonl",
+        "relevance": "artifacts/audit/relevance_audit_condv4.json",
+        "pairs": "data/external/pairs_en_lb.jsonl",
+        "source_filter": "techgov_lu_en"
+      },
+      "per_corpus_axis": {
+        "old_band_0.002_0.05": {
+          "cards": 9,
+          "programs": 144,
+          "programs_admitted": 3,
+          "cards_with_any_admitted": 1,
+          "nonzero_spread_rate_binary": 0.111111,
+          "nonzero_spread_rate_binary_ci95": [
+            0.0199,
+            0.435
+          ],
+          "nonzero_spread_rate_graded": 0.666667,
+          "decisive_pairs": 39,
+          "pairs_total": 1080,
+          "binding_axis_over_rejected": {
+            "examples": 68,
+            "corpus(too-high)": 43,
+            "unparsable_or_invalid": 26,
+            "held-out": 4
+          }
+        },
+        "near_constant_0.85": {
+          "cards": 9,
+          "programs": 144,
+          "programs_admitted": 36,
+          "cards_with_any_admitted": 5,
+          "nonzero_spread_rate_binary": 0.444444,
+          "nonzero_spread_rate_binary_ci95": [
+            0.1888,
+            0.7334
+          ],
+          "nonzero_spread_rate_graded": 0.666667,
+          "decisive_pairs": 206,
+          "pairs_total": 1080,
+          "binding_axis_over_rejected": {
+            "examples": 68,
+            "unparsable_or_invalid": 26,
+            "minimal": 8,
+            "held-out": 4,
+            "corpus(near-constant)": 2
+          }
+        },
+        "near_constant_0.85_no_heldout": {
+          "cards": 9,
+          "programs": 144,
+          "programs_admitted": 39,
+          "cards_with_any_admitted": 6,
+          "nonzero_spread_rate_binary": 0.555556,
+          "nonzero_spread_rate_binary_ci95": [
+            0.2666,
+            0.8112
+          ],
+          "nonzero_spread_rate_graded": 0.666667,
+          "decisive_pairs": 225,
+          "pairs_total": 1080,
+          "binding_axis_over_rejected": {
+            "examples": 68,
+            "unparsable_or_invalid": 26,
+            "minimal": 9,
+            "corpus(near-constant)": 2
+          }
+        }
+      }
+    },
+    "p62b_k16rl_part2.json": {
+      "model": "qwen3-coder:30b",
+      "rollouts": 16,
+      "protocol": {
+        "repair_rounds": 2,
+        "heldout_shown_in_prompt": 8,
+        "heldout_axis_is_generalization": false,
+        "axes": [
+          "examples",
+          "heldout",
+          "corpus",
+          "minimal"
+        ],
+        "min_example_hit": 1.0,
+        "min_heldout_hit": 0.5,
+        "max_corpus_fire": 0.05,
+        "min_corpus_fire": 0.002,
+        "require_heldout": true,
+        "max_minimal_fire": 0.1,
+        "max_pattern_len": 120,
+        "corpus": 2000,
+        "corpus_token_subsample": 500,
+        "level_scored_at": "both",
+        "cards_in": "data/rules/mbg_cards_condv4_reward.jsonl",
+        "relevance": "artifacts/audit/relevance_audit_condv4.json",
+        "pairs": "data/external/pairs_en_lb.jsonl",
+        "source_filter": "techgov_lu_en"
+      },
+      "per_corpus_axis": {
+        "old_band_0.002_0.05": {
+          "cards": 12,
+          "programs": 192,
+          "programs_admitted": 8,
+          "cards_with_any_admitted": 2,
+          "nonzero_spread_rate_binary": 0.166667,
+          "nonzero_spread_rate_binary_ci95": [
+            0.047,
+            0.448
+          ],
+          "nonzero_spread_rate_graded": 1.0,
+          "decisive_pairs": 96,
+          "pairs_total": 1440,
+          "binding_axis_over_rejected": {
+            "examples": 93,
+            "corpus(too-high)": 57,
+            "held-out": 18,
+            "unparsable_or_invalid": 16
+          }
+        },
+        "near_constant_0.85": {
+          "cards": 12,
+          "programs": 192,
+          "programs_admitted": 52,
+          "cards_with_any_admitted": 7,
+          "nonzero_spread_rate_binary": 0.583333,
+          "nonzero_spread_rate_binary_ci95": [
+            0.3195,
+            0.8067
+          ],
+          "nonzero_spread_rate_graded": 1.0,
+          "decisive_pairs": 286,
+          "pairs_total": 1440,
+          "binding_axis_over_rejected": {
+            "examples": 93,
+            "held-out": 18,
+            "unparsable_or_invalid": 16,
+            "minimal": 8,
+            "corpus(near-constant)": 5
+          }
+        },
+        "near_constant_0.85_no_heldout": {
+          "cards": 12,
+          "programs": 192,
+          "programs_admitted": 56,
+          "cards_with_any_admitted": 9,
+          "nonzero_spread_rate_binary": 0.75,
+          "nonzero_spread_rate_binary_ci95": [
+            0.4677,
+            0.9111
+          ],
+          "nonzero_spread_rate_graded": 1.0,
+          "decisive_pairs": 334,
+          "pairs_total": 1440,
+          "binding_axis_over_rejected": {
+            "examples": 93,
+            "minimal": 22,
+            "unparsable_or_invalid": 16,
+            "corpus(near-constant)": 5
+          }
+        }
+      }
+    },
+    "p62b_spread_qwen3_coder_30b_repair2_showheld8.json": {
+      "model": "qwen3-coder:30b",
+      "rollouts": 6,
+      "protocol": {
+        "repair_rounds": 2,
+        "heldout_shown_in_prompt": 8,
+        "heldout_axis_is_generalization": false,
+        "axes": [
+          "examples",
+          "heldout",
+          "corpus",
+          "minimal"
+        ],
+        "min_example_hit": 1.0,
+        "min_heldout_hit": 0.5,
+        "max_corpus_fire": 0.05,
+        "min_corpus_fire": 0.002,
+        "require_heldout": true,
+        "max_minimal_fire": 0.1,
+        "max_pattern_len": 120,
+        "corpus": 2000,
+        "corpus_token_subsample": 500,
+        "level_scored_at": "both",
+        "cards_in": "data/rules/mbg_cards_condv4_reward.jsonl",
+        "relevance": "artifacts/audit/relevance_audit_condv4.json",
+        "pairs": "data/external/pairs_en_lb.jsonl",
+        "source_filter": "techgov_lu_en"
+      },
+      "per_corpus_axis": {
+        "old_band_0.002_0.05": {
+          "cards": 34,
+          "programs": 204,
+          "programs_admitted": 9,
+          "cards_with_any_admitted": 6,
+          "nonzero_spread_rate_binary": 0.176471,
+          "nonzero_spread_rate_binary_ci95": [
+            0.0835,
+            0.3351
+          ],
+          "nonzero_spread_rate_graded": 0.764706,
+          "decisive_pairs": 39,
+          "pairs_total": 510,
+          "binding_axis_over_rejected": {
+            "examples": 98,
+            "corpus(too-high)": 58,
+            "unparsable_or_invalid": 28,
+            "held-out": 9,
+            "corpus(inert)": 2
+          }
+        },
+        "near_constant_0.85": {
+          "cards": 34,
+          "programs": 204,
+          "programs_admitted": 54,
+          "cards_with_any_admitted": 18,
+          "nonzero_spread_rate_binary": 0.470588,
+          "nonzero_spread_rate_binary_ci95": [
+            0.3145,
+            0.6326
+          ],
+          "nonzero_spread_rate_graded": 0.764706,
+          "decisive_pairs": 106,
+          "pairs_total": 510,
+          "binding_axis_over_rejected": {
+            "examples": 98,
+            "unparsable_or_invalid": 28,
+            "held-out": 9,
+            "minimal": 8,
+            "corpus(near-constant)": 5,
+            "corpus(inert)": 2
+          }
+        },
+        "near_constant_0.85_no_heldout": {
+          "cards": 34,
+          "programs": 204,
+          "programs_admitted": 57,
+          "cards_with_any_admitted": 20,
+          "nonzero_spread_rate_binary": 0.529412,
+          "nonzero_spread_rate_binary_ci95": [
+            0.3674,
+            0.6855
+          ],
+          "nonzero_spread_rate_graded": 0.764706,
+          "decisive_pairs": 119,
+          "pairs_total": 510,
+          "binding_axis_over_rejected": {
+            "examples": 98,
+            "unparsable_or_invalid": 28,
+            "minimal": 13,
+            "corpus(near-constant)": 5,
+            "corpus(inert)": 3
+          }
+        }
+      }
+    }
+  }
+}

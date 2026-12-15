@@ -1,0 +1,320 @@
+{
+  "protocol": {
+    "min_fire": 0.002,
+    "corpus": 1200,
+    "anchors": {
+      "certified_must_pass": "LB_9789dfb15623",
+      "vacuous_must_fail": "LB_d121073f582e"
+    },
+    "why": "the ceiling is set between two named measurements, not by preference"
+  },
+  "sweep": {
+    "0.05": {
+      "programs_admitted": 14,
+      "admission_rate": 0.0257,
+      "cards_with_any_admitted": 4,
+      "cards": 34,
+      "nonzero_spread_rate_binary": 0.117647,
+      "nonzero_spread_rate_binary_ci95": [
+        0.0467,
+        0.2662
+      ],
+      "decisive_pairs": 174,
+      "per_artifact": {
+        "p62b_k16rl_part0.json": {
+          "cards": 13,
+          "cards_with_adm": 1,
+          "adm": 3,
+          "progs": 208,
+          "spread": 1,
+          "decisive": 39
+        },
+        "p62b_k16rl_part1.json": {
+          "cards": 9,
+          "cards_with_adm": 1,
+          "adm": 3,
+          "progs": 144,
+          "spread": 1,
+          "decisive": 39
+        },
+        "p62b_k16rl_part2.json": {
+          "cards": 12,
+          "cards_with_adm": 2,
+          "adm": 8,
+          "progs": 192,
+          "spread": 2,
+          "decisive": 96
+        }
+      },
+      "anchors": {
+        "certified_admitted": 0,
+        "vacuous_admitted": 0,
+        "consistent": false
+      }
+    },
+    "0.1": {
+      "programs_admitted": 27,
+      "admission_rate": 0.0496,
+      "cards_with_any_admitted": 6,
+      "cards": 34,
+      "nonzero_spread_rate_binary": 0.176471,
+      "nonzero_spread_rate_binary_ci95": [
+        0.0835,
+        0.3351
+      ],
+      "decisive_pairs": 257,
+      "per_artifact": {
+        "p62b_k16rl_part0.json": {
+          "cards": 13,
+          "cards_with_adm": 2,
+          "adm": 14,
+          "progs": 208,
+          "spread": 2,
+          "decisive": 94
+        },
+        "p62b_k16rl_part1.json": {
+          "cards": 9,
+          "cards_with_adm": 2,
+          "adm": 5,
+          "progs": 144,
+          "spread": 2,
+          "decisive": 67
+        },
+        "p62b_k16rl_part2.json": {
+          "cards": 12,
+          "cards_with_adm": 2,
+          "adm": 8,
+          "progs": 192,
+          "spread": 2,
+          "decisive": 96
+        }
+      },
+      "anchors": {
+        "certified_admitted": 0,
+        "vacuous_admitted": 0,
+        "consistent": false
+      }
+    },
+    "0.15": {
+      "programs_admitted": 49,
+      "admission_rate": 0.0901,
+      "cards_with_any_admitted": 9,
+      "cards": 34,
+      "nonzero_spread_rate_binary": 0.264706,
+      "nonzero_spread_rate_binary_ci95": [
+        0.146,
+        0.4312
+      ],
+      "decisive_pairs": 393,
+      "per_artifact": {
+        "p62b_k16rl_part0.json": {
+          "cards": 13,
+          "cards_with_adm": 3,
+          "adm": 27,
+          "progs": 208,
+          "spread": 3,
+          "decisive": 151
+        },
+        "p62b_k16rl_part1.json": {
+          "cards": 9,
+          "cards_with_adm": 3,
+          "adm": 6,
+          "progs": 144,
+          "spread": 3,
+          "decisive": 82
+        },
+        "p62b_k16rl_part2.json": {
+          "cards": 12,
+          "cards_with_adm": 3,
+          "adm": 16,
+          "progs": 192,
+          "spread": 3,
+          "decisive": 160
+        }
+      },
+      "anchors": {
+        "certified_admitted": 12,
+        "vacuous_admitted": 0,
+        "consistent": true
+      }
+    },
+    "0.2": {
+      "programs_admitted": 61,
+      "admission_rate": 0.1121,
+      "cards_with_any_admitted": 11,
+      "cards": 34,
+      "nonzero_spread_rate_binary": 0.323529,
+      "nonzero_spread_rate_binary_ci95": [
+        0.1913,
+        0.4916
+      ],
+      "decisive_pairs": 515,
+      "per_artifact": {
+        "p62b_k16rl_part0.json": {
+          "cards": 13,
+          "cards_with_adm": 5,
+          "adm": 33,
+          "progs": 208,
+          "spread": 5,
+          "decisive": 221
+        },
+        "p62b_k16rl_part1.json": {
+          "cards": 9,
+          "cards_with_adm": 3,
+          "adm": 11,
+          "progs": 144,
+          "spread": 3,
+          "decisive": 127
+        },
+        "p62b_k16rl_part2.json": {
+          "cards": 12,
+          "cards_with_adm": 3,
+          "adm": 17,
+          "progs": 192,
+          "spread": 3,
+          "decisive": 167
+        }
+      },
+      "anchors": {
+        "certified_admitted": 12,
+        "vacuous_admitted": 0,
+        "consistent": true
+      }
+    },
+    "0.3": {
+      "programs_admitted": 63,
+      "admission_rate": 0.1158,
+      "cards_with_any_admitted": 11,
+      "cards": 34,
+      "nonzero_spread_rate_binary": 0.323529,
+      "nonzero_spread_rate_binary_ci95": [
+        0.1913,
+        0.4916
+      ],
+      "decisive_pairs": 523,
+      "per_artifact": {
+        "p62b_k16rl_part0.json": {
+          "cards": 13,
+          "cards_with_adm": 5,
+          "adm": 35,
+          "progs": 208,
+          "spread": 5,
+          "decisive": 229
+        },
+        "p62b_k16rl_part1.json": {
+          "cards": 9,
+          "cards_with_adm": 3,
+          "adm": 11,
+          "progs": 144,
+          "spread": 3,
+          "decisive": 127
+        },
+        "p62b_k16rl_part2.json": {
+          "cards": 12,
+          "cards_with_adm": 3,
+          "adm": 17,
+          "progs": 192,
+          "spread": 3,
+          "decisive": 167
+        }
+      },
+      "anchors": {
+        "certified_admitted": 12,
+        "vacuous_admitted": 0,
+        "consistent": true
+      }
+    },
+    "0.5": {
+      "programs_admitted": 70,
+      "admission_rate": 0.1287,
+      "cards_with_any_admitted": 14,
+      "cards": 34,
+      "nonzero_spread_rate_binary": 0.411765,
+      "nonzero_spread_rate_binary_ci95": [
+        0.2637,
+        0.5778
+      ],
+      "decisive_pairs": 618,
+      "per_artifact": {
+        "p62b_k16rl_part0.json": {
+          "cards": 13,
+          "cards_with_adm": 5,
+          "adm": 36,
+          "progs": 208,
+          "spread": 5,
+          "decisive": 242
+        },
+        "p62b_k16rl_part1.json": {
+          "cards": 9,
+          "cards_with_adm": 3,
+          "adm": 11,
+          "progs": 144,
+          "spread": 3,
+          "decisive": 127
+        },
+        "p62b_k16rl_part2.json": {
+          "cards": 12,
+          "cards_with_adm": 6,
+          "adm": 23,
+          "progs": 192,
+          "spread": 6,
+          "decisive": 249
+        }
+      },
+      "anchors": {
+        "certified_admitted": 12,
+        "vacuous_admitted": 0,
+        "consistent": true
+      }
+    },
+    "0.85": {
+      "programs_admitted": 143,
+      "admission_rate": 0.2629,
+      "cards_with_any_admitted": 18,
+      "cards": 34,
+      "nonzero_spread_rate_binary": 0.470588,
+      "nonzero_spread_rate_binary_ci95": [
+        0.3145,
+        0.6326
+      ],
+      "decisive_pairs": 747,
+      "per_artifact": {
+        "p62b_k16rl_part0.json": {
+          "cards": 13,
+          "cards_with_adm": 6,
+          "adm": 55,
+          "progs": 208,
+          "spread": 5,
+          "decisive": 255
+        },
+        "p62b_k16rl_part1.json": {
+          "cards": 9,
+          "cards_with_adm": 5,
+          "adm": 36,
+          "progs": 144,
+          "spread": 4,
+          "decisive": 206
+        },
+        "p62b_k16rl_part2.json": {
+          "cards": 12,
+          "cards_with_adm": 7,
+          "adm": 52,
+          "progs": 192,
+          "spread": 7,
+          "decisive": 286
+        }
+      },
+      "anchors": {
+        "certified_admitted": 12,
+        "vacuous_admitted": 16,
+        "consistent": false
+      }
+    }
+  },
+  "consistent_ceilings": [
+    "0.15",
+    "0.2",
+    "0.3",
+    "0.5"
+  ]
+}

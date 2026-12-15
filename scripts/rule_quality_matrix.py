@@ -35,6 +35,37 @@ from scripts.verifier_discrimination import (
 )
 
 
+def boot_disc_ci(per_pair, n_boot, seed=0):
+    """95% interval for discrimination, resampled over SENTENCES, not over perturbations.
+
+    Deliberately not a Wilson interval: several perturbations of the SAME sentence share whatever made
+    the rule bite or miss, so treating them as independent understates the width - the same mistake that
+    let a thin rule look certified elsewhere in this repo. Returns None when there are too few clusters
+    to say anything.
+    """
+    import random
+    clusters = [v for v in per_pair.values() if v]
+    if n_boot <= 0 or len(clusters) < 2:
+        return None
+    rng = random.Random(seed)
+    n = len(clusters)
+    vals = []
+    for _ in range(n_boot):
+        num = den = 0
+        for _ in range(n):
+            c = clusters[rng.randrange(n)]
+            num += sum(c)
+            den += len(c)
+        if den:
+            vals.append(num / den)
+    if not vals:
+        return None
+    vals.sort()
+    lo = vals[max(0, int(0.025 * len(vals)) - 1)]
+    hi = vals[min(len(vals) - 1, int(0.975 * len(vals)))]
+    return [round(lo, 3), round(hi, 3)]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="agreement x discrimination per rule")
     ap.add_argument("--cards", default="data/rules/mbg_cards_recompiled_manual.jsonl")
@@ -49,6 +80,8 @@ def main() -> None:
                          "lucky pair must not satisfy the quality gate)")
     ap.add_argument("--min-tested", type=int, default=20,
                     help="Perturbations that must have been attempted before discrimination counts")
+    ap.add_argument("--bootstrap", type=int, default=400,
+                    help="cluster-bootstrap resamples for the discrimination interval (0 = off)")
     ap.add_argument("--perturbations", type=int, default=3)
     ap.add_argument("--out", default="artifacts/audit/rule_quality_matrix.json")
     args = ap.parse_args()
@@ -143,6 +176,8 @@ def main() -> None:
                 token_level = token_level or c.level == "token"
         stats = collections.Counter()
         escaped = []
+        # Per-pair outcome bits, so the discrimination interval is resampled by SENTENCE.
+        per_pair: dict[int, list[int]] = {}
         for i, rec in enumerate(satisfied_by_rule[card.id]):
             for k in range(args.perturbations):
                 if negated_pats:
@@ -166,6 +201,7 @@ def main() -> None:
                 verdict = rep.results[0].verdict
                 stats["tested"] += 1
                 stats[verdict] += 1
+                per_pair.setdefault(i, []).append(1 if verdict == "violated" else 0)
                 if verdict != "violated" and len(escaped) < 2:
                     escaped.append({"how": how, "orig": rec["tgt_ref"][:90], "bad": bad[:90], "verdict": verdict})
         tested = stats["tested"]
@@ -188,6 +224,8 @@ def main() -> None:
             "weight": r["weight"],
             "perturbations_tested": tested,
             "discrimination": round(disc, 3),
+            "discrimination_ci95_cluster_bootstrap": boot_disc_ci(per_pair, args.bootstrap),
+            "discrimination_bootstrap_clusters": len(per_pair),
             "escaped_examples": escaped,
             "predicate_restates_constraint": redundant,
             "redundancy_note": why_redundant,

@@ -2432,6 +2432,13 @@ Re-measured over the 95-card set: **122 rows, 117 live, 4 inert obligations, 1 t
 
 ## 33. P6.2b - rule-program synthesis measured against the same bar: the fifth closure (2026-12-12)
 
+> **RETRACTED (2026-12-15, see section 35).** The "closed" verdict in this section was produced with an
+> oracle ceiling (`max_corpus_fire` 0.05) that rejects the three-axis-certified comparative rule for
+> firing on 11.4% of professional sentences. Re-scored under a ceiling calibrated between two named
+> rules, the same stored programs give 32.4% [19.1-49.2] advantage spread, not 5.9%. The rollout counts
+> and failure tallies below remain valid; the closure does not.
+
+
 The proposal (P6 plan §7) was to stop scoring translations and start scoring **regex programs written
 by the policy**, because a program's reward does not depend on the translator spontaneously making an
 error. Two stacks, identical prompt fingerprint `77ea5d1467d0`, k=6 rollouts × 34 cards = 204 programs
@@ -2640,6 +2647,9 @@ use `--from-current-scan` — which takes the counts from a scan actually run wi
 
 ### 33.6 The candidate regime, replicated at k=16: it was sampling noise (2026-12-13)
 
+> **RETRACTED (2026-12-15, see section 35).** "Sampling noise" is correct about the k=6
+> point estimate; the closure itself was an oracle artifact, not a property of the objective.
+
 The one regime that looked worth pursuing was repair + held-out leakage on qwen3-coder:30b, which at k=6
 gave 11.8% spread [4.7-26.6] on 27 decisive pairs. The translator objective sits at 6.2%, so the interval
 covered it but the point estimate was double. That is exactly the situation this project has repeatedly
@@ -2667,3 +2677,102 @@ not convert: 4 programs admitted on first pass, 9 after repair, on the same two 
 **Status: closed at k=6 and k=16, in four regimes, on two model stacks.** The remaining untried lever is
 §33.4(iii): a program space where matching the examples is easy by construction (slotted templates, or
 POS-lite serialisation), which changes what is being asked of the model rather than asking more of it.
+
+
+
+---
+
+## 35. The rule-program closure was my instrument, not the objective (2026-12-15)
+
+Sections 33 and 33.6 closed the rule-program route: at k=6 and k=16, four regimes, two stacks, the
+advantage spread was 5.9% [1.6-19.1] — "indistinguishable from the translator objective's 6.2%". That
+conclusion is **retracted**. It was produced by an oracle whose anti-vacuity ceiling rejected rules for
+being *frequent*, and frequency in grammar is coverage, which is the property the reward is supposed to
+have.
+
+### 35.1 How I found it
+
+I did not set out to re-open the route. I was testing the last untried lever (§33.4(iii): a program space
+where matching the examples is easy) by **removing the model entirely** — mechanical enumeration over a
+legible template space, which bounds what any search-based policy could find. It admitted 0 of 34 rules
+(`artifacts/audit/p63_template_oracle.json`), which would have closed the route a sixth time.
+
+Before accepting that, I ran the control I owed the oracle: **score each card's own production pattern
+through the same four axes.** Held-out positives are *defined* as corpus pairs that pattern matches, so
+that axis is satisfiable by construction — if a card cannot pass its own oracle, the oracle is the
+problem. It passed **1 of 34**. The binding axis over cards: `examples` 19, `corpus` 12, `held-out` 2
+(`artifacts/audit/p63_own_pattern_control.json`).
+
+The `corpus` rejections were the tell. The rules were being rejected as near-constant at a 5% ceiling:
+
+| rule | firing rate on professional sentences | status |
+|---|---|---|
+| `LB_MIN04_negation_not` (`net`) | **0.208** | a certified cue rule |
+| `LB_MIN05_than` (`wéi`) | **0.114** | a certified cue rule |
+| `LB_9789dfb15623` (comparative `méi … wéi`) | **0.114** | **three-axis CERTIFIED** |
+| `LB_3432e8148f68` | 0.973 | genuinely near-constant |
+
+A ceiling of 0.05 therefore rejects rules this project certified. The closure was an artifact of the
+instrument, exactly like the admission-bar case in §34 — a threshold I had chosen by intuition rather
+than measurement.
+
+### 35.2 Calibrating the axis against named rules instead of taste
+
+The fix is not to loosen the band — the loose version is also wrong, and I measured that too. At a 0.85
+ceiling the oracle re-admits `\b\w*en\b` (firing **0.812**): that is `LB_d121073f582e`, the repo's
+reference case of a VACUOUS rule (agreement 1.00, discrimination **5.3%**, "a rule that cannot fail to
+penalise", §11). Two published measurements therefore bracket the ceiling, and they are the only honest
+way to set it:
+
+* **must pass** — `LB_9789dfb15623`, three-axis certified, fires at 0.114;
+* **must fail** — `LB_d121073f582e`, measured vacuous, fires at 0.812.
+
+`scripts/oracle_axis_calibration.py` sweeps the ceiling and reports what each value admits, together with
+whether both anchors hold (`artifacts/audit/oracle_axis_calibration.json`, gate **G46**):
+
+| ceiling | programs admitted | cards yielding any | advantage spread [95% CI] | decisive pairs | anchors |
+|---|---|---|---|---|---|
+| 0.05 *(old default)* | 14 / 544 (2.6%) | 4 / 34 | 11.8% [4.7-26.6] | 174 | **inconsistent** — certified rule rejected |
+| 0.10 | 27 / 544 (5.0%) | 6 / 34 | 17.6% [8.3-33.5] | 257 | inconsistent |
+| **0.15** | 49 / 544 (9.0%) | 9 / 34 | **26.5% [14.6-43.1]** | 393 | consistent |
+| **0.20** | 61 / 544 (11.2%) | 11 / 34 | **32.4% [19.1-49.2]** | 515 | consistent |
+| **0.30** | 63 / 544 (11.6%) | 11 / 34 | **32.4% [19.1-49.2]** | 523 | consistent |
+| 0.50 | 70 / 544 (12.9%) | 14 / 34 | 41.2% [26.4-57.8] | 618 | consistent |
+| 0.85 | 143 / 544 (26.3%) | 18 / 34 | 47.1% [31.4-63.3] | 747 | **inconsistent** — vacuous rule admitted |
+
+The plateau 0.15-0.30 agrees to within 6 pp of spread, so the default is now **0.20**, and the two anchors
+are pinned by a test. The same stored programs, no new model calls.
+
+### 35.3 What is now measured, and what is not
+
+**Measured:** under a correctly calibrated corpus axis, the rule-program objective at k=16 produces a
+non-zero grammar advantage in **32.4% [19.1-49.2]** of rollout groups with **515 decisive pairs** across
+11 of 34 rules, against 5.9% [1.6-19.1] for the translator objective on the same protocol. The intervals
+are adjacent, not overlapping; the earlier "identical to the translator objective" is not supportable.
+Admission is still concentrated — 11 of 34 rules yield any admissible program — so the objective is not
+uniformly richer, only substantially less degenerate than I reported.
+
+**Not measured, and I am not claiming it:** that the resulting gradient improves translation (nothing was
+trained); that admitted programs are semantically correct (many are surface-cue matches, e.g. `\bouni\b`
+for `without`, `\bméi\s+\w+` for the comparative — right shape, not necessarily right rule); and whether
+the remaining binding axis (`examples`, which rejects ~94 programs per shard) is a card-quality problem or
+a model problem.
+
+The same measurement also exposes a card-set defect worth recording separately: **19 of 34 cards fail the
+examples axis with their own shipped pattern**, i.e. the card's examples are not matched by the card's own
+constraint. That is independent of any model and bears directly on how much the label set can be trusted.
+
+### 35.4 A second instrument bug found on the way, and its own calibration error
+
+While re-scoring, a run stalled on one card with CPU and RAM free. `safe_hits` enforces a wall-clock
+budget **between** texts, which cannot save it: a catastrophically backtracking match never returns to
+Python, so it is never interrupted. This is why a "2h53m hang" happened *after* I added that budget and
+reported the guard as fixed. The only reliable guard is refusal before matching (`unsafe_pattern`,
+static detection of nested unbounded quantifiers and unboundedly repeated alternation).
+
+My first version of that guard was itself miscalibrated: it refused **18.9% of stored programs and three
+patterns the production card set uses** — the identical error as the corpus band, caught by the identical
+method. The final guard refuses 0 of 169 card-set patterns (asserted by a test) and 11.2% of model-written
+programs, which are genuinely the catastrophic class or invalid regex. **A guard that rejects real rules is
+a measurement error, not a safety margin** — and in this project I have now made that mistake three times:
+the corpus band, the blow-up guard, and the `usable` gate's silent `0.0` default.

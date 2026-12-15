@@ -1575,6 +1575,96 @@ def test_the_reliability_table_survives_a_remeasurement_by_the_current_verifier(
     assert p["applicable"] == 1973 and p["raw_agreement"] > 0.65
 
 
+def test_the_corpus_axis_ceiling_holds_both_named_anchors():
+    """The oracle's near-constant ceiling must reject the vacuous rule and keep the certified one.
+
+    This is a regression test against a defect that reversed a published conclusion: the ceiling was 0.05,
+    which rejects `LB_9789dfb15623` (comparative, three-axis certified, professional-text firing 0.114)
+    for being frequent. Frequent is not vacuous - frequency is coverage, the property a reward needs - and
+    the miscalibration made the rule-program closure an artifact of the instrument. The ceiling is now set
+    between two named measurements rather than by preference; both are asserted here.
+    """
+    import importlib.util
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    cal = json.loads((root / "artifacts/audit/oracle_axis_calibration.json").read_text("utf-8"))
+    sweep = cal["sweep"]
+    # 0.05 (the old default) cannot admit the certified rule; 0.85 admits the vacuous one.
+    assert sweep["0.05"]["anchors"]["certified_admitted"] == 0
+    assert sweep["0.85"]["anchors"]["vacuous_admitted"] > 0
+    # the plateau that the default sits on: 0.15, 0.20 and 0.30 all satisfy both anchors
+    for c in ("0.15", "0.2", "0.3"):
+        assert sweep[c]["anchors"]["consistent"] is True, c
+    assert "0.2" in cal["consistent_ceilings"]
+    # and the plateau really is flat: the spread does not move much across it
+    sp = [sweep[c]["nonzero_spread_rate_binary"] for c in ("0.15", "0.2", "0.3")]
+    assert max(sp) - min(sp) < 0.10, sp
+
+    # the default in the script must be the calibrated value, not the old one
+    src = (root / "scripts" / "p62b_program_spread.py").read_text("utf-8")
+    assert '--max-corpus-fire", type=float, default=0.20' in src
+
+
+def test_the_blowup_guard_refuses_the_catastrophic_class_and_no_real_rule():
+    """The wall-clock guard cannot interrupt a C-level regex match, so the guard must be static.
+
+    `safe_hits` checked its budget BETWEEN texts; one catastrophically backtracking text never returns to
+    Python and is therefore never interrupted - which is how a "2h53m hang" happened after the budget was
+    added, and how a later run stalled on one card with CPU and RAM free. Refusal has to happen before
+    matching. The invariant that keeps this guard honest: NOTHING the production card set uses may be
+    refused - a guard that rejects real rules is the same error as the corpus band that did.
+    """
+    import importlib.util
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location(
+        "p62b", root / "scripts" / "p62b_program_spread.py")
+    p62b = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(p62b)
+
+    for catastrophic in ("(a+)+b", "(a|ab)*c", "(?:\\s+\\w+\\s+)+x"):
+        assert p62b.unsafe_pattern(catastrophic), catastrophic
+    # a card-set pattern refused by the guard would silently change published scoring
+    from grammetarl.cards import load_cards
+
+    pats = set()
+    for card_file in ("data/rules/mbg_cards_condv4.jsonl",
+                      "data/rules/mbg_cards_condv4_reward.jsonl"):
+        for card in load_cards(str(root / card_file)):
+            for con in card.output_constraints:
+                for v in (list(con.values or []) + ([con.value] if con.value else [])
+                          + ([con.source_pattern] if con.source_pattern else [])):
+                    if v:
+                        pats.add(v)
+    refused = [p for p in pats if p62b.unsafe_pattern(p)]
+    assert not refused, f"{len(refused)} of {len(pats)} production patterns refused: {refused[:3]}"
+
+
+def test_source_conditional_rules_abstain_when_the_source_cue_is_destroyed():
+    """The fourth axis, for the rule class the other three cannot judge.
+
+    Discrimination is worthless for a source-conditional rule: corrupting the target cue flips the check
+    by construction, so screening reports 1.00 even for rules with agreement 0.06. The axis that judges
+    them is the other side of the conditional - destroy the SOURCE cue and the rule must abstain. A rule
+    that still returns satisfied/violated when the English never showed the phenomenon is a constant, and
+    a constant that can penalise is a false-penalty generator.
+    """
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    art = json.loads((root / "artifacts/audit/applicability_sensitivity.json").read_text("utf-8"))
+    assert art["not_conditional"] == [], art["not_conditional"]
+    assert art["measurable"] >= 8, art["measurable"]
+    assert art["sensitive"] == art["measurable"]
+    for row in art["rows"]:
+        if row["measurable"]:
+            assert row["abstain_rate"] >= 0.9, (row["card"], row["abstain_rate"])
+
+
 def test_the_admission_bars_agree_once_the_weights_are_re_measured():
     """0.63 and 0.65 used to disagree because ONE rule's agreement estimate was stale (0.6361 from a
     subset audit; 0.6965 measured by the current verifier over the full pool). Re-measured, both floors

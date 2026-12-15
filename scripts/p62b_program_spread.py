@@ -90,11 +90,54 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     return (max(0.0, (c - h) / d), min(1.0, (c + h) / d))
 
 
+# Static blow-up check. A wall-clock guard checked BETWEEN texts cannot save this loop: one
+# catastrophically backtracking text never returns to Python, so it is never interrupted - which is how
+# a "2h53m hang" happened even after the budget was added, and how a later run stalled at one card while
+# the box had free CPU and RAM. The only reliable guard against a regex the engine cannot bound is to
+# refuse it before matching. Refusal is reported as a failed rollout with its own reason, never scored.
+# Individual detectors, kept simple and readable rather than one clever expression: a detector that is
+# itself malformed (mine was) silently refuses nothing.
+#
+# CALIBRATION, and it is the load-bearing part. The first version also refused `.*x.*y` and bounded
+# repetitions like `(\s+\S+){0,12}?`: 18.9% of stored programs and three patterns that the production
+# card set actually uses. A guard that rejects real rules is the same error as the corpus band that
+# rejected real grammar, so the rule here is that NOTHING in the card set may be refused, and only the
+# class `re` provably cannot bound is rejected: an unbounded repetition of a group whose body can itself
+# repeat unboundedly, with branches that can match a common prefix. `.*x.*y` is quadratic at worst on
+# hundred-character sentences, which is not the failure being guarded against.
+_DETERS = [
+    ("nested unbounded quantifier", re.compile(r"\((?:\?[^()]*)?[^()]*[*+][^()]*\)\s*[*+]")),
+    ("alternation repeated unboundedly", re.compile(r"\((?:\?[^()]*)?[^()]*\|[^()]*\)\s*[*+]")),
+]
+
+
+def unsafe_pattern(pattern: str) -> str | None:
+    """Return a reason if this pattern could hang the engine, else None."""
+    try:
+        compiled = re.compile(pattern)
+    except re.error as e:
+        return f"invalid regex: {e}"
+    # nested unbounded quantifiers are exponential for `re` and cannot be interrupted from Python
+    for label, det in _DETERS:
+        if det.search(pattern):
+            return f"{label} (static blow-up risk)"
+    # a pattern that rewrites to an unbounded repetition of any single char matches greedily over long
+    # inputs; cheap to detect via the compiled pattern's own repr
+    if compiled.pattern.count("*") + compiled.pattern.count("+") > 12:
+        return "quantifier-dense pattern (static blow-up risk)"
+    return None
+
+
 def safe_hits(pattern: str, texts: list[str], level: str, budget_s: float = 3.0) -> int:
-    """`n_hits` with a wall-clock guard. A model-supplied regex can backtrack catastrophically: one
-    such pattern held this probe for 2h53m on a single card, turning a measurement into an outage.
-    Returns -1 for an invalid regex and -2 for a pattern that blew its time budget; both are reported
-    as failed rollouts, never silently scored as zero."""
+    """`n_hits` with a static blow-up refusal plus a wall-clock guard between texts.
+
+    A model-supplied regex can backtrack catastrophically; one such pattern held this probe for 2h53m on
+    a single card. Returns -1 invalid regex, -2 budget blown between texts, -3 refused before matching;
+    all three are reported as failed rollouts, never silently scored as zero.
+    """
+    why = unsafe_pattern(pattern)
+    if why:
+        return -3
     n, t0 = 0, time.time()
     for t in texts:
         got, _how = VERIFIER._pattern_hits(pattern, VERIFIER.normalize_text(t), level)
@@ -321,7 +364,8 @@ def main() -> int:
                     help="below this a card has no usable held-out axis and is reported as such")
     ap.add_argument("--min-example-hit", type=float, default=1.0)
     ap.add_argument("--min-heldout-hit", type=float, default=0.5)
-    ap.add_argument("--max-corpus-fire", type=float, default=0.05)
+    ap.add_argument("--max-corpus-fire", type=float, default=0.20,
+                    help="near-constant ceiling. The first default, 0.05, was WRONG: it rejects the three-axis-certified comparative rule, whose professional-text firing rate is 0.114 - which is what made the k=6 and k=16 closures an artifact of the instrument. 0.20 sits on a measured plateau (0.15/0.20/0.30 agree) above the certified rule at 0.114 and below the vacuous LB_d121073f582e at 0.812; see artifacts/audit/oracle_axis_calibration.json")
     ap.add_argument("--min-corpus-fire", type=float, default=0.002,
                     help="the corpus axis is a BAND, not an upper bound: a candidate that fires on "
                          "nothing is an inert obligation, the class removed from the reward set in "

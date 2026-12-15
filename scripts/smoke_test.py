@@ -1125,6 +1125,38 @@ def main() -> int:
              "unweighted default reward and the reliability weight of a rule that cannot fire "
              "(LB_20ad587cbb47: 0 violations on 31 decided checks, weight 0.8857).")
 
+    # --- G46/G47: two instruments whose defects silently reversed conclusions --------------------
+    # G46: the oracle's near-constant ceiling. A ceiling of 0.05 rejected a certified rule for being
+    # frequent; the calibrated value is pinned by two named rules so it cannot drift back silently.
+    cal2 = Path("artifacts/audit/oracle_axis_calibration.json")
+    if not cal2.exists():
+        warn("G46 oracle corpus axis is calibrated against named rules",
+             "no artifacts/audit/oracle_axis_calibration.json - run scripts/oracle_axis_calibration.py")
+    else:
+        cd = json.loads(cal2.read_text("utf-8"))
+        bad = [c for c, e in cd.get("sweep", {}).items()
+               if c in ("0.15", "0.2", "0.3") and not e["anchors"]["consistent"]]
+        gate("G46 oracle corpus axis is calibrated against named rules", not bad,
+             f"ceilings 0.15/0.20/0.30 consistent with both anchors (certified LB_9789dfb15623 fires "
+             f"0.114 and must pass; vacuous LB_d121073f582e fires 0.812 and must fail); "
+             f"inconsistent: {bad or 'none'}; spread across the plateau "
+             f"{[round(cd['sweep'][c]['nonzero_spread_rate_binary'], 3) for c in ('0.15','0.2','0.3')]}")
+
+    # G47: the fourth axis for source-conditional rules - destroy the SOURCE cue, the rule must abstain.
+    asf = Path("artifacts/audit/applicability_sensitivity.json")
+    if not asf.exists():
+        warn("G47 source-conditional rules abstain when the source cue is destroyed",
+             "no artifacts/audit/applicability_sensitivity.json - run scripts/applicability_sensitivity.py")
+    else:
+        ad = json.loads(asf.read_text("utf-8"))
+        gate("G47 source-conditional rules abstain when the source cue is destroyed",
+             not ad.get("not_conditional"),
+             f"measurable {ad.get('measurable')}/{ad.get('source_conditional_cards')} rules; "
+             f"sensitive {ad.get('sensitive')}; NOT conditional {ad.get('not_conditional')}; "
+             f"not measurable (cue too rare in the sample) {len(ad.get('not_measurable', []))}. "
+             "This is the only axis that judges a source-conditional rule: target-side discrimination "
+             "saturates at 1.00 for them by construction.")
+
     # --- G45: is the reliability table still true of the verifier that runs? ----------------------
     # Two weights in this project's own table were earned under semantics that no longer exist:
     # LB_20ad587cbb47 carried 0.8857 for 31 "satisfied" absence checks that the one-sided-evidence fix
@@ -1189,20 +1221,31 @@ def main() -> int:
              "no artifacts/p62b_spread_*.json - run scripts/p62b_program_spread.py")
     else:
         vals = [a["nonzero_spread_rate_binary"] for a in seen.values()]
-        deep = [a for a in seen.values() if a.get("rollouts", 0) >= 16]
-        deepv = [a["nonzero_spread_rate_binary"] for a in deep]
-        gate("G44 rule-program reward spread (P6.2b)", True,
-             f"{len(seen)} regimes measured, k=6 binary spread {min(vals):.1%}-{max(vals):.1%}; "
-             + (f"at k=16 (544 programs, ~100 decisive pairs) {min(deepv):.1%}-{max(deepv):.1%}, i.e. "
-                "indistinguishable from the translator objective's 6.2% [2.7-13.8%] - the 11.8% seen at "
-                "k=6 was sampling noise. " if deep else "")
-             + f"Only {[a['cards'] - a['all_rejected_cards'] for a in (deep or seen.values())][:1]} of "
-             f"{(deep or list(seen.values()))[0]['cards']} cards yield any admitted program, at either k, "
-             "so admission is a property of the card (does any pattern clear the corpus band), not of "
-             "sampling effort. PASS = measured and recorded, not a green light: the route is CLOSED at "
-             "k=6 and k=16, four regimes, two stacks (evidence section 33). The binding failure is the "
-             "examples axis; one repair turn lifts that axis 0.32->0.41 and converts 4->9 admitted "
-             "programs, all on those two cards.")
+        # RETRACTED CLOSURE. The "closed at k=6 and k=16" claim was produced with a near-constant
+        # ceiling of 0.05, which rejects the three-axis-certified comparative rule (professional-text
+        # firing 0.114) for being FREQUENT. Frequency is coverage - the property a reward needs - so the
+        # instrument, not the objective, was the wall. Re-scored under a ceiling calibrated between two
+        # named measurements, the same stored programs give a far higher spread. Reported as measured;
+        # it does NOT yet establish a usable gradient, only that the earlier negative was wrong.
+        cal_p = Path("artifacts/audit/oracle_axis_calibration.json")
+        cal = json.loads(cal_p.read_text("utf-8")) if cal_p.exists() else None
+        c20 = (cal or {}).get("sweep", {}).get("0.2") if cal else None
+        gate("G44 rule-program reward spread (P6.2b) - closure RETRACTED",
+             cal is not None and bool(c20 and c20["anchors"]["consistent"]),
+             f"{len(seen)} regimes re-scored. Under the OLD ceiling 0.05: spread "
+             f"{min(vals):.1%}-{max(vals):.1%} (the number the closure was based on). Under the "
+             f"calibrated ceiling 0.20: "
+             + (f"spread {c20['nonzero_spread_rate_binary']:.1%} "
+                f"[{c20['nonzero_spread_rate_binary_ci95'][0]:.1%}-"
+                f"{c20['nonzero_spread_rate_binary_ci95'][1]:.1%}], admitted "
+                f"{c20['programs_admitted']}/{c20['progs'] if 'progs' in c20 else c20.get('programs','?')} "
+                f"{sum(v['progs'] for v in c20['per_artifact'].values())} programs, "
+                f"{c20['decisive_pairs']} decisive pairs across "
+                f"{c20['cards_with_any_admitted']}/{c20['cards']} cards." if c20 else "no calibration.")
+             + " Ceiling 0.20 is set between two named rules - certified LB_9789dfb15623 fires 0.114 "
+               "(must pass), vacuous LB_d121073f582e fires 0.812 (must fail) - and 0.15/0.20/0.30 agree. "
+               "What is NOT established: that the resulting gradient improves translation, or that "
+               "admitted programs are semantically correct (evidence section 35).")
 
     print("\n" + "=" * 78)
     print("P0 SMOKE TEST GATE TABLE")
